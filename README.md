@@ -32,7 +32,7 @@ curl -s localhost:8000/ask -H 'Content-Type: application/json' \
 
 `make ingest-from-snapshot` parses the corpus, rebuilds the understanding without a model, loads the verified
 claims from `data/derived/kb_snapshot.json`, recomputes the evidence graph and fails if any recomputed fact
-status differs from the snapshot. On a fresh database with no key set, all 396 fact states were recomputed and
+status differs from the snapshot. On a fresh database with no key set, all 393 fact states were recomputed and
 none differed. The first run downloads a small local embedding model.
 
 To use a language model for answers, put a key in `.env` and set `SAGE_ANSWER_LLM_PROFILE=groq`. The full
@@ -107,8 +107,8 @@ stale on every claim the timeline can judge.
 
 **The circularity, stated honestly.** The changelog anchors the timeline and reliability is measured against
 it, which is only sound if the changelog is. The report therefore checks it: the timeline is internally
-consistent (0 inconsistencies), but on the 18 keys with a value timeline the newest dated page states the
-changelog's current value for only **9 (50%)**. That is a weakness: it largely reflects claims that never linked
+consistent (0 inconsistencies), but on the 21 keys with a value timeline the newest dated page states the
+changelog's current value for only **10 (48%)**. That is a weakness: it largely reflects claims that never linked
 to an event, not disagreement with the changelog, but it means the anchor is less corroborated than I would like.
 
 Without any hand-written authority list, the committed snapshot produces, among others: the instant payout fee
@@ -203,7 +203,11 @@ commands and the committed result folders are in `docs/evaluation.md` and ADR-01
 ## Known limitations
 
 - The changelog-anchor check is 50% (above), and four changelog entries could not be turned into verified events
-  because the model's values were not verbatim in the entry. Numeric coverage of claims is 90.2%.
+  because the model's values were not verbatim in the entry. Numeric coverage of claims is 91.7%.
+- A changelog entry that restricts a change to one audience ("for team admins") is stored without that
+  scope, so it attaches to every audience's claims about the same property. Asking the extractor to keep
+  the audience was tried and abandoned: under the free-tier rate limit it produced fewer verified events,
+  not more, so the cached extraction stays.
 - Four undated pages received no inferred date bound, because their claims never linked to a timeline event.
 - Canonical grouping is deliberately conservative, so some related claims and events stay unlinked and some real
   conflicts go undetected. An audit of the fact layer against the gold set recognised 78% of the documents it
