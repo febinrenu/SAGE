@@ -242,7 +242,7 @@ def test_http_target_raises_on_errors_and_exhausted_retries() -> None:
 
 
 def test_budget_plan_blocks_free_tier_overspend() -> None:
-    tight = budget.plan(100, 3, "groq")
+    tight = budget.plan(100, 3, "groq", token_budget=200_000)
     assert tight.total_calls == 600
     assert not tight.within_budget
     assert budget.plan(100, 3, "extractive").within_budget
