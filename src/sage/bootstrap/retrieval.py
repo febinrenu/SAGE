@@ -19,20 +19,23 @@ from sage.application.ports import (
     ScoredId,
 )
 from sage.application.retrieval.hybrid import HybridRetriever
+from sage.application.retrieval.rerank import CrossEncoder, RerankingRetriever
 from sage.infrastructure.indexes.bm25 import Bm25Index
 from sage.infrastructure.indexes.vectors import NumpyVectorIndex
 
 log = logging.getLogger("sage.retrieval")
 
+Buildable = HybridRetriever | RerankingRetriever
+
 
 class RetrievalService:
-    def __init__(self, factory: Callable[[], HybridRetriever]) -> None:
+    def __init__(self, factory: Callable[[], Buildable]) -> None:
         self._factory = factory
         self._lock = threading.Lock()
-        self._retriever: HybridRetriever | None = None
+        self._retriever: Buildable | None = None
         self._failure: str | None = None
 
-    def _ensure_built(self) -> HybridRetriever | None:
+    def _ensure_built(self) -> Buildable | None:
         with self._lock:
             if self._retriever is not None:
                 return self._retriever
@@ -77,9 +80,11 @@ def build_retrieval(
     rrf_k: int,
     use_lexical: bool = True,
     use_dense: bool = True,
+    cross_encoder: CrossEncoder | None = None,
+    rerank_top: int = 30,
 ) -> RetrievalService:
-    def factory() -> HybridRetriever:
-        return HybridRetriever(
+    def factory() -> Buildable:
+        hybrid = HybridRetriever(
             source,
             embedder,
             Bm25Index(),
@@ -89,6 +94,9 @@ def build_retrieval(
             use_lexical=use_lexical,
             use_dense=use_dense,
         )
+        if cross_encoder is None:
+            return hybrid
+        return RerankingRetriever(hybrid, source, cross_encoder, rerank_top=rerank_top)
 
     return RetrievalService(factory)
 
