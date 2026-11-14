@@ -37,6 +37,7 @@ class ChangeEvent:
     new_value_text: str | None = None
     sunset_date: date | None = None
     canonical_key: str | None = None
+    group_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

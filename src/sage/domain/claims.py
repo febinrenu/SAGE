@@ -65,6 +65,7 @@ class Claim:
     extraction_method: ExtractionMethod
     extraction_confidence: float
     canonical_key: str | None = None
+    group_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
