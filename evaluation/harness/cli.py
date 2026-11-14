@@ -14,7 +14,7 @@ from typing import Any
 
 from sage.application.ports import QuestionAnswerer, Retriever
 
-from . import budget
+from . import budget, calibration
 from .ablations import AnswererFactory, configuration
 from .fact_audit import audit, load_snapshot
 from .fact_audit import render as render_audit
@@ -77,7 +77,7 @@ def write_outputs(out_dir: Path, rows: list[Row], config: dict[str, Any]) -> dic
     return summary
 
 
-RETRIEVAL_ABLATIONS = ("hybrid", "bm25-only", "dense-only")
+RETRIEVAL_ABLATIONS = ("hybrid", "bm25-only", "dense-only", "hybrid+rerank")
 
 
 def retriever_for(ablation: str) -> Retriever:
@@ -93,6 +93,7 @@ def retriever_for(ablation: str) -> Retriever:
     from sage.infrastructure.cache.content_cache import FileContentCache
     from sage.infrastructure.embeddings.cached import CachedEmbedder
     from sage.infrastructure.embeddings.fastembed_embedder import FastembedEmbedder
+    from sage.infrastructure.embeddings.fastembed_reranker import FastembedCrossEncoder
     from sage.infrastructure.persistence.contextual_source import DjangoContextualPassageSource
 
     setting = configuration(ablation)
@@ -105,6 +106,7 @@ def retriever_for(ablation: str) -> Retriever:
         rrf_k=config.retrieval.rrf_k,
         use_lexical=setting["use_lexical"],
         use_dense=setting["use_dense"],
+        cross_encoder=FastembedCrossEncoder() if setting["rerank"] else None,
     )
 
 
@@ -199,6 +201,9 @@ def build_parser() -> argparse.ArgumentParser:
     aud.add_argument("--datasets", type=Path, default=DATASETS)
     aud.add_argument("--min-rate", type=float, default=None, help="exit 1 below this rate")
 
+    cal = sub.add_parser("calibrate", help="fit confidence on dev rows, judge it on test rows")
+    cal.add_argument("run_dir", type=Path, help="a run that covers both splits (--split all)")
+
     rep = sub.add_parser("report", help="re-aggregate a run directory")
     rep.add_argument("run_dir", type=Path)
     return parser
@@ -292,6 +297,28 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_calibrate(args: argparse.Namespace) -> int:
+    rows = load_rows(args.run_dir / "responses.jsonl")
+    if not rows:
+        print("No rows found.", file=sys.stderr)
+        return 2
+    result = calibration.analyse(rows)
+    chosen = result.get("calibrated") or result.get("raw")
+    diagram = "reliability.svg" if chosen and chosen["bins"] else None
+    if diagram and chosen:
+        (args.run_dir / diagram).write_text(
+            calibration.diagram_svg(chosen["bins"]), encoding="utf-8"
+        )
+    (args.run_dir / "calibration.json").write_text(
+        json.dumps(result, indent=2, sort_keys=True), encoding="utf-8"
+    )
+    (args.run_dir / "calibration.md").write_text(
+        calibration.render(result, diagram), encoding="utf-8"
+    )
+    print(result["verdict"])
+    return 0
+
+
 def cmd_audit(args: argparse.Namespace) -> int:
     result = audit(load_snapshot(args.snapshot), load_datasets(args.datasets))
     print(render_audit(result))
@@ -305,6 +332,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "audit-facts":
         return cmd_audit(args)
+    if args.command == "calibrate":
+        return cmd_calibrate(args)
     if args.command == "run":
         return cmd_run(args)
     if args.command == "retrieval":
