@@ -336,11 +336,15 @@
   - - mandatory
     - required
   - - admin
+    - admins
+    - administrator
+    - administrators
   - - 1 june 2025
     - june 2025
     - '2025-06-01'
   forbidden_facts:
-  - optional
+  - text: optional
+    with: admin
   acceptable_citation_docs:
   - team-security.md
   - changelog.md

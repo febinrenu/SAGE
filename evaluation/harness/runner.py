@@ -6,7 +6,7 @@ import hashlib
 import json
 import subprocess
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -182,3 +182,24 @@ def build_config(
         "budget": budget,
         "note": note,
     }
+
+
+def rescore_rows(rows: Sequence[Row], items: Mapping[str, GoldItem]) -> tuple[list[Row], list[str]]:
+    """Score stored responses again against the current gold labels, without calling a model.
+
+    Returns the new rows and the ids that no longer exist in the datasets (kept unchanged).
+    """
+    out: list[Row] = []
+    missing: list[str] = []
+    for row in rows:
+        item = items.get(row["id"])
+        if item is None:
+            missing.append(row["id"])
+            out.append(row)
+            continue
+        error = row["scores"].get("error")
+        payload = None if error else {field: row.get(field) for field in ROW_FIELDS}
+        rescored = make_row(item, row["run"], payload, row.get("client_latency_ms"), error)
+        rescored["conversation"] = row.get("conversation", rescored["conversation"])
+        out.append(rescored)
+    return out, sorted(set(missing))

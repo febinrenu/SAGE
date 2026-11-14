@@ -23,7 +23,7 @@ from .metrics import Row, summarise
 from .report import pct, render_report
 from .retrieval_eval import run_probes
 from .retrieval_eval import summarise as summarise_retrieval
-from .runner import build_config, load_rows, run_evaluation
+from .runner import build_config, git_sha, load_rows, rescore_rows, run_evaluation
 from .targets import HttpTarget, InProcessTarget, Target
 
 REPO = Path(__file__).resolve().parents[2]
@@ -208,6 +208,10 @@ def build_parser() -> argparse.ArgumentParser:
     cal = sub.add_parser("calibrate", help="fit confidence on dev rows, judge it on test rows")
     cal.add_argument("run_dir", type=Path, help="a run that covers both splits (--split all)")
 
+    rsc = sub.add_parser("rescore", help="score a finished run again against the current labels")
+    rsc.add_argument("run_dir", type=Path)
+    rsc.add_argument("--datasets", type=Path, default=DATASETS)
+
     rep = sub.add_parser("report", help="re-aggregate a run directory")
     rep.add_argument("run_dir", type=Path)
     return parser
@@ -319,6 +323,35 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_rescore(args: argparse.Namespace) -> int:
+    path = args.run_dir / "responses.jsonl"
+    rows = load_rows(path)
+    if not rows:
+        print("No rows found.", file=sys.stderr)
+        return 2
+    items = {i.id: i for i in load_datasets(args.datasets)}
+    rescored, missing = rescore_rows(rows, items)
+    changed = sum(
+        a["scores"]["correct"] != b["scores"]["correct"]
+        for a, b in zip(rows, rescored, strict=True)
+    )
+    path.write_text(
+        "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rescored),
+        encoding="utf-8",
+    )
+    config_path = args.run_dir / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    config["rescored"] = {
+        "git_sha": git_sha(REPO),
+        "rows_whose_correctness_changed": changed,
+        "ids_not_in_datasets": missing,
+        "note": "responses are unchanged; only the gold labels they were scored against changed",
+    }
+    write_outputs(args.run_dir, rescored, config)
+    print(f"Rescored {len(rows)} rows; correctness changed on {changed}.")
+    return 0
+
+
 def cmd_compare(args: argparse.Namespace) -> int:
     missing = [d for d in args.run_dirs if not (d / "summary.json").exists()]
     if missing:
@@ -370,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_calibrate(args)
     if args.command == "compare":
         return cmd_compare(args)
+    if args.command == "rescore":
+        return cmd_rescore(args)
     if args.command == "run":
         return cmd_run(args)
     if args.command == "retrieval":

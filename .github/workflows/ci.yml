@@ -30,3 +30,34 @@ jobs:
       - run: make audit
       - name: Scan tracked files for secrets
         run: git ls-files -z -- . ':!data' | xargs -0 .venv/bin/detect-secrets-hook --baseline .secrets.baseline
+
+  postgres:
+    # Proves the DATABASE_URL switch: the same migrations and database-backed tests, on PostgreSQL.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sage
+          POSTGRES_PASSWORD: sage  # pragma: allowlist secret
+          POSTGRES_DB: sage
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sage"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SAGE_TEST_DATABASE_URL: postgres://sage:sage@localhost:5432/sage  # pragma: allowlist secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: make setup
+      - name: Database-backed tests on PostgreSQL
+        run: .venv/bin/python -m pytest tests/integration tests/api tests/security -q --no-cov

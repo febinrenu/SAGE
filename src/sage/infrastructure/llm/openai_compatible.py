@@ -37,8 +37,12 @@ class OpenAICompatibleProvider:
         capabilities: Capabilities | None = None,
         extra_headers: dict[str, str] | None = None,
         client: httpx.Client | None = None,
+        timeout_s: float | None = None,
+        max_output_tokens: int | None = None,
     ) -> None:
         self.name = name
+        self._timeout_s = timeout_s
+        self._max_output_tokens = max_output_tokens
         self.model = model
         self.capabilities = capabilities or Capabilities(
             json_schema=False, seed=False, max_context=4096
@@ -57,7 +61,7 @@ class OpenAICompatibleProvider:
         start = time.monotonic()
         try:
             http = self._client.post(
-                self._url, json=payload, headers=self._headers, timeout=request.timeout_s
+                self._url, json=payload, headers=self._headers, timeout=self._timeout(request)
             )
         except httpx.TimeoutException as exc:
             raise ProviderTimeout(f"{self.name} timed out") from exc
@@ -66,12 +70,23 @@ class OpenAICompatibleProvider:
         self._raise_for_status(http)
         return self._parse(http, request, int((time.monotonic() - start) * 1000))
 
+    def _timeout(self, request: LLMRequest) -> float:
+        """A slow provider (a small local model) can ask for longer than the caller's default,
+        but a caller that asks for more than the provider setting still gets it."""
+        return max(request.timeout_s, self._timeout_s or 0.0)
+
+    def _cap(self, requested: int) -> int:
+        """Clamp generation length for providers where long outputs are the slow part."""
+        if self._max_output_tokens is None:
+            return requested
+        return min(requested, self._max_output_tokens)
+
     def _payload(self, request: LLMRequest) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": [{"role": m.role, "content": m.content} for m in request.messages],
             "temperature": request.temperature,
-            "max_tokens": request.max_tokens,
+            "max_tokens": self._cap(request.max_tokens),
         }
         if request.seed is not None and self.capabilities.seed:
             payload["seed"] = request.seed

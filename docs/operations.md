@@ -24,8 +24,20 @@ Compose uses the development settings and the extractive profile, stores the SQL
 a named volume, and parses the knowledge base on start (`SAGE_INGEST_ON_START=true`). The image
 downloads the embedding model at build time.
 
-The Docker files have not been built yet: the machine they were written on had no running
-Docker daemon. Build the image once before relying on it.
+The image has **not** been built successfully, and that is not verified. A build was attempted
+on the development machine: the base image pulled and `pip install` started, but containers on
+that machine had no outbound network (name resolution failed even with an explicit DNS server),
+so nothing could be downloaded. That is a Docker Desktop networking problem on that machine, not
+evidence about the Dockerfile. Build once on a machine with working container networking before
+relying on it.
+
+## PostgreSQL
+
+SQLite is the default. Set `DATABASE_URL` to a PostgreSQL URL to use PostgreSQL. This was checked
+on PostgreSQL 16: the database-backed tests (integration, API and security, 189 tests) pass,
+and loading the committed snapshot reproduces the same fact states and the same conflict counts
+as on SQLite. To run the tests against another database, set `SAGE_TEST_DATABASE_URL`; CI does
+this in its `postgres` job, which has not yet run on GitHub.
 
 ## Production settings
 

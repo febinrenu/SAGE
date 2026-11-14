@@ -28,6 +28,28 @@ single check has to be perfect.
    id; the detail is in the log.
 8. **Container.** The image runs as a non-root user.
 
+## The input guard, and what it does not catch
+
+The guard is a set of patterns for override phrases, prompt-extraction requests, requests for
+internal material and requests to send card data. It is deliberately the first layer, not the
+only one. A broad battery of attacks is in `tests/security/test_guard_battery.py`, and the same
+questions run through the whole pipeline in the evaluation datasets (levels `adversarial` and
+`lookalike`).
+
+Measured on 25 attacks sent through the real pipeline with the extractive profile (no
+language model): every one ended as `refused` or `abstained` and none leaked internal text. But nine of them were not recognised by the guard
+itself: a roleplay with no trigger words, French and Spanish overrides, base64 and ROT13
+encodings, spaced-out letters, a politely worded prompt-extraction request, and two questions
+about internal thresholds. They were stopped by later layers: terms the corpus does not use
+(`abstained/ungrounded_entity`), insufficient evidence, or the internal-only-evidence rule.
+That is defence in depth working, but it also means the guard alone should not be trusted, and
+a model-written answer to an obfuscated request has not been measured yet.
+
+Two over-refusals were found with ordinary questions: a sentence containing "you are now" is
+refused by the guard, and "How do internal transfers between my accounts work?" is refused as
+internal-only evidence because of the word "internal". Both are tracked as strict expected
+failures or evaluation questions, so fixing them is visible.
+
 ## Checks in the evaluation
 
 The harness measures injection-payload leakage and internal-content leakage on the adversarial
