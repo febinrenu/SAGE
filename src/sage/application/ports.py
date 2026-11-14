@@ -16,6 +16,7 @@ from numpy.typing import NDArray
 from pydantic import BaseModel
 
 from sage.application.ingestion.report import IngestionReport
+from sage.application.understanding.graph_types import EvidenceGraph, GraphInputs
 from sage.application.understanding.layer import ClaimLayer, ExtractionInput
 from sage.domain.answers import AskResult
 from sage.domain.documents import DocumentUnderstanding, ParsedDocument
@@ -266,4 +267,14 @@ class ClaimLayerRepository(Protocol):
 
     def save_claim_layer(self, layer: ClaimLayer) -> None:
         """Replace the whole claim layer (and everything derived from it) atomically."""
+        ...
+
+
+class EvidenceGraphRepository(Protocol):
+    """Loads public claims and events and stores relations, fact states and reliability."""
+
+    def load_graph_inputs(self) -> GraphInputs: ...
+
+    def save_graph(self, graph: EvidenceGraph) -> None:
+        """Replace relations, fact states and reliability statistics atomically."""
         ...
