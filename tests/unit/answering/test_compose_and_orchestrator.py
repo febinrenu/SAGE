@@ -238,12 +238,31 @@ def test_a_model_that_keeps_failing_validation_falls_back_to_extractive(kb: Know
     assert "99" not in (result.answer or "")
 
 
-def test_a_model_that_says_the_evidence_is_insufficient_abstains(kb: Knowledge) -> None:
+def test_a_model_that_says_the_evidence_is_insufficient_abstains_when_no_fact_backs_an_answer(
+    kb: Knowledge,
+) -> None:
     gen = Scripted(AnswerOut(answerable=False))
-    result = ask(answerer(kb, LIMIT_HITS, gen), "What is the widget limit per team?")
+    result = ask(answerer(kb, ["guide.md#p001"], gen), "How do I archive a widget?")
     assert result.status is Status.ABSTAINED
     assert result.reason_code is ReasonCode.ABSTAINED_INSUFFICIENT_EVIDENCE
     assert result.citations == ()
+
+
+def test_a_model_cannot_veto_an_answer_a_settled_fact_supports(kb: Knowledge) -> None:
+    gen = Scripted(AnswerOut(answerable=False))
+    result = ask(answerer(kb, LIMIT_HITS, gen), "What is the widget limit per team?")
+    assert result.status is Status.ANSWERED
+    assert result.model == EXTRACTIVE_MODEL
+    assert "40" in (result.answer or "")
+
+
+def test_the_decision_does_not_change_when_the_model_changes_its_mind(kb: Knowledge) -> None:
+    good = sentence("Each team may hold 40 widgets.", "limits.md#p001")
+    outcomes = {
+        ask(answerer(kb, LIMIT_HITS, Scripted(reply)), "What is the widget limit per team?").status
+        for reply in (good, AnswerOut(answerable=False), good, AnswerOut(answerable=False))
+    }
+    assert outcomes == {Status.ANSWERED}
 
 
 def test_decisions_are_made_without_calling_the_model(kb: Knowledge) -> None:
@@ -353,3 +372,14 @@ def test_the_year_month_and_day_of_a_cited_passage_may_be_stated(kb: Knowledge) 
     assert validate(ok, pack, "q") == []
     wrong_day = sentence("The limit changed on 16 January 2026 to 40 widgets.", "log.md#pe1")
     assert any("states 16" in e for e in validate(wrong_day, pack, "q"))
+
+
+def test_a_sum_or_difference_of_two_cited_figures_is_a_legitimate_calculation(
+    kb: Knowledge,
+) -> None:
+    pack = pack_for(kb, "What is the widget limit per team?", LIMIT_HITS)
+    # The log passage states 25 and 40: 40 - 25 = 15 and 25 + 40 = 65 are derivable.
+    assert validate(sentence("The limit rose by 15.", "log.md#pe1"), pack, "q") == []
+    assert validate(sentence("Together that is 65.", "log.md#pe1"), pack, "q") == []
+    invented = validate(sentence("The limit rose by 17.", "log.md#pe1"), pack, "q")
+    assert any("states 17" in e for e in invented)

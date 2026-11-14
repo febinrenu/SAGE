@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
@@ -201,6 +202,21 @@ def numbers_with_words(text: str) -> set[str]:
     return numbers_in(text) | spelled
 
 
+def derivable(figures: set[str]) -> set[str]:
+    """Sums and differences of two stated figures ("2 days" plus "2 more days" is 4 days).
+
+    A figure the evidence does not state may still be a legitimate calculation from two it does.
+    Anything else is invented and stays disallowed.
+    """
+    values = sorted({Decimal(f) for f in figures if len(f) <= 12})[:40]
+    out: set[str] = set()
+    for i, a in enumerate(values):
+        for b in values[i:]:
+            for result in (a + b, abs(a - b)):
+                out.add(format(result.normalize(), "f"))
+    return out
+
+
 def numbers_in(text: str) -> set[str]:
     return {n.replace(",", "").rstrip(".") for n in _NUMBER.findall(text)}
 
@@ -235,7 +251,9 @@ def validate(out: AnswerOut, pack: Pack, question: str) -> list[str]:
             if (when := by_id[pid].doc_date)
             for part in (when.year, when.month, when.day)
         }
-        allowed = numbers_in(cited) | numbers_in(fact_text) | numbers_in(question) | dates
+        stated = numbers_in(cited) | numbers_in(fact_text) | numbers_in(question)
+        # Date parts may be quoted but are not raw material for arithmetic.
+        allowed = stated | dates | derivable(stated)
         for figure in sorted(numbers_in(sentence.text) - allowed):
             errors.append(f"sentence {number} states {figure}, which no cited evidence contains")
         if not _HISTORICAL.search(sentence.text):

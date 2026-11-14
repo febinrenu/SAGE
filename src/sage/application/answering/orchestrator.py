@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import threading
 import time
+import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 
@@ -18,13 +19,22 @@ from sage.application.answering.compose import (
     compose_extractive,
     generate_answer,
 )
+from sage.application.answering.conversation import (
+    ConversationState,
+    ConversationStore,
+    MemoryConversationStore,
+    TurnRecord,
+    merge_bound,
+    resolve_turn,
+)
 from sage.application.answering.frame import QueryFrame, analyse
 from sage.application.answering.knowledge import Knowledge, tokens_of
 from sage.application.answering.policy import MatchedFact, Plan, decide, match_facts
 from sage.application.ports import AskRequest, Retriever, ScoredId, StructuredGenerator
 from sage.domain.answers import AskResult, Citation, StageTimings
 from sage.domain.decision import Decision, ReasonCode, Status
-from sage.domain.evidence import Conflict
+from sage.domain.errors import ConversationNotFoundError
+from sage.domain.evidence import Conflict, ResolutionStatus
 
 RULES_MODEL = "rule-based"
 EXTRACTIVE_MODEL = "extractive-fallback"
@@ -53,12 +63,14 @@ class AnswerQuestion:
         generator: StructuredGenerator | None,
         candidate_k: int,
         pack_max_passages: int,
+        conversations: ConversationStore | None = None,
     ) -> None:
         self._load_knowledge = knowledge
         self._retriever = retriever
         self._generator = generator
         self._candidate_k = candidate_k
         self._pack_max = pack_max_passages
+        self._conversations = conversations or MemoryConversationStore()
         self._kb: Knowledge | None = None
         self._lock = threading.Lock()
 
@@ -78,7 +90,16 @@ class AnswerQuestion:
             elapsed, started = int((now - started) * 1000), now
             return elapsed
 
-        frame = analyse(request.question, kb)
+        conversation_id = request.conversation_id or str(uuid.uuid4())
+        state = None
+        if request.conversation_id:
+            state = self._conversations.get(request.conversation_id)
+            if state is None:
+                raise ConversationNotFoundError(request.conversation_id)
+        alone = analyse(request.question, kb)
+        resolved = resolve_turn(state, request.question, alone)
+        frame = analyse(resolved.effective_question, kb)
+        frame = replace(frame, bound=merge_bound(resolved.carried, alone.bound))
         guard_ms = lap()
 
         retrieved: list[ScoredId] = []
@@ -93,12 +114,32 @@ class AnswerQuestion:
         decision_ms = lap()
 
         result = self._finish(kb, frame, plan, retrieved, request)
+        result = replace(result, conversation_id=conversation_id)
+        self._remember(conversation_id, resolved.effective_question, frame, result)
         pack = build_pack(kb, plan.matched, plan.primary, retrieved, self._pack_max)
         result = replace(
             result, confidence=confidence.score(kb, plan, result, _coverage(frame, pack))
         )
         total = guard_ms + retrieval_ms + decision_ms + result.timings_ms.generation
         return _with_timings(result, total, guard_ms, retrieval_ms, decision_ms)
+
+    def _remember(
+        self, conversation_id: str, effective_question: str, frame: QueryFrame, result: AskResult
+    ) -> None:
+        clarification = result.clarification
+        state = ConversationState(
+            effective_question=effective_question,
+            bound=dict(frame.bound),
+            pending_dimension=clarification.dimension if clarification else None,
+            pending_options=clarification.options if clarification else (),
+        )
+        self._conversations.save(
+            conversation_id,
+            state,
+            TurnRecord(
+                frame.question, result.status.value, result.reason_code.value, result.answer
+            ),
+        )
 
     # ---------------------------------------------------------------- response assembly
 
@@ -132,9 +173,9 @@ class AnswerQuestion:
             began = time.perf_counter()
             out, _, model_id = generate_answer(self._generator, pack, frame.question, decision)
             generation_ms = int((time.perf_counter() - began) * 1000)
-            if out is not None and not out.answerable:
+            if out is not None and not out.answerable and not _settled(plan):
                 return _with_generation(self._insufficient(request, plan), generation_ms)
-            if out is not None:
+            if out is not None and out.answerable:
                 sentences = tuple((s.text, tuple(s.passage_ids)) for s in out.sentences)
                 model = model_id
         if not sentences:
@@ -207,6 +248,24 @@ class AnswerQuestion:
             (),
             decision.detail,
         )
+
+
+_SETTLED = {
+    ResolutionStatus.RESOLVED_BY_CHANGELOG,
+    ResolutionStatus.RESOLVED_BY_RECENCY_AND_SUPPORT,
+    ResolutionStatus.CONSENSUS,
+    ResolutionStatus.REMOVED,
+    ResolutionStatus.DEPRECATED,
+}
+
+
+def _settled(plan: Plan) -> bool:
+    """A fact the changelog or several sources settled backs an answer; a model cannot veto it.
+
+    This keeps the decision to answer stable between runs: it never hangs on a model's mood.
+    A fact stated by a single page does not count, so the model may still decline there.
+    """
+    return plan.primary is not None and plan.primary.state.status in _SETTLED
 
 
 def _coverage(frame: QueryFrame, pack: Pack) -> float:
