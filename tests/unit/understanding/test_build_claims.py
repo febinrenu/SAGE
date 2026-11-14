@@ -250,22 +250,114 @@ def test_rejected_claims_never_reach_the_store_and_are_summarised() -> None:
     assert report.rejected == {"value_not_in_passage": 1}
 
 
-def test_an_oversized_candidate_group_is_refined_not_discarded() -> None:
-    from sage.application.understanding.canonicalize import _refine
+def test_an_oversized_candidate_group_is_capped_with_its_best_matches_kept() -> None:
+    from sage.application.understanding.canonicalize import _capped_clusters
 
-    # Two tight clusters of ten, joined by moderate similarity: together they are too big for a
-    # model to judge, so a stricter threshold must separate them instead of giving up.
+    # Two tight clusters of ten joined by moderate similarity: together they are too big for a
+    # model to judge, so the cap must refuse the merge that joins them.
     similarity = np.full((20, 20), 0.9, dtype=np.float32)
     similarity[:10, :10] = 0.99
     similarity[10:, 10:] = 0.99
-    groups = _refine(similarity, list(range(20)), threshold=0.8, limit=14)
-    assert sorted(len(g) for g in groups) == [10, 10]
+    groups = _capped_clusters(similarity, threshold=0.8, limit=14)
     assert {frozenset(g) for g in groups} == {frozenset(range(10)), frozenset(range(10, 20))}
 
 
-def test_a_group_that_cannot_be_refined_is_split_rather_than_guessed() -> None:
-    from sage.application.understanding.canonicalize import _refine
+def test_a_good_pair_survives_inside_a_crowd_of_weaker_matches() -> None:
+    from sage.application.understanding.canonicalize import _capped_clusters
+
+    # Items 0 and 1 are close (0.86); everything else is similar at only 0.7. A global threshold
+    # raised to fit the cap would split them; capped merging joins the best pair first.
+    similarity = np.full((30, 30), 0.7, dtype=np.float32)
+    similarity[0, 1] = similarity[1, 0] = 0.86
+    groups = _capped_clusters(similarity, threshold=0.65, limit=14)
+    assert max(len(g) for g in groups) <= 14
+    assert next(g for g in groups if 0 in g).__contains__(1)
+
+
+def test_clustering_is_deterministic_and_never_exceeds_the_cap() -> None:
+    from sage.application.understanding.canonicalize import _capped_clusters
 
     identical = np.ones((20, 20), dtype=np.float32)
-    groups = _refine(identical, list(range(20)), threshold=0.8, limit=14)
-    assert all(len(g) == 1 for g in groups)
+    first = _capped_clusters(identical, threshold=0.8, limit=14)
+    assert first == _capped_clusters(identical, threshold=0.8, limit=14)
+    assert max(len(g) for g in first) <= 14
+    assert sorted(i for g in first for i in g) == list(range(20))
+
+
+def test_repeated_or_out_of_range_indexes_are_ignored_but_the_valid_group_is_kept() -> None:
+    pairs = [("API", "rate limit"), ("API", "request rate limit")]
+    partition = {"groups": [[0, 1], [1, 7]]}  # index 1 repeated, 7 out of range
+    canonicalizer = Canonicalizer(
+        BagOfWordsEmbedder(), StageGenerator({"canonical_group": partition}), 0.1
+    )
+    groups = canonicalizer.group_pairs(pairs)
+    assert groups[pairs[0]].group_id == groups[pairs[1]].group_id
+    assert canonicalizer.model_splits == 1
+    assert canonicalizer.fallback_splits == 0
+
+
+def test_a_line_the_model_leaves_out_becomes_a_singleton_not_a_merge() -> None:
+    pairs = [("API", "rate limit"), ("API", "request rate limit")]
+    canonicalizer = Canonicalizer(
+        BagOfWordsEmbedder(), StageGenerator({"canonical_group": {"groups": [[0]]}}), 0.1
+    )
+    groups = canonicalizer.group_pairs(pairs)
+    assert groups[pairs[0]].group_id != groups[pairs[1]].group_id
+    assert canonicalizer.fallback_splits == 1
+
+
+class SameVectorEmbedder(BagOfWordsEmbedder):
+    """Every text is maximally similar, so only the evidence rules decide."""
+
+    def embed(self, texts: Sequence[str]) -> NDArray[np.float32]:
+        return np.tile(np.ones(self.dimension, dtype=np.float32) / 8.0, (len(texts), 1))
+
+
+def _split_everything(_: LLMRequest) -> dict[str, Any]:
+    return {"groups": [[0], [1]]}  # a model that refuses to merge anything
+
+
+def _profile(kind: str, dims: tuple[str, ...]):  # type: ignore[no-untyped-def]
+    from sage.application.understanding.canonicalize import PairProfile
+
+    return PairProfile(frozenset({kind}), "x", frozenset(dims))
+
+
+def test_certain_numeric_pairs_merge_even_when_the_model_refuses() -> None:
+    a, b = ("verification", "duration"), ("company document verification", "verification time")
+    canonicalizer = Canonicalizer(
+        SameVectorEmbedder(), StageGenerator({"canonical_group": _split_everything}), 0.65
+    )
+    groups = canonicalizer.group_pairs([a, b], {a: _profile("range", ()), b: _profile("range", ())})
+    assert groups[a].group_id == groups[b].group_id
+
+
+def test_the_model_keeps_the_final_say_on_free_text_values() -> None:
+    a, b = ("error", "cause"), ("error", "fix")
+    canonicalizer = Canonicalizer(
+        SameVectorEmbedder(), StageGenerator({"canonical_group": _split_everything}), 0.65
+    )
+    groups = canonicalizer.group_pairs([a, b], {a: _profile("text", ()), b: _profile("text", ())})
+    assert groups[a].group_id != groups[b].group_id
+
+
+def test_pairs_under_different_conditions_are_not_merged_by_rule() -> None:
+    a, b = ("fee", "monthly"), ("price", "monthly")
+    canonicalizer = Canonicalizer(
+        SameVectorEmbedder(), StageGenerator({"canonical_group": _split_everything}), 0.65
+    )
+    groups = canonicalizer.group_pairs(
+        [a, b], {a: _profile("money", ("plan",)), b: _profile("money", ("country",))}
+    )
+    assert groups[a].group_id != groups[b].group_id
+
+
+def test_different_kinds_of_value_never_become_candidates() -> None:
+    a, b = ("limit", "size"), ("limit", "duration")
+    generator = StageGenerator({"canonical_group": {"groups": [[0, 1]]}})
+    canonicalizer = Canonicalizer(SameVectorEmbedder(), generator, 0.65)
+    groups = canonicalizer.group_pairs(
+        [a, b], {a: _profile("number", ()), b: _profile("duration", ())}
+    )
+    assert groups[a].group_id != groups[b].group_id
+    assert generator.stages == []  # never even asked

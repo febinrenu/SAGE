@@ -12,6 +12,7 @@ from decimal import Decimal, InvalidOperation
 
 from sage.domain.claims import Value, ValueKind
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _NUMBER = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 _CURRENCY = r"[€$£]"
 _NUMBER_RE = re.compile(_NUMBER)
@@ -68,6 +69,9 @@ def normalize_value(text: str) -> Value:
     """Parse a value string into a typed `Value`. Never raises; unknown shapes become TEXT."""
     raw = " ".join(text.split())
     lowered = raw.lower().strip(" .")
+
+    if _ISO_DATE.fullmatch(lowered):  # a calendar date is not a numeric range
+        return Value(ValueKind.TEXT, lowered)
 
     if lowered in _TRUE:
         return Value(ValueKind.BOOLEAN, lowered, boolean=True)

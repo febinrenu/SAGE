@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 
 from sage.application.ports import ClaimLayerRepository, Embedder, StructuredGenerator
-from sage.application.understanding.canonicalize import Canonicalizer, canonical_key
+from sage.application.understanding.canonicalize import Canonicalizer, PairProfile, canonical_key
 from sage.application.understanding.changelog import interpret_changelog
 from sage.application.understanding.claims import (
     ExtractionOutcome,
@@ -151,7 +151,7 @@ class BuildClaims:
         pairs = [(c.subject, c.attribute) for c in claims]
         pairs += [(e.subject, e.attribute or "") for e in events]
         canonicalizer = Canonicalizer(self._embedder, self._generator, self._group_threshold)
-        grouped = canonicalizer.group_pairs(pairs)
+        grouped = canonicalizer.group_pairs(pairs, _profiles(claims, events))
         groups: dict[str, CanonicalGroup] = {}
 
         def key_for(subject: str, attribute: str, qualifiers: Qualifiers) -> tuple[str, str]:
@@ -192,3 +192,36 @@ class BuildClaims:
             kind = entity_kinds.get(alias.alias, "entity")
             found[(kind, alias.entity)] += 1
         return tuple(sorted(found))
+
+
+def _profiles(claims: list[Claim], events: list[ChangeEvent]) -> dict[tuple[str, str], PairProfile]:
+    """What each (subject, attribute) pair states: value kinds and a few example values."""
+    kinds: dict[tuple[str, str], set[str]] = defaultdict(set)
+    dims: dict[tuple[str, str], set[str]] = defaultdict(set)
+    samples: dict[tuple[str, str], list[str]] = defaultdict(list)
+
+    def note(pair: tuple[str, str], quals: Qualifiers, value_kind: str, text: str) -> None:
+        kinds[pair].add(value_kind)
+        dims[pair].update(k for k, _ in quals)
+        if len(samples[pair]) < 3:
+            condition = ", ".join(f"{k}={v}" for k, v in quals)
+            samples[pair].append(f"{condition}: {text}" if condition else text)
+
+    for claim in claims:
+        note(
+            (claim.subject, claim.attribute),
+            claim.qualifiers,
+            claim.value.kind.value,
+            claim.value_text,
+        )
+    for event in events:
+        value, text = (
+            event.new_value or event.old_value,
+            event.new_value_text or event.old_value_text,
+        )
+        if value is not None and text:
+            note((event.subject, event.attribute or ""), event.scope, value.kind.value, text)
+    return {
+        pair: PairProfile(frozenset(found), "; ".join(samples[pair]), frozenset(dims[pair]))
+        for pair, found in kinds.items()
+    }

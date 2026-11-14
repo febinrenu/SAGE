@@ -95,3 +95,10 @@ def test_different_values_do_not_match(a: str, b: str) -> None:
 def test_normalisation_never_raises_on_odd_input() -> None:
     for text in ("", "   ", "%%%", "€", "1,2,3", "n/a", "x" * 5000):
         assert normalize_value(text).text == " ".join(text.split()).lower().strip(" .")
+
+
+def test_an_iso_date_is_text_not_a_numeric_range() -> None:
+    value = normalize_value("2025-05-19")
+    assert value.kind is ValueKind.TEXT
+    assert value.low is None
+    assert not values_equivalent(value, normalize_value("2025-05-20"))

@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -24,9 +24,7 @@ from sage.domain.claims import Qualifiers
 from sage.domain.errors import ProviderError
 
 _STOP = frozenset({"the", "a", "an", "of", "for", "per", "to", "in", "on", "is", "are", "and"})
-MAX_GROUP_FOR_MODEL = 14
-REFINE_STEP = 0.03
-REFINE_CEILING = 0.99
+MAX_GROUP_FOR_MODEL = 8
 NO_MODEL_FLOOR = 0.92  # without a model to confirm, only very close pairs are merged
 
 
@@ -41,13 +39,25 @@ class _Partition(BaseModel):
 
 
 _PARTITION_PROMPT = (
-    "Each numbered line is a (subject: attribute) pair from different documents. Group the lines "
-    "that name exactly the same measurable property of the same thing, so that two documents "
+    "Each numbered line is a (subject: attribute) pair from different documents, with examples "
+    "of the values those documents state. Use the examples: two lines describe the same property "
+    "when the same kind of thing is measured under the same conditions, even if the wording "
+    "differs. Group the lines that name exactly the same measurable property of the same "
+    "thing, so that two documents "
     "stating different values for them would be contradicting each other. Different properties "
     "that merely sound alike (for example a limit versus a fee, or a duration versus a price) "
     "must be in separate groups. Return groups as lists of line numbers; every number must "
     "appear exactly once."
 )
+
+
+@dataclass(frozen=True, slots=True)
+class PairProfile:
+    """What the claims behind a (subject, attribute) pair actually state."""
+
+    kinds: frozenset[str]  # kinds of value stated (percent, duration, money, ...)
+    sample: str  # a few "condition: value" examples, shown to the model
+    dims: frozenset[str] = frozenset()  # condition dimensions the claims carry (plan, ...)
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,9 +79,19 @@ class Canonicalizer:
         self._threshold = threshold if generator else max(threshold, NO_MODEL_FLOOR)
         self.model_splits = 0
         self.fallback_splits = 0
+        self._samples: dict[tuple[str, str], str] = {}
 
-    def group_pairs(self, pairs: Sequence[tuple[str, str]]) -> dict[tuple[str, str], GroupInfo]:
-        """Map every distinct (subject, attribute) pair to its canonical group."""
+    def group_pairs(
+        self,
+        pairs: Sequence[tuple[str, str]],
+        profiles: Mapping[tuple[str, str], PairProfile] | None = None,
+    ) -> dict[tuple[str, str], GroupInfo]:
+        """Map every distinct (subject, attribute) pair to its canonical group.
+
+        `profiles` says what each pair's claims state. Two pairs that state different kinds of
+        value (a duration and a percentage) are never candidates for the same property, and the
+        examples are shown to the model so it can judge identity from what is actually claimed.
+        """
         counts = Counter(pairs)
         by_norm: dict[tuple[str, str], list[tuple[str, str]]] = {}
         for pair in counts:
@@ -79,26 +99,46 @@ class Canonicalizer:
                 pair
             )
         norms = sorted(by_norm)
+        kinds: dict[tuple[str, str], frozenset[str]] = {}
+        dims: dict[tuple[str, str], frozenset[str]] = {}
+        must_link: list[tuple[tuple[str, str], tuple[str, str]]] = []
+        self._samples = {}
+        for norm in norms:
+            found = [profiles[p] for p in by_norm[norm] if profiles and p in profiles]
+            kinds[norm] = frozenset().union(*(f.kinds for f in found)) if found else frozenset()
+            dims[norm] = frozenset().union(*(f.dims for f in found)) if found else frozenset()
+            self._samples[norm] = found[0].sample if found else ""
 
         if len(norms) > 1:
             vectors = self._embedder.embed([f"{s}: {a}" for s, a in norms])
             similarity = vectors @ vectors.T
+            for i, a in enumerate(norms):
+                for j in range(i + 1, len(norms)):
+                    b = norms[j]
+                    if kinds[a] and kinds[b] and not (kinds[a] & kinds[b]):
+                        similarity[i, j] = similarity[j, i] = 0.0
+                    elif _is_certain(similarity[i, j], kinds[a], kinds[b], dims[a], dims[b]):
+                        must_link.append((a, b))
             limit = MAX_GROUP_FOR_MODEL if self._generator else len(norms)
-            clusters = _refine(similarity, list(range(len(norms))), self._threshold, limit)
+            clusters = _capped_clusters(similarity, self._threshold, limit)
         else:
             clusters = [[0]]
 
-        result: dict[tuple[str, str], GroupInfo] = {}
+        parts: list[list[tuple[str, str]]] = []
         for members in clusters:
-            for part in self._confirm([norms[i] for i in members]):
-                pairs_in_part = [p for n in part for p in by_norm[n]]
-                rep = max(pairs_in_part, key=lambda p: (counts[p], -len(p[0] + p[1]), p))
-                digest = hashlib.sha256(
-                    f"{normalise_phrase(rep[0])}|{normalise_phrase(rep[1])}".encode()
-                ).hexdigest()[:12]
-                info = GroupInfo(digest, rep[0], rep[1])
-                for pair in pairs_in_part:
-                    result[pair] = info
+            parts.extend(self._confirm([norms[i] for i in members]))
+        parts = _join_must_links(parts, must_link)
+
+        result: dict[tuple[str, str], GroupInfo] = {}
+        for part in parts:
+            pairs_in_part = [p for n in part for p in by_norm[n]]
+            rep = max(pairs_in_part, key=lambda p: (counts[p], -len(p[0] + p[1]), p))
+            digest = hashlib.sha256(
+                f"{normalise_phrase(rep[0])}|{normalise_phrase(rep[1])}".encode()
+            ).hexdigest()[:12]
+            info = GroupInfo(digest, rep[0], rep[1])
+            for pair in pairs_in_part:
+                result[pair] = info
         return result
 
     def _confirm(self, norms: list[tuple[str, str]]) -> list[list[tuple[str, str]]]:
@@ -107,7 +147,11 @@ class Canonicalizer:
         if self._generator is None or len(norms) > MAX_GROUP_FOR_MODEL:
             self.fallback_splits += 1
             return [[n] for n in norms]
-        listing = "\n".join(f"{i}. {s}: {a}" for i, (s, a) in enumerate(norms))
+        lines = []
+        for i, (s, a) in enumerate(norms):
+            example = self._samples.get((s, a), "")
+            lines.append(f"{i}. {s}: {a}" + (f"   e.g. {example}" if example else ""))
+        listing = "\n".join(lines)
         request = LLMRequest(
             stage="canonical_group",
             messages=(Message("system", _PARTITION_PROMPT), Message("user", listing)),
@@ -118,19 +162,56 @@ class Canonicalizer:
         except ProviderError:
             self.fallback_splits += 1
             return [[n] for n in norms]
-        flat = sorted(i for group in partition.groups for i in group)
-        if flat != list(range(len(norms))):
+        # Keep every group the model gave validly. A malformed answer (an index twice or out of
+        # range, or one left out) costs only the lines it mishandled, which become singletons.
+        used: set[int] = set()
+        groups: list[list[int]] = []
+        for group in partition.groups:
+            clean = [i for i in dict.fromkeys(group) if 0 <= i < len(norms) and i not in used]
+            if clean:
+                used.update(clean)
+                groups.append(clean)
+        leftover = [i for i in range(len(norms)) if i not in used]
+        if leftover:
             self.fallback_splits += 1
+        if not groups:
             return [[n] for n in norms]
         self.model_splits += 1
-        return [[norms[i] for i in group] for group in partition.groups if group]
+        return [[norms[i] for i in group] for group in [*groups, *([i] for i in leftover)]]
 
 
-def _components(
-    similarity: NDArray[np.float32], indices: list[int], threshold: float
-) -> list[list[int]]:
-    """Connected components of the 'similar enough' graph over the given indices."""
-    parent = {i: i for i in indices}
+NUMERIC_KINDS = frozenset({"money", "percent", "duration", "number", "range"})
+CERTAIN_SIMILARITY = 0.84
+
+
+def _is_certain(
+    similarity: float,
+    kinds_a: frozenset[str],
+    kinds_b: frozenset[str],
+    dims_a: frozenset[str],
+    dims_b: frozenset[str],
+) -> bool:
+    """Evidence strong enough to merge without asking a model.
+
+    Both pairs state the same numeric kind of value under the same condition dimensions and
+    their wording is very close. Free-text values are excluded: sounding alike proves little.
+    """
+    return (
+        similarity >= CERTAIN_SIMILARITY
+        and bool(kinds_a)
+        and kinds_a == kinds_b
+        and kinds_a <= NUMERIC_KINDS
+        and dims_a == dims_b
+    )
+
+
+def _join_must_links(
+    parts: list[list[tuple[str, str]]],
+    links: list[tuple[tuple[str, str], tuple[str, str]]],
+) -> list[list[tuple[str, str]]]:
+    """Merge any parts that a must-link connects, whatever the model decided."""
+    owner = {norm: index for index, part in enumerate(parts) for norm in part}
+    parent = list(range(len(parts)))
 
     def find(i: int) -> int:
         while parent[i] != i:
@@ -138,30 +219,45 @@ def _components(
             i = parent[i]
         return i
 
-    grid = np.array(indices)
-    sub = similarity[np.ix_(grid, grid)]
-    rows, cols = np.where(np.triu(sub >= threshold, k=1))
-    for r, c in zip(rows.tolist(), cols.tolist(), strict=True):
-        parent[find(indices[c])] = find(indices[r])
-    grouped: dict[int, list[int]] = {}
-    for i in indices:
-        grouped.setdefault(find(i), []).append(i)
-    return list(grouped.values())
+    for a, b in links:
+        parent[find(owner[b])] = find(owner[a])
+    merged: dict[int, list[tuple[str, str]]] = {}
+    for index, part in enumerate(parts):
+        merged.setdefault(find(index), []).extend(part)
+    return list(merged.values())
 
 
-def _refine(
-    similarity: NDArray[np.float32], indices: list[int], threshold: float, limit: int
+def _capped_clusters(
+    similarity: NDArray[np.float32], threshold: float, limit: int
 ) -> list[list[int]]:
-    """Split components that are too large for a model to judge by raising the threshold."""
-    result: list[list[int]] = []
-    for component in _components(similarity, indices, threshold):
-        if len(component) <= limit:
-            result.append(component)
-        elif threshold >= REFINE_CEILING:
-            result.extend([i] for i in component)  # still too big at the ceiling: do not guess
-        else:
-            result.extend(_refine(similarity, component, threshold + REFINE_STEP, limit))
-    return result
+    """Cluster by descending similarity, never letting a cluster grow past `limit`.
+
+    The most similar pairs merge first and a merge that would exceed the cap is refused, so
+    every cluster is small enough for a model to judge and the best matches are never the ones
+    sacrificed (raising a global threshold would separate good pairs along with bad ones).
+    Ties break by index order, so the result is deterministic.
+    """
+    count = similarity.shape[0]
+    rows, cols = np.where(np.triu(similarity >= threshold, k=1))
+    order = np.argsort(-similarity[rows, cols], kind="stable")
+    parent = list(range(count))
+    size = [1] * count
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for k in order.tolist():
+        a, b = find(int(rows[k])), find(int(cols[k]))
+        if a != b and size[a] + size[b] <= limit:
+            parent[b] = a
+            size[a] += size[b]
+    clusters: dict[int, list[int]] = {}
+    for i in range(count):
+        clusters.setdefault(find(i), []).append(i)
+    return list(clusters.values())
 
 
 def canonical_key(group_id: str, qualifiers: Qualifiers) -> str:
