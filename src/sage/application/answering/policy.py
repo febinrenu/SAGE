@@ -108,6 +108,12 @@ def _relevance(frame: QueryFrame, kb: Knowledge, state: FactState) -> float:
     product's own name, "plan") counts for almost nothing and a fact cannot lead on it alone.
     """
     words = set(tokens_of(_fact_text(state)))
+    # "On the Pro plan" names a condition the fact carries: credit its dimension and value
+    # (not the fact's other conditions, which the question did not mention).
+    asked = {k.lower(): v.lower() for k, v in frame.bound.items()}
+    for dimension, value in state.qualifiers:
+        if asked.get(dimension.lower()) == value.lower():
+            words.update(tokens_of(f"{dimension} {value}"))
     # A word the corpus has never seen is as specific as a word can be and no fact covers it, so
     # it counts fully against relevance ("CEO" is not satisfied by a fact sharing the brand name).
     weights = {t: kb.token_weight.get(t, kb.unseen_word_weight) for t in frame.content}

@@ -154,3 +154,18 @@ def test_a_fact_sharing_only_a_ubiquitous_word_never_leads() -> None:
     # "plan" is on every page, "ceo" on none: the one shared word carries no information.
     plan = primary_for(kb, "Who is the CEO of the plan?", ["limits.md#p001", "forum.txt#p001"])
     assert plan.primary is None
+
+
+def test_a_condition_the_question_names_counts_towards_a_facts_relevance() -> None:
+    from dataclasses import replace
+
+    from sage.application.answering.policy import _relevance
+
+    kb = sso_kb()
+    frame = analyse("What is the API rate limit on the Pro plan?", kb)
+    pro = next(s for s in kb.fact_states.values() if s.subject == "API requests")
+    assert ("plan", "Pro") in pro.qualifiers
+    other_plan = replace(pro, qualifiers=(("plan", "Scale"),))
+    unconditioned = replace(pro, qualifiers=())
+    assert _relevance(frame, kb, pro) > _relevance(frame, kb, other_plan)
+    assert _relevance(frame, kb, other_plan) == _relevance(frame, kb, unconditioned)
