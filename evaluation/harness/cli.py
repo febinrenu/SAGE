@@ -14,7 +14,7 @@ from typing import Any
 
 from sage.application.ports import QuestionAnswerer, Retriever
 
-from . import budget, calibration
+from . import budget, calibration, compare
 from .ablations import AnswererFactory, configuration
 from .fact_audit import audit, load_snapshot
 from .fact_audit import render as render_audit
@@ -201,6 +201,10 @@ def build_parser() -> argparse.ArgumentParser:
     aud.add_argument("--datasets", type=Path, default=DATASETS)
     aud.add_argument("--min-rate", type=float, default=None, help="exit 1 below this rate")
 
+    cmp_ = sub.add_parser("compare", help="side-by-side table of finished runs")
+    cmp_.add_argument("run_dirs", type=Path, nargs="+")
+    cmp_.add_argument("--out", type=Path, default=None, help="write the table to this file")
+
     cal = sub.add_parser("calibrate", help="fit confidence on dev rows, judge it on test rows")
     cal.add_argument("run_dir", type=Path, help="a run that covers both splits (--split all)")
 
@@ -297,6 +301,18 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_compare(args: argparse.Namespace) -> int:
+    missing = [d for d in args.run_dirs if not (d / "summary.json").exists()]
+    if missing:
+        print(f"No summary.json in: {', '.join(map(str, missing))}", file=sys.stderr)
+        return 2
+    table = compare.render([compare.load_run(d) for d in args.run_dirs])
+    if args.out:
+        args.out.write_text(table, encoding="utf-8")
+    print(table)
+    return 0
+
+
 def cmd_calibrate(args: argparse.Namespace) -> int:
     rows = load_rows(args.run_dir / "responses.jsonl")
     if not rows:
@@ -334,6 +350,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_audit(args)
     if args.command == "calibrate":
         return cmd_calibrate(args)
+    if args.command == "compare":
+        return cmd_compare(args)
     if args.command == "run":
         return cmd_run(args)
     if args.command == "retrieval":
