@@ -181,3 +181,47 @@ def test_structured_without_native_schema_injects_instruction() -> None:
     first = bodies[0]["messages"][0]  # type: ignore[index]
     assert first["role"] == "system"
     assert "JSON Schema" in first["content"]
+
+
+def _recorded(**kw: object) -> tuple[OpenAICompatibleProvider, list[dict[str, object]]]:
+    calls: list[dict[str, object]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(json.loads(request.content))
+        calls[-1]["_timeout"] = request.extensions["timeout"]["read"]
+        return httpx.Response(200, json=ok_body())
+
+    return make(httpx.MockTransport(handler), **kw), calls
+
+
+def test_a_provider_timeout_extends_the_callers_default() -> None:
+    provider, calls = _recorded(timeout_s=180)
+    provider.generate(LLMRequest(stage="t", messages=(Message("user", "q"),), timeout_s=30))
+    assert calls[0]["_timeout"] == 180
+
+
+def test_a_caller_that_asks_for_longer_still_gets_it() -> None:
+    provider, calls = _recorded(timeout_s=60)
+    provider.generate(LLMRequest(stage="t", messages=(Message("user", "q"),), timeout_s=300))
+    assert calls[0]["_timeout"] == 300
+
+
+def test_without_a_provider_timeout_the_request_value_is_used() -> None:
+    provider, calls = _recorded()
+    provider.generate(LLMRequest(stage="t", messages=(Message("user", "q"),), timeout_s=45))
+    assert calls[0]["_timeout"] == 45
+
+
+def test_output_length_is_capped_but_never_raised() -> None:
+    provider, calls = _recorded(max_output_tokens=350)
+    for asked in (900, 100):
+        provider.generate(LLMRequest(stage="t", messages=(Message("user", "q"),), max_tokens=asked))
+    assert [c["max_tokens"] for c in calls] == [350, 100]
+
+
+def test_the_shipped_local_profile_gives_the_small_model_time_and_a_short_output() -> None:
+    from sage.infrastructure.llm.registry import load_config
+
+    spec = load_config()["providers"]["ollama"]
+    assert spec["timeout_s"] >= 120
+    assert spec["max_output_tokens"] <= 500

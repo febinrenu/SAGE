@@ -124,3 +124,19 @@ def test_groq_profile_builds_one_client_per_distinct_key_that_is_set(
 def test_groq_profile_without_any_key_names_the_variables() -> None:
     with pytest.raises(ConfigError, match="GROQ_API_KEY_1"):
         build_profile("groq", env={})
+
+
+def test_provider_timeout_and_output_cap_reach_the_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+
+    class Recorder:
+        def __init__(self, **kwargs: object) -> None:
+            seen.update(kwargs)
+            self.name = "ollama"
+            self.model = "m"
+            self.capabilities = kwargs["capabilities"]
+
+    monkeypatch.setattr("sage.infrastructure.llm.registry.OpenAICompatibleProvider", Recorder)
+    build_profile("local", env={})
+    assert seen["timeout_s"] == 180
+    assert seen["max_output_tokens"] == 350

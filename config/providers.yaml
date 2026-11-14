@@ -42,6 +42,10 @@ providers:
     base_url: http://localhost:11434/v1
     model: llama3.2:latest
     capabilities: {json_schema: true, seed: true, max_context: 4096}
+    # A 3B model on a small GPU needs 30 to 50 seconds for a full answer, so give it time and
+    # stop it writing more than a sentence or two of structured output.
+    timeout_s: 180
+    max_output_tokens: 350
     retry: {max_attempts: 2, base_delay_s: 0.5}
   extractive:
     kind: extractive

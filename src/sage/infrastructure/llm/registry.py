@@ -103,6 +103,8 @@ def _build_provider(name: str, defs: Mapping[str, Any], env: Mapping[str, str]) 
             model=spec["model"],
             api_key=api_key,
             capabilities=capabilities,
+            timeout_s=spec.get("timeout_s"),
+            max_output_tokens=spec.get("max_output_tokens"),
         )
         # Each key gets its own rate-limit bucket, since limits are per key.
         return RateLimited(provider, **spec["rate_limit"]) if "rate_limit" in spec else provider

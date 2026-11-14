@@ -32,8 +32,11 @@ Checked against the live services on 2026-11-14:
 - **Groq**, model `openai/gpt-oss-120b`: structured output through `response_format` works.
   The API reports 8,000 tokens per minute and 1,000 requests per day for each key on this
   model. The old default model, `llama-3.3-70b-versatile`, is no longer served. Four keys work.
-- **Ollama**, model `llama3.2:latest`: structured output works. The first call after the model
-  is idle took about 18 seconds (model load) and later calls about 3 seconds. This model is a
+- **Ollama**, model `llama3.2:latest`: structured output works. A tiny prompt takes about 3
+  seconds once loaded, but a real answer (about 1,000 prompt tokens) took 30 to 63 seconds, so the
+  profile sets `timeout_s: 180` and `max_output_tokens: 350`. With the default 30 second timeout
+  most answers timed out and fell back to the extractive composer. A full local evaluation run
+  therefore takes well over half an hour. This model is a
   3B model with a small context, so expect weaker judgement than the hosted model; that is a
   finding to report, not hide.
 - **NVIDIA** (`integrate.api.nvidia.com`), model `nvidia/nemotron-3-ultra-550b-a55b`: schema
@@ -55,6 +58,9 @@ limit above was confirmed by the API.
 
 - **Quota failover**: a limit that resets in minutes (a daily token quota) is not retried, because
   sleeping cannot outlast it. The call fails at once and the next key or provider takes over.
+- **Per-provider limits**: `timeout_s` extends the caller's timeout for a slow provider and
+  `max_output_tokens` caps how much it may generate. Neither can shorten what a caller asked for
+  beyond the cap.
 - **Retries** happen only for rate limits, server errors and timeouts, with exponential backoff
   and jitter. `Retry-After` is honoured. Bad requests and rejected credentials are never retried.
 - **Rate limits** are enforced locally with a token bucket for requests and tokens.
