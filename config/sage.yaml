@@ -1,0 +1,20 @@
+# Tunable thresholds. Versioned in the repository.
+# Values are initial defaults; they are tuned on the dev split only and the tuned values
+# are reported in the README. Never tune on the test split.
+version: 1
+
+limits:
+  question_max_chars: 1000
+
+retrieval:
+  candidate_k: 30          # candidates per retriever before fusion
+  rrf_k: 60                # reciprocal rank fusion constant
+  pack_max_passages: 12    # evidence pack size cap
+
+resolution:
+  tau_margin: 0.25             # minimum score margin for "resolved by recency and support"
+  recency_half_life_days: 365  # recency weight halves every N days
+
+understanding:
+  duplicate_similarity_threshold: 0.92       # near-duplicate document clustering
+  canonical_group_similarity_threshold: 0.80 # pre-grouping of (subject, attribute) pairs
