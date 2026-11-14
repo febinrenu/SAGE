@@ -21,7 +21,7 @@ from sage.infrastructure.llm.base import (
 from sage.infrastructure.llm.openai_compatible import OpenAICompatibleProvider
 from sage.infrastructure.llm.schemas import extract_json, generate_structured
 
-SECRET = "sk-super-secret-value"
+SECRET = "sk-super-secret-value"  # pragma: allowlist secret
 REQ = LLMRequest(stage="test", messages=(Message("user", "hello"),), json_schema={"type": "object"})
 
 
@@ -64,7 +64,7 @@ def test_success_maps_response_and_request_shape() -> None:
     assert isinstance(body, dict)
     assert body["temperature"] == 0.0
     assert body["seed"] == 0
-    assert body["response_format"]["type"] == "json_schema"  # type: ignore[index]
+    assert body["response_format"]["type"] == "json_schema"
 
 
 def test_schema_and_seed_omitted_when_unsupported() -> None:

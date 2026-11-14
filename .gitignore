@@ -29,10 +29,8 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Private working files
+# Private working files (editor and assistant folders are excluded locally via .git/info/exclude)
 .local/
-CLAUDE.md
-.claude/
 sage-private/
 *.prompt.md
 *PLAN*.md
