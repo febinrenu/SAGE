@@ -82,7 +82,7 @@ def build_container(config_path: Path) -> Container:
         candidate_k=config.retrieval.candidate_k,
         rrf_k=config.retrieval.rrf_k,
     )
-    return Container(
+    container = Container(
         config=config,
         clock=SystemClock(),
         embedder=embedder,
@@ -99,6 +99,54 @@ def build_container(config_path: Path) -> Container:
         catalog=FilePlatformCatalog(
             root / "config" / "providers.yaml", root / "evaluation" / "results"
         ),
+    )
+    container.answerer = _build_answerer(container)
+    return container
+
+
+def _build_answerer(container: Container) -> QuestionAnswerer:
+    """The question-answering use case, with knowledge and the model loaded lazily."""
+    from sage.application.answering.knowledge import Knowledge, build_knowledge
+    from sage.application.answering.orchestrator import AnswerQuestion
+    from sage.domain.errors import NotReadyError, ProviderError
+    from sage.infrastructure.llm.extractive import EXTRACTIVE_MODEL
+    from sage.infrastructure.llm.registry import ConfigError, build_profile, selected_profile
+    from sage.infrastructure.llm.structured_generator import ProviderStructuredGenerator
+    from sage.infrastructure.persistence.repositories import DjangoKnowledgeRepository
+
+    config = container.config
+    graph, retriever = container.graph, container.retriever
+    if graph is None or retriever is None:
+        raise RuntimeError("The graph repository and retriever are required to answer questions.")
+
+    def load() -> Knowledge:
+        try:
+            inputs = graph.load_graph_inputs()
+            data = DjangoKnowledgeRepository().load_knowledge_data()
+        except Exception as exc:  # any storage failure means "not ready", never a 500
+            raise NotReadyError(("the evidence store could not be read",)) from exc
+        if not data.passages or not inputs.claims:
+            raise NotReadyError(("no evidence loaded; run ingestion, claims and graph first",))
+        return build_knowledge(
+            inputs,
+            data,
+            tau_margin=config.resolution.tau_margin,
+            half_life_days=config.resolution.recency_half_life_days,
+        )
+
+    generator: ProviderStructuredGenerator | None = None
+    try:
+        provider = build_profile(selected_profile("answer"))
+        if provider.model != EXTRACTIVE_MODEL:
+            generator = ProviderStructuredGenerator(provider)
+    except (ConfigError, ProviderError, ValueError):
+        generator = None  # fall back to the extractive composer rather than fail to start
+    return AnswerQuestion(
+        knowledge=load,
+        retriever=retriever,
+        generator=generator,
+        candidate_k=config.retrieval.candidate_k,
+        pack_max_passages=config.retrieval.pack_max_passages,
     )
 
 

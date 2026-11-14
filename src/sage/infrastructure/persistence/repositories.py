@@ -9,12 +9,13 @@ import numpy as np
 from django.db import transaction
 from numpy.typing import NDArray
 
+from sage.application.answering.knowledge import KnowledgeData, KnowledgePassage, tokens_of
 from sage.application.ingestion.report import IngestionReport
 from sage.application.ports import PublicPassage
 from sage.application.understanding.graph_types import DocInfo, EvidenceGraph, GraphInputs
 from sage.application.understanding.layer import ClaimLayer, ExtractionInput
 from sage.domain.changes import ChangeEvent, ChangeKind
-from sage.domain.claims import Claim, ExtractionMethod, Polarity
+from sage.domain.claims import Claim, EnumerationClaim, ExtractionMethod, Polarity
 from sage.domain.documents import (
     DocType,
     DocumentUnderstanding,
@@ -458,3 +459,38 @@ class DjangoEvidenceGraphRepository:
                     staleness=update.staleness,
                     inferred_date_upper_bound=update.inferred_upper_bound,
                 )
+
+
+class DjangoKnowledgeRepository:
+    """Public passages and enumerations for the answering read model."""
+
+    def load_knowledge_data(self) -> KnowledgeData:
+        passages = tuple(
+            KnowledgePassage(
+                passage_id=p.passage_id,
+                doc_id=p.document_id,
+                title=p.document.title,
+                doc_type=DocType(p.document.doc_type),
+                doc_date=p.document.stated_date,
+                text=p.text,
+                indexable_text=p.indexable_text,
+                heading_path=tuple(p.heading_path),
+                reliability=p.document.reliability_alpha
+                / (p.document.reliability_alpha + p.document.reliability_beta),
+                staleness=p.document.staleness,
+            )
+            for p in Passage.objects.filter(document__audience="public")
+            .exclude(indexable_text="")
+            .select_related("document")
+            .order_by("passage_id")
+        )
+        enumerations = tuple(
+            EnumerationClaim(e.passage_id, e.entity_kind, tuple(e.members), e.closed)
+            for e in m.EnumerationClaim.objects.filter(passage__document__audience="public")
+        )
+        internal: set[str] = set()
+        for text in Passage.objects.filter(document__audience="internal").values_list(
+            "text", flat=True
+        ):
+            internal.update(tokens_of(text))
+        return KnowledgeData(passages, enumerations, frozenset(internal))

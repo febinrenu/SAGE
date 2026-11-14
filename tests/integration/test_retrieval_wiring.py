@@ -81,11 +81,11 @@ def test_container_retriever_returns_public_passages_only() -> None:
 
 
 @pytest.mark.django_db
-def test_ready_endpoint_lists_missing_data_and_the_missing_pipeline() -> None:
+def test_ready_endpoint_lists_missing_data_now_that_the_pipeline_is_configured() -> None:
     set_container(build_container(settings.SAGE_CONFIG_PATH))
     reasons = Client().get("/api/v1/ready").json()["error"]["details"]["reasons"]
     assert any("run ingestion" in r for r in reasons)
-    assert "answering pipeline not configured" in reasons
+    assert "answering pipeline not configured" not in reasons
 
 
 @pytest.mark.django_db
