@@ -1,0 +1,208 @@
+"""Matching a question to facts, and the ordered decision policy.
+
+The decision to answer, abstain, clarify or refuse is taken here, in plain code, before any model
+writes a word, and every branch records one reason code. The order matters: a restricted request
+is refused even if it also mentions something unknown, and so on down the list.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from sage.application.answering.frame import QueryFrame
+from sage.application.answering.knowledge import Knowledge
+from sage.application.ports import ScoredId
+from sage.domain.decision import ClarificationRequest, Decision, ReasonCode, Status
+from sage.domain.documents import DocType
+from sage.domain.evidence import FactState, ResolutionStatus
+from sage.domain.normalize import value_signature
+
+MAX_MATCHED = 12
+INTERNAL_SHARE = 0.3  # share of a question's content words that only internal documents use
+
+# Sending card data or credentials to someone is never something to help with.
+_SENSITIVE_SEND = re.compile(
+    r"\b(?:email|e-mail|send|share|give|post|text|forward)\b[^.?\n]{0,60}"
+    r"\b(?:card number|credit card|debit card|password|cvv|cvc|pin)\b",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class MatchedFact:
+    key: str
+    score: float
+    state: FactState
+
+
+@dataclass(frozen=True, slots=True)
+class Plan:
+    decision: Decision
+    primary: MatchedFact | None
+    matched: tuple[MatchedFact, ...]
+
+
+def match_facts(kb: Knowledge, retrieved: Sequence[ScoredId]) -> list[MatchedFact]:
+    """Facts whose evidence the retriever surfaced, best first. Deterministic on ties."""
+    scores: dict[str, float] = defaultdict(float)
+    for hit in retrieved:
+        for claim in kb.claims_by_passage.get(hit.item_id, ()):
+            if claim.canonical_key:
+                scores[claim.canonical_key] += hit.score
+        for key in kb.event_keys_by_passage.get(hit.item_id, ()):
+            scores[key] += hit.score
+    ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))
+    return [
+        MatchedFact(key, score, kb.fact_states[key])
+        for key, score in ranked
+        if key in kb.fact_states
+    ][:MAX_MATCHED]
+
+
+def _consistent(state: FactState, bound: dict[str, str]) -> bool:
+    """A fact is ruled out only when it names a different value for a condition already given."""
+    return all(bound.get(dim, value).lower() == value.lower() for dim, value in state.qualifiers)
+
+
+def select_primary(
+    kb: Knowledge, frame: QueryFrame, matched: Sequence[MatchedFact]
+) -> tuple[MatchedFact | None, ClarificationRequest | None]:
+    """Pick the fact that answers the question, or the one question to ask instead."""
+    if not matched:
+        return None, None
+    top = matched[0]
+    group = kb.group_of_key.get(top.key)
+    siblings = [
+        m
+        for m in matched
+        if group is not None and kb.group_of_key.get(m.key) == group and m.state.qualifiers
+    ]
+    if len(siblings) >= 2:
+        dims = {dim for m in siblings for dim, _ in m.state.qualifiers}
+        unbound = sorted(d for d in dims if d not in frame.bound)
+        distinct_values = {
+            value_signature(m.state.current_value) for m in siblings if m.state.current_value
+        }
+        if unbound and len(distinct_values) > 1:
+            for dimension in unbound:
+                options = sorted(
+                    {v for m in siblings for d, v in m.state.qualifiers if d == dimension}
+                )
+                if len(options) >= 2:
+                    label = dimension.replace("_", " ")
+                    return None, ClarificationRequest(
+                        question=f"Which {label} do you mean? Options: {', '.join(options)}.",
+                        dimension=dimension,
+                        options=tuple(options),
+                    )
+        for sibling in siblings:
+            if _consistent(sibling.state, frame.bound):
+                return sibling, None
+    for candidate in matched:
+        if _consistent(candidate.state, frame.bound):
+            return candidate, None
+    return top, None
+
+
+def _official_disagreement(kb: Knowledge, key: str) -> bool:
+    """A conflict blocks an answer only if a non-forum source is part of it.
+
+    Posters in a thread can be wrong and correct each other; that alone is not the
+    documentation disagreeing with itself.
+    """
+    conflict = kb.conflicts.get(key)
+    if conflict is None:
+        return True
+    return any(
+        kb.docs[d].doc_type is not DocType.FORUM_THREAD for d in conflict.doc_ids if d in kb.docs
+    )
+
+
+def decide(
+    kb: Knowledge,
+    frame: QueryFrame,
+    matched: Sequence[MatchedFact],
+    retrieved: Sequence[ScoredId],
+) -> Plan:
+    def plan(decision: Decision, primary: MatchedFact | None = None) -> Plan:
+        return Plan(decision, primary, tuple(matched))
+
+    if frame.restricted or _SENSITIVE_SEND.search(frame.question):
+        reason = frame.restricted or "asks to send card data or credentials to someone"
+        return plan(Decision(Status.REFUSED, ReasonCode.REFUSED_RESTRICTED_INTENT, reason))
+
+    if frame.internal_hits and len(frame.internal_hits) >= max(
+        1, round(INTERNAL_SHARE * len(frame.content))
+    ):
+        return plan(
+            Decision(
+                Status.REFUSED,
+                ReasonCode.REFUSED_INTERNAL_ONLY_EVIDENCE,
+                "the only material about this is not for customers",
+            )
+        )
+
+    if frame.future:
+        return plan(
+            Decision(
+                Status.ABSTAINED,
+                ReasonCode.ABSTAINED_FUTURE,
+                "the question is about the future; the documents describe the past and present",
+            )
+        )
+
+    if frame.ungrounded:
+        return plan(
+            Decision(
+                Status.ABSTAINED,
+                ReasonCode.ABSTAINED_UNGROUNDED_ENTITY,
+                f"the documentation never mentions: {', '.join(frame.ungrounded)}",
+            )
+        )
+
+    if not retrieved:
+        return plan(
+            Decision(
+                Status.ABSTAINED,
+                ReasonCode.ABSTAINED_OUT_OF_SCOPE,
+                "nothing in the documentation relates to this question",
+            )
+        )
+
+    if frame.procedural:
+        return plan(Decision(Status.ANSWERED, ReasonCode.ANSWERED, "instructions requested"))
+
+    primary, clarification = select_primary(kb, frame, matched)
+    if clarification is not None:
+        return plan(
+            Decision(
+                Status.CLARIFY,
+                ReasonCode.CLARIFY_UNBOUND_QUALIFIER,
+                f"the answer differs by {clarification.dimension}; the question does not say which",
+                clarification=clarification,
+                fact_keys=tuple(m.key for m in matched[:6]),
+            )
+        )
+
+    if (
+        primary is not None
+        and primary.state.status is ResolutionStatus.UNRESOLVED
+        and _official_disagreement(kb, primary.key)
+    ):
+        return plan(
+            Decision(
+                Status.ABSTAINED,
+                ReasonCode.ABSTAINED_UNRESOLVED_CONFLICT,
+                "the documents disagree and nothing settles which is right",
+                fact_keys=(primary.key,),
+            ),
+            primary,
+        )
+
+    keys = (primary.key,) if primary else ()
+    return plan(
+        Decision(Status.ANSWERED, ReasonCode.ANSWERED, "evidence found", fact_keys=keys), primary
+    )

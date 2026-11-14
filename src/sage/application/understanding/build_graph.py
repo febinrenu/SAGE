@@ -98,7 +98,7 @@ class _Tally:
 class BuildEvidenceGraph:
     def __init__(
         self,
-        repository: EvidenceGraphRepository,
+        repository: EvidenceGraphRepository | None,
         *,
         tau_margin: float,
         half_life_days: int,
@@ -108,6 +108,8 @@ class BuildEvidenceGraph:
         self._half_life = half_life_days
 
     def run(self) -> EvidenceGraph:
+        if self._repository is None:
+            raise RuntimeError("this builder was created without a repository")
         graph = self.build(self._repository.load_graph_inputs())
         self._repository.save_graph(graph)
         return graph
