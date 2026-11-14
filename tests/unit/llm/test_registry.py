@@ -28,14 +28,53 @@ def test_extractive_profile_needs_no_keys() -> None:
     assert provider.generate(REQ).model == EXTRACTIVE_MODEL
 
 
-def test_hosted_profile_requires_key_env() -> None:
-    with pytest.raises(ConfigError, match="GEMINI_API_KEY"):
-        build_profile("hosted-primary", env={})
+def test_hosted_profile_requires_its_required_provider_keys() -> None:
+    # Gemini and NVIDIA are optional; Groq is not, so a profile with no Groq key is an error.
+    with pytest.raises(ConfigError, match="GROQ_API_KEY_1"):
+        build_profile("hosted-primary", env={"NVIDIA_API_KEY": "k"})  # pragma: allowlist secret
 
 
-def test_hosted_profile_builds_chain_ending_in_extractive() -> None:
-    provider = build_profile("hosted-primary", env={"GEMINI_API_KEY": "k1", "GROQ_API_KEY_1": "k2"})
-    assert provider.name == "gemini"
+def _chain_names(provider: object) -> list[str]:
+    chain = provider.inner  # type: ignore[attr-defined]
+    return [member.name for member in getattr(chain, "providers", [chain])]
+
+
+def test_the_groq_profile_falls_back_to_nvidia_when_that_key_is_set() -> None:
+    env = {"GROQ_API_KEY_1": "g", "NVIDIA_API_KEY": "n"}  # pragma: allowlist secret
+    assert _chain_names(build_profile("groq", env=env)) == ["groq", "nvidia", "extractive"]
+
+
+def test_an_optional_provider_without_a_key_is_skipped_not_an_error() -> None:
+    env = {"GROQ_API_KEY_1": "g"}  # pragma: allowlist secret
+    assert _chain_names(build_profile("groq", env=env)) == ["groq", "extractive"]
+    both = {**env, "NVIDIA_API_KEY": "n", "GEMINI_API_KEY": "m"}  # pragma: allowlist secret
+    assert _chain_names(build_profile("hosted-primary", env=both)) == [
+        "gemini",
+        "groq",
+        "nvidia",
+        "extractive",
+    ]
+
+
+def test_a_profile_whose_only_model_is_optional_and_unkeyed_is_an_error() -> None:
+    with pytest.raises(ConfigError, match="no usable language model"):
+        build_profile("nvidia", env={})
+    assert _chain_names(
+        build_profile("nvidia", env={"NVIDIA_API_KEY": "n"})
+    ) == [  # pragma: allowlist secret
+        "nvidia",
+        "extractive",
+    ]
+
+
+def test_the_nvidia_provider_targets_its_endpoint_and_model() -> None:
+    from sage.infrastructure.llm.registry import load_config
+
+    spec = load_config()["providers"]["nvidia"]
+    assert spec["base_url"] == "https://integrate.api.nvidia.com/v1"
+    assert spec["api_key_env"] == "NVIDIA_API_KEY"  # pragma: allowlist secret
+    assert spec["optional"] is True
+    assert spec["capabilities"]["json_schema"] is True
 
 
 def test_unknown_profile_rejected() -> None:
