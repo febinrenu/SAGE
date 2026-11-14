@@ -12,7 +12,7 @@ from sage.application.context import current_request_id, reset_request_id, set_r
 from sage.infrastructure.observability.logging import JsonFormatter, logging_config
 from sage.infrastructure.observability.redaction import redact_text, redact_value
 
-SECRET = "gsk_" + "a1B2c3D4e5F6g7H8i9J0k1L2"
+SECRET = "gsk_" + "a1B2c3D4e5F6g7H8i9J0k1L2"  # pragma: allowlist secret
 
 
 @pytest.mark.parametrize(
@@ -41,7 +41,7 @@ def test_emails_keys_and_bearer_tokens_are_removed() -> None:
     redacted = redact_text(text)
     assert "@" not in redacted
     assert SECRET not in redacted
-    assert "abcdef123456" not in redacted
+    assert "abcdef123456" not in redacted  # pragma: allowlist secret
     assert redacted.count("[secret]") == 2
     assert "[email]" in redacted
 
@@ -49,7 +49,7 @@ def test_emails_keys_and_bearer_tokens_are_removed() -> None:
 def test_nested_values_and_secret_field_names_are_masked() -> None:
     value = {
         "question": "my card is 4242 4242 4242 4242",
-        "api_key": "not-even-key-shaped",
+        "api_key": "not-even-key-shaped",  # pragma: allowlist secret
         "items": ["a@b.example", {"Authorization": "x"}],
         "count": 3,
     }
