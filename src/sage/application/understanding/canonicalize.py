@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
 from pydantic import BaseModel
 
 from sage.application.ports import Embedder, LLMRequest, Message, StructuredGenerator
@@ -24,6 +25,8 @@ from sage.domain.errors import ProviderError
 
 _STOP = frozenset({"the", "a", "an", "of", "for", "per", "to", "in", "on", "is", "are", "and"})
 MAX_GROUP_FOR_MODEL = 14
+REFINE_STEP = 0.03
+REFINE_CEILING = 0.99
 NO_MODEL_FLOOR = 0.92  # without a model to confirm, only very close pairs are merged
 
 
@@ -77,27 +80,16 @@ class Canonicalizer:
             )
         norms = sorted(by_norm)
 
-        parent = list(range(len(norms)))
-
-        def find(i: int) -> int:
-            while parent[i] != i:
-                parent[i] = parent[parent[i]]
-                i = parent[i]
-            return i
-
         if len(norms) > 1:
             vectors = self._embedder.embed([f"{s}: {a}" for s, a in norms])
             similarity = vectors @ vectors.T
-            rows, cols = np.where(np.triu(similarity >= self._threshold, k=1))
-            for i, j in zip(rows.tolist(), cols.tolist(), strict=True):
-                parent[find(j)] = find(i)
-
-        clusters: dict[int, list[int]] = {}
-        for index in range(len(norms)):
-            clusters.setdefault(find(index), []).append(index)
+            limit = MAX_GROUP_FOR_MODEL if self._generator else len(norms)
+            clusters = _refine(similarity, list(range(len(norms))), self._threshold, limit)
+        else:
+            clusters = [[0]]
 
         result: dict[tuple[str, str], GroupInfo] = {}
-        for members in clusters.values():
+        for members in clusters:
             for part in self._confirm([norms[i] for i in members]):
                 pairs_in_part = [p for n in part for p in by_norm[n]]
                 rep = max(pairs_in_part, key=lambda p: (counts[p], -len(p[0] + p[1]), p))
@@ -132,6 +124,44 @@ class Canonicalizer:
             return [[n] for n in norms]
         self.model_splits += 1
         return [[norms[i] for i in group] for group in partition.groups if group]
+
+
+def _components(
+    similarity: NDArray[np.float32], indices: list[int], threshold: float
+) -> list[list[int]]:
+    """Connected components of the 'similar enough' graph over the given indices."""
+    parent = {i: i for i in indices}
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    grid = np.array(indices)
+    sub = similarity[np.ix_(grid, grid)]
+    rows, cols = np.where(np.triu(sub >= threshold, k=1))
+    for r, c in zip(rows.tolist(), cols.tolist(), strict=True):
+        parent[find(indices[c])] = find(indices[r])
+    grouped: dict[int, list[int]] = {}
+    for i in indices:
+        grouped.setdefault(find(i), []).append(i)
+    return list(grouped.values())
+
+
+def _refine(
+    similarity: NDArray[np.float32], indices: list[int], threshold: float, limit: int
+) -> list[list[int]]:
+    """Split components that are too large for a model to judge by raising the threshold."""
+    result: list[list[int]] = []
+    for component in _components(similarity, indices, threshold):
+        if len(component) <= limit:
+            result.append(component)
+        elif threshold >= REFINE_CEILING:
+            result.extend([i] for i in component)  # still too big at the ceiling: do not guess
+        else:
+            result.extend(_refine(similarity, component, threshold + REFINE_STEP, limit))
+    return result
 
 
 def canonical_key(group_id: str, qualifiers: Qualifiers) -> str:

@@ -8,7 +8,7 @@ BOOT_PYTHON ?= python3.12
 VENV_PY := .venv/bin/python
 endif
 
-.PHONY: help setup migrate ingest understand claims serve test lint format typecheck contracts audit verify-kb eval check
+.PHONY: help setup migrate ingest understand claims graph serve test lint format typecheck contracts audit verify-kb eval check
 
 help:
 	@echo "setup      create .venv (Python 3.12) and install dependencies"
@@ -16,6 +16,7 @@ help:
 	@echo "ingest     parse data/kb into documents and passages"
 	@echo "understand build the source-quality layer for ingested documents"
 	@echo "claims     extract verified claims and change events (needs a model profile)"
+	@echo "graph      judge claims against the timeline; write snapshot and report"
 	@echo "serve      run the development server"
 	@echo "test       run the test suite with coverage"
 	@echo "lint       ruff lint and format check"
@@ -43,6 +44,9 @@ understand: ingest
 
 claims: understand
 	$(VENV_PY) manage.py build_claims
+
+graph: claims
+	$(VENV_PY) manage.py build_graph
 
 serve: migrate
 	$(VENV_PY) manage.py runserver

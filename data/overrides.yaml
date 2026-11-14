@@ -1,0 +1,6 @@
+# Manual corrections to the understanding layer.
+#
+# Every entry must name the target, say what was changed and give the reason, so that a reader
+# can see exactly where a person overruled the pipeline. The pipeline needed none: this list is
+# expected to stay empty. Corrections to parsing belong in the parsers, not here.
+overrides: []

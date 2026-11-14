@@ -16,6 +16,7 @@ from sage.application.ports import (
     DocumentParser,
     DocumentRepository,
     Embedder,
+    EvidenceGraphRepository,
     LLMProvider,
     PassageSource,
     QuestionAnswerer,
@@ -37,6 +38,7 @@ class Container:
     documents: DocumentRepository | None = None
     understanding: UnderstandingRepository | None = None
     claim_layer: ClaimLayerRepository | None = None
+    graph: EvidenceGraphRepository | None = None
     cache: ContentCache | None = None
     embedder: Embedder | None = None
     passage_source: PassageSource | None = None
@@ -64,6 +66,7 @@ def build_container(config_path: Path) -> Container:
     from sage.infrastructure.persistence.repositories import (
         DjangoClaimLayerRepository,
         DjangoDocumentRepository,
+        DjangoEvidenceGraphRepository,
         DjangoPassageSource,
         DjangoUnderstandingRepository,
     )
@@ -89,6 +92,7 @@ def build_container(config_path: Path) -> Container:
         documents=DjangoDocumentRepository(),
         understanding=DjangoUnderstandingRepository(),
         claim_layer=DjangoClaimLayerRepository(),
+        graph=DjangoEvidenceGraphRepository(),
         passage_source=DjangoPassageSource(),
         cache=cache,
         reader=OrmReadModels(),
@@ -169,3 +173,16 @@ def build_claims(container: Container, *, profile: str | None):  # type: ignore[
         group_threshold=container.config.understanding.canonical_group_similarity_threshold,
     )
     return use_case, generator
+
+
+def build_evidence_graph(container: Container):  # type: ignore[no-untyped-def]
+    """Wire BuildEvidenceGraph with the tuned resolution thresholds."""
+    from sage.application.understanding.build_graph import BuildEvidenceGraph
+
+    if container.graph is None:
+        raise RuntimeError("The evidence graph repository is not configured.")
+    return BuildEvidenceGraph(
+        container.graph,
+        tau_margin=container.config.resolution.tau_margin,
+        half_life_days=container.config.resolution.recency_half_life_days,
+    )

@@ -11,7 +11,10 @@ from numpy.typing import NDArray
 
 from sage.application.ingestion.report import IngestionReport
 from sage.application.ports import PublicPassage
+from sage.application.understanding.graph_types import DocInfo, EvidenceGraph, GraphInputs
 from sage.application.understanding.layer import ClaimLayer, ExtractionInput
+from sage.domain.changes import ChangeEvent, ChangeKind
+from sage.domain.claims import Claim, ExtractionMethod, Polarity
 from sage.domain.documents import (
     DocType,
     DocumentUnderstanding,
@@ -21,7 +24,7 @@ from sage.domain.documents import (
     PassageKind,
 )
 from sage.domain.documents import Passage as Passage_
-from sage.domain.normalize import value_to_dict
+from sage.domain.normalize import value_from_dict, value_to_dict
 from sage.infrastructure.persistence import models as m
 from sage.infrastructure.persistence.models import (
     Document,
@@ -336,3 +339,122 @@ class DjangoClaimLayerRepository:
                     for a in layer.aliases
                 ]
             )
+
+
+def _pairs(raw: object) -> tuple[tuple[str, str], ...]:
+    return tuple((str(k), str(v)) for k, v in raw) if isinstance(raw, list) else ()
+
+
+class DjangoEvidenceGraphRepository:
+    """Reads the claim layer of public documents and writes the evidence graph."""
+
+    def load_graph_inputs(self) -> GraphInputs:
+        docs = {
+            d.doc_id: DocInfo(
+                d.doc_id, d.title, DocType(d.doc_type), d.stated_date, d.duplicate_cluster_id
+            )
+            for d in Document.objects.filter(audience="public")
+        }
+        claims = tuple(
+            Claim(
+                claim_id=str(c.pk),
+                passage_id=c.passage_id,
+                doc_id=c.passage.document_id,
+                subject=c.subject_text,
+                attribute=c.attribute_key,
+                qualifiers=_pairs(c.qualifiers),
+                value_text=c.value_text,
+                value=value_from_dict(c.value_norm),
+                polarity=Polarity(c.polarity),
+                asserted_at=c.asserted_at,
+                extraction_method=ExtractionMethod(c.extraction_method),
+                extraction_confidence=c.extraction_conf,
+                canonical_key=c.canonical_key,
+                group_id=c.group_id,
+            )
+            for c in m.Claim.objects.select_related("passage").order_by("pk")
+            if c.passage.document_id in docs
+        )
+        events = tuple(
+            ChangeEvent(
+                event_id=str(e.pk),
+                passage_id=e.passage_id,
+                doc_id=e.passage.document_id,
+                effective_date=e.effective_date,
+                kind=ChangeKind(e.kind),
+                subject=e.subject_text,
+                attribute=e.attribute_key,
+                scope=_pairs(e.scope),
+                old_value=value_from_dict(e.old_value_norm) if e.old_value_norm else None,
+                new_value=value_from_dict(e.new_value_norm) if e.new_value_norm else None,
+                old_value_text=e.old_value_text,
+                new_value_text=e.new_value_text,
+                sunset_date=e.sunset_date,
+                canonical_key=e.canonical_key,
+                group_id=e.group_id,
+            )
+            for e in m.ChangeEvent.objects.select_related("passage").order_by("pk")
+        )
+        return GraphInputs(claims=claims, events=events, docs=docs)
+
+    def save_graph(self, graph: EvidenceGraph) -> None:
+        from django.utils import timezone
+
+        with transaction.atomic():
+            for model in (m.Relation, m.FactState, m.ReliabilityStat):
+                model.objects.all().delete()
+            m.Relation.objects.bulk_create(
+                [
+                    m.Relation(
+                        relation_type=r.relation_type.value,
+                        src_claim_id=int(r.src_claim_id),
+                        dst_claim_id=int(r.dst_claim_id) if r.dst_claim_id else None,
+                        dst_event_id=int(r.dst_event_id) if r.dst_event_id else None,
+                        basis={"text": r.basis},
+                        method=r.method,
+                    )
+                    for r in graph.relations
+                ]
+            )
+            now = timezone.now()
+            m.FactState.objects.bulk_create(
+                [
+                    m.FactState(
+                        canonical_key=s.canonical_key,
+                        subject_text=s.subject,
+                        attribute_key=s.attribute,
+                        qualifiers=[list(q) for q in s.qualifiers],
+                        current_value_norm=value_to_dict(s.current_value)
+                        if s.current_value
+                        else None,
+                        status=s.status.value,
+                        winning_claims=list(s.winning_claim_ids),
+                        superseded_claims=list(s.superseded_claim_ids),
+                        conflicting_claims=list(s.conflicting_claim_ids),
+                        basis_text=s.basis_text,
+                        confidence=s.confidence,
+                        computed_at=now,
+                    )
+                    for s in graph.fact_states
+                ]
+            )
+            m.ReliabilityStat.objects.bulk_create(
+                [
+                    m.ReliabilityStat(
+                        scope=r.scope.value,
+                        scope_id=r.scope_id,
+                        alpha=r.alpha,
+                        beta=r.beta,
+                        adjudicated_n=r.adjudicated_n,
+                        staleness=r.staleness,
+                    )
+                    for r in graph.reliability
+                ]
+            )
+            for doc_id, update in graph.doc_updates.items():
+                Document.objects.filter(doc_id=doc_id).update(
+                    reliability_alpha=update.alpha,
+                    reliability_beta=update.beta,
+                    staleness=update.staleness,
+                    inferred_date_upper_bound=update.inferred_upper_bound,
+                )

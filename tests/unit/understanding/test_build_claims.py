@@ -248,3 +248,24 @@ def test_rejected_claims_never_reach_the_store_and_are_summarised() -> None:
     report, layer = run(StageGenerator({"claims": claims, "changelog": RENAME}), [NEW, LOG])
     assert layer.claims == ()
     assert report.rejected == {"value_not_in_passage": 1}
+
+
+def test_an_oversized_candidate_group_is_refined_not_discarded() -> None:
+    from sage.application.understanding.canonicalize import _refine
+
+    # Two tight clusters of ten, joined by moderate similarity: together they are too big for a
+    # model to judge, so a stricter threshold must separate them instead of giving up.
+    similarity = np.full((20, 20), 0.9, dtype=np.float32)
+    similarity[:10, :10] = 0.99
+    similarity[10:, 10:] = 0.99
+    groups = _refine(similarity, list(range(20)), threshold=0.8, limit=14)
+    assert sorted(len(g) for g in groups) == [10, 10]
+    assert {frozenset(g) for g in groups} == {frozenset(range(10)), frozenset(range(10, 20))}
+
+
+def test_a_group_that_cannot_be_refined_is_split_rather_than_guessed() -> None:
+    from sage.application.understanding.canonicalize import _refine
+
+    identical = np.ones((20, 20), dtype=np.float32)
+    groups = _refine(identical, list(range(20)), threshold=0.8, limit=14)
+    assert all(len(g) == 1 for g in groups)
