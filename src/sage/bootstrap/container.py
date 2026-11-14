@@ -12,6 +12,8 @@ from pathlib import Path
 from sage.application.ports import (
     Clock,
     ContentCache,
+    DocumentParser,
+    DocumentRepository,
     Embedder,
     LLMProvider,
     PassageSource,
@@ -22,12 +24,15 @@ from sage.application.ports import (
 from sage.application.read_models import PlatformCatalog, ReadModels
 from sage.bootstrap.config import SageConfig, load_config
 from sage.infrastructure.clock import SystemClock
+from sage.infrastructure.parsing.registry import default_parser
 
 
 @dataclass
 class Container:
     config: SageConfig
     clock: Clock
+    parser: DocumentParser | None = None
+    documents: DocumentRepository | None = None
     cache: ContentCache | None = None
     embedder: Embedder | None = None
     passage_source: PassageSource | None = None
@@ -47,12 +52,15 @@ def build_container(config_path: Path) -> Container:
     """Build the default container. Adapters are added here as their phases land."""
     # Adapters that need Django are imported here, after the app registry is ready.
     from sage.infrastructure.persistence.read_models import OrmReadModels
+    from sage.infrastructure.persistence.repositories import DjangoDocumentRepository
     from sage.infrastructure.platform_catalog import FilePlatformCatalog
 
     root = config_path.resolve().parent.parent
     return Container(
         config=load_config(config_path),
         clock=SystemClock(),
+        parser=default_parser(),
+        documents=DjangoDocumentRepository(),
         reader=OrmReadModels(),
         catalog=FilePlatformCatalog(
             root / "config" / "providers.yaml", root / "evaluation" / "results"
