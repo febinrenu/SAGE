@@ -22,7 +22,8 @@ under `evaluation/results/` that is meant to be committed and cited in the READM
 ## Retrieval only
 
 `python -m evaluation.harness retrieval --split dev --out evaluation/results/<name>` needs no
-answering pipeline. For every question that names gold documents it retrieves the top `k`
+answering pipeline and also times every query and checks that repeating it returns the same
+passages. For every question that names gold documents it retrieves the top `k`
 passages (12 by default, the evidence-pack size) and reports, for hybrid, BM25-only and
 dense-only retrieval: recall@k (a required source was returned), source coverage, how often a
 current and a superseded source are both returned, and mean reciprocal rank. Follow-up
@@ -33,6 +34,14 @@ It needs a database that has been through `ingest_kb` and `build_understanding`.
 Passages are indexed together with their document title and heading path, because a bullet such
 as "Pro: 2 business days." says nothing about payouts on its own. Citations still quote the
 passage alone. On the dev split this lifted hybrid recall@12 from 83.9% to 93.5%.
+
+## Other commands
+
+| Command | What it does |
+|---|---|
+| `audit-facts` | Checks the committed understanding snapshot against the gold labels: which stale or conflicting documents the fact layer recognised, which public documents have no claims, which facts are unresolved. Needs no database or key. `--min-rate` makes it a gate. |
+| `calibrate RUN_DIR` | Fits the confidence signal on the run's dev rows and judges it on its test rows: ECE, Brier, AUROC, a reliability table and `reliability.svg`. States plainly when the signal is a weak predictor. Needs a run made with `--split all`. |
+| `compare RUN_DIR...` | One table across finished runs (hosted, local, extractive), with and without the questions expected to fail. Warns when corpus hashes differ. |
 
 ## What a run produces
 
@@ -109,6 +118,7 @@ planning numbers; check the provider's current limits.
 
 ## Not built yet
 
-Confidence calibration (the bonus checkpoint), and the rerank and no-evidence-graph ablations,
-which need the answering pipeline. The retrieval ablations (hybrid, BM25-only, dense-only) run
-today; the configurations are in `evaluation/harness/ablations.py`.
+Real calibration numbers and the no-evidence-graph ablation, which need the answering
+pipeline. The calibration code is built and tested on synthetic data only. The retrieval
+ablations (hybrid, BM25-only, dense-only, hybrid with rerank) run today; see
+`docs/retrieval.md` for the results.

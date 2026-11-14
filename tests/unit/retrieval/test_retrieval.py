@@ -71,6 +71,19 @@ def test_tokenize_folds_plurals_but_not_identifiers() -> None:
     ]
 
 
+def test_stop_words_are_dropped_but_country_codes_and_negations_survive() -> None:
+    assert tokenize("How do I change the plan") == ["change", "plan"]
+    assert tokenize("payouts in the EU, the UK and the US") == ["payout", "eu", "uk", "us"]
+    assert tokenize("it is not available") == ["it", "not", "available"]
+
+
+def test_a_query_of_only_stop_words_matches_nothing() -> None:
+    index = Bm25Index()
+    index.build([IndexedText("a", "the plan is here")])
+    assert tokenize("what is the") == []
+    assert index.search("what is the", 3) == []
+
+
 def test_tokenize_keeps_identifiers_and_parts() -> None:
     tokens = tokenize("Call /v9/gadgets with HTTP-Header 4242")
     assert "v9/gadgets" in tokens

@@ -26,6 +26,7 @@ ROW_FIELDS = (
     "latency_ms",
     "request_id",
     "reason_code",
+    "confidence",
     "timings_ms",
     "warnings",
 )

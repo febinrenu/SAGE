@@ -16,6 +16,73 @@ from sage.application.ports import IndexedText, ScoredId
 
 _TOKEN = re.compile(r"[a-z0-9]+(?:[._/-][a-z0-9]+)*")
 
+# Common English function words carry no topic and, in natural-language questions, would
+# otherwise match every passage. They are a property of the language, not of any corpus.
+# "us" and "it" are deliberately absent: they are also the country codes US and IT, and
+# negations such as "not" and "no" change meaning, so they are kept too.
+STOP_WORDS = frozenset(
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "can",
+        "could",
+        "do",
+        "does",
+        "did",
+        "for",
+        "from",
+        "had",
+        "has",
+        "have",
+        "how",
+        "i",
+        "if",
+        "in",
+        "into",
+        "is",
+        "its",
+        "me",
+        "my",
+        "of",
+        "on",
+        "or",
+        "our",
+        "so",
+        "than",
+        "that",
+        "the",
+        "their",
+        "them",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "we",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "will",
+        "with",
+        "would",
+        "you",
+        "your",
+    ]
+)
+
 
 def _singular(token: str) -> str:
     """Conservative plural folding for plain words; identifiers and numbers are untouched."""
@@ -29,17 +96,19 @@ def _singular(token: str) -> str:
 
 
 def tokenize(text: str) -> list[str]:
-    """Lowercase alphanumeric tokens with plural folding.
+    """Lowercase alphanumeric tokens with plural folding and common stop words removed.
 
     Compound tokens such as ``v1/charges`` or ``4242`` are kept whole *and* split
     into their parts, so both an exact identifier and a plain word can match.
     """
     tokens: list[str] = []
     for match in _TOKEN.findall(text.lower()):
+        if match in STOP_WORDS:
+            continue
         tokens.append(_singular(match))
         parts = re.split(r"[._/-]", match)
         if len(parts) > 1:
-            tokens.extend(_singular(p) for p in parts if p)
+            tokens.extend(_singular(p) for p in parts if p and p not in STOP_WORDS)
     return tokens
 
 
