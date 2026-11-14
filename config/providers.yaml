@@ -16,7 +16,8 @@ providers:
   groq:
     kind: openai_compatible
     base_url: https://api.groq.com/openai/v1
-    api_key_env: GROQ_API_KEY  # pragma: allowlist secret
+    # Free-tier limits are per key: every key that is set is used, round-robin.
+    api_key_envs: [GROQ_API_KEY_1, GROQ_API_KEY_2, GROQ_API_KEY_3, GROQ_API_KEY_4]  # pragma: allowlist secret
     model: openai/gpt-oss-120b
     capabilities: {json_schema: true, seed: true, max_context: 128000}
     retry: {max_attempts: 3, base_delay_s: 1.0}

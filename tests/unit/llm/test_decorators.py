@@ -18,6 +18,7 @@ from sage.infrastructure.llm.decorators import (
     CircuitBreaker,
     FallbackChain,
     Instrumented,
+    KeyRotation,
     RateLimited,
     Retrying,
 )
@@ -155,3 +156,38 @@ def test_instrumented_sets_latency_and_logs(caplog: pytest.LogCaptureFixture) ->
 def test_same_call_works_with_fake_and_extractive() -> None:
     for provider in (FakeProvider(["x"]), ExtractiveProvider()):
         assert provider.generate(REQ).provider
+
+
+def test_key_rotation_spreads_calls_round_robin() -> None:
+    keys = [
+        FakeProvider(["a", "d"], name="k1"),
+        FakeProvider(["b"], name="k2"),
+        FakeProvider(["c"], name="k3"),
+    ]
+    rotation = KeyRotation(keys)
+    assert [rotation.generate(REQ).text for _ in range(4)] == ["a", "b", "c", "d"]
+
+
+def test_key_rotation_skips_limited_and_rejected_keys() -> None:
+    limited = FakeProvider([ProviderRateLimited("slow")], name="k1")
+    revoked = FakeProvider([ProviderAuthError("revoked")], name="k2")
+    healthy = FakeProvider(["ok"], name="k3")
+    assert KeyRotation([limited, revoked, healthy]).generate(REQ).text == "ok"
+
+
+def test_key_rotation_raises_when_every_key_fails_and_ignores_other_errors() -> None:
+    all_limited = KeyRotation(
+        [FakeProvider([ProviderRateLimited("a")]), FakeProvider([ProviderRateLimited("b")])]
+    )
+    with pytest.raises(ProviderRateLimited):
+        all_limited.generate(REQ)
+    broken = FakeProvider([ProviderUnavailable("down")])
+    spare = FakeProvider(["never used"])
+    with pytest.raises(ProviderUnavailable):
+        KeyRotation([broken, spare]).generate(REQ)
+    assert spare.requests == []  # a server error is not a key problem: do not hammer other keys
+
+
+def test_key_rotation_requires_providers() -> None:
+    with pytest.raises(ValueError, match="at least one"):
+        KeyRotation([])

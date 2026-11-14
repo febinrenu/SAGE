@@ -34,7 +34,7 @@ def test_hosted_profile_requires_key_env() -> None:
 
 
 def test_hosted_profile_builds_chain_ending_in_extractive() -> None:
-    provider = build_profile("hosted-primary", env={"GEMINI_API_KEY": "k1", "GROQ_API_KEY": "k2"})
+    provider = build_profile("hosted-primary", env={"GEMINI_API_KEY": "k1", "GROQ_API_KEY_1": "k2"})
     assert provider.name == "gemini"
 
 
@@ -58,3 +58,30 @@ def test_ping_extractive_works_without_keys(capsys: pytest.CaptureFixture[str]) 
 def test_ping_reports_failure(capsys: pytest.CaptureFixture[str]) -> None:
     assert ping_main(["--profile", "does-not-exist"]) == 1
     assert "FAIL" in capsys.readouterr().err
+
+
+def test_groq_profile_builds_one_client_per_distinct_key_that_is_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    built: list[str | None] = []
+
+    class Recorder:
+        def __init__(self, *, api_key: str | None, **kwargs: object) -> None:
+            built.append(api_key)
+            self.name = "groq"
+            self.model = "m"
+            self.capabilities = kwargs["capabilities"]
+
+    monkeypatch.setattr("sage.infrastructure.llm.registry.OpenAICompatibleProvider", Recorder)
+    env = {
+        "GROQ_API_KEY_1": "key-a",  # pragma: allowlist secret
+        "GROQ_API_KEY_3": "key-c",  # pragma: allowlist secret
+        "GROQ_API_KEY_4": "key-c",  # pragma: allowlist secret
+    }
+    build_profile("groq", env=env)
+    assert built == ["key-a", "key-c"]  # unset keys skipped, duplicates collapsed
+
+
+def test_groq_profile_without_any_key_names_the_variables() -> None:
+    with pytest.raises(ConfigError, match="GROQ_API_KEY_1"):
+        build_profile("groq", env={})
