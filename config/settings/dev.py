@@ -1,0 +1,16 @@
+"""Local development settings. Reads a git-ignored .env file."""
+
+from __future__ import annotations
+
+import os
+
+from dotenv import load_dotenv
+
+from .base import *  # noqa: F403
+from .base import BASE_DIR
+
+load_dotenv(BASE_DIR / ".env")
+
+DEBUG = True
+SECRET_KEY = os.environ.get("SECRET_KEY") or "dev-only-insecure-key"  # pragma: allowlist secret
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "testserver"]
