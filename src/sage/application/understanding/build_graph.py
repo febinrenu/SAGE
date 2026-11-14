@@ -102,8 +102,9 @@ def _scope_value(claim: Claim, event: ChangeEvent, *, vouched: bool = False) -> 
 
 
 def _scope_matches(scope: Qualifiers, qualifiers: Qualifiers) -> bool:
-    have = {(k.lower(), v.lower()) for k, v in qualifiers}
-    return all((k.lower(), v.lower()) in have for k, v in scope)
+    """Every condition of the change is among the claim's, compared by words not exact spelling."""
+    have = {(normalise_phrase(k), normalise_phrase(v)) for k, v in qualifiers}
+    return all((normalise_phrase(k), normalise_phrase(v)) in have for k, v in scope)
 
 
 def _point(event: ChangeEvent) -> TimelinePoint | None:

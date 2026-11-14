@@ -78,3 +78,22 @@ def test_the_same_wording_in_another_group_does_not_inherit_it() -> None:
     assert (
         state(graph, "key-g-two-Pro and above").status is not ResolutionStatus.RESOLVED_BY_CHANGELOG
     )
+
+
+def test_an_audience_scoped_change_reaches_only_that_audience_whatever_its_spelling() -> None:
+    change = event("e3", "2025-06-01", None, "mandatory", group="g-2fa", subject="Security",
+                   attribute="two-factor authentication requirement",
+                   scope=(("role", "team admins"),))  # fmt: skip
+    claims = [
+        claim("adm", "setup.md", "mandatory", "2025-07-01", group="g-2fa",
+              quals=(("role", "team_admin"),), subject="two-factor authentication",
+              attribute="requirement"),
+        claim("mem", "setup.md", "optional", "2025-07-01", group="g-2fa",
+              quals=(("role", "team_member"),), subject="two-factor authentication",
+              attribute="requirement"),
+    ]  # fmt: skip
+    graph = build(claims, [change], INFO)
+    assert state(graph, "key-g-2fa-team_admin").winning_claim_ids == ("adm",)
+    assert (
+        state(graph, "key-g-2fa-team_member").status is not ResolutionStatus.RESOLVED_BY_CHANGELOG
+    )
