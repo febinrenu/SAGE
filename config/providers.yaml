@@ -23,6 +23,17 @@ providers:
     retry: {max_attempts: 3, base_delay_s: 1.0}
     rate_limit: {rpm: 25, tpm: 7000}
     breaker: {failure_threshold: 3, reset_after_s: 30}
+  nvidia:
+    kind: openai_compatible
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY  # pragma: allowlist secret
+    # Many catalogue models are retired or not enabled for a free key; this one answered
+    # quickly and honoured a JSON schema when probed. Re-check with `llm_ping` before a long run.
+    model: openai/gpt-oss-20b
+    capabilities: {json_schema: true, seed: false, max_context: 128000}
+    retry: {max_attempts: 2, base_delay_s: 1.0}
+    rate_limit: {rpm: 30, tpm: 60000}
+    breaker: {failure_threshold: 3, reset_after_s: 30}
   ollama:
     kind: openai_compatible
     base_url: http://localhost:11434/v1
@@ -35,6 +46,7 @@ providers:
 profiles:
   hosted-primary: [gemini, groq, extractive]
   groq: [groq, extractive]
+  groq-nvidia: [groq, nvidia, extractive]   # NVIDIA only when Groq is unavailable or limited
   local: [ollama, extractive]
   extractive: [extractive]
   test: []   # built in code with FakeProvider
