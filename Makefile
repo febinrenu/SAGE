@@ -49,7 +49,7 @@ typecheck:
 	$(VENV_PY) -m mypy src config tests
 
 contracts:
-	$(VENV_PY) -c "import sys; from importlinter.cli import lint_imports_command; sys.exit(lint_imports_command())"
+	$(VENV_PY) -c "import sys; sys.path.insert(0, 'src'); from importlinter.cli import lint_imports_command; sys.exit(lint_imports_command())"
 
 audit:
 	$(VENV_PY) -m pip_audit -r requirements.txt
