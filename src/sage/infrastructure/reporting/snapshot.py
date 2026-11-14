@@ -52,6 +52,9 @@ def build_snapshot() -> dict[str, Any]:
             "polarity": c.polarity,
             "asserted_at": c.asserted_at.isoformat() if c.asserted_at else None,
             "canonical_key": c.canonical_key,
+            "group_id": c.group_id,
+            "extraction_method": c.extraction_method,
+            "extraction_confidence": c.extraction_conf,
         }
         for c in m.Claim.objects.order_by("passage_id", "attribute_key", "value_text", "pk")
     ]
@@ -66,7 +69,10 @@ def build_snapshot() -> dict[str, Any]:
             "old_value_text": e.old_value_text,
             "new_value_text": e.new_value_text,
             "sunset_date": e.sunset_date.isoformat() if e.sunset_date else None,
+            "old_value": e.old_value_norm,
+            "new_value": e.new_value_norm,
             "canonical_key": e.canonical_key,
+            "group_id": e.group_id,
         }
         for e in m.ChangeEvent.objects.order_by(
             "effective_date", "passage_id", "subject_text", "pk"
@@ -106,6 +112,14 @@ def build_snapshot() -> dict[str, Any]:
                 "closed": e.closed,
             }
             for e in m.EnumerationClaim.objects.order_by("passage_id", "entity_kind")
+        ],
+        "unparsed": [
+            {
+                "passage_id": u.passage_id,
+                "entry_date": u.entry_date.isoformat() if u.entry_date else None,
+                "reason": u.reason,
+            }
+            for u in m.UnparsedEntry.objects.order_by("passage_id")
         ],
         "fact_states": fact_states,
         "reliability": [

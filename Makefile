@@ -8,7 +8,7 @@ BOOT_PYTHON ?= python3.12
 VENV_PY := .venv/bin/python
 endif
 
-.PHONY: help setup migrate ingest understand claims graph serve test lint format typecheck contracts audit verify-kb eval check
+.PHONY: help setup migrate ingest ingest-from-snapshot understand claims graph serve test lint format typecheck contracts audit verify-kb eval check
 
 help:
 	@echo "setup      create .venv (Python 3.12) and install dependencies"
@@ -17,6 +17,7 @@ help:
 	@echo "understand build the source-quality layer for ingested documents"
 	@echo "claims     extract verified claims and change events (needs a model profile)"
 	@echo "graph      judge claims against the timeline; write snapshot and report"
+	@echo "ingest-from-snapshot  rebuild the evidence store from the committed snapshot (no key)"
 	@echo "serve      run the development server"
 	@echo "test       run the test suite with coverage"
 	@echo "lint       ruff lint and format check"
@@ -38,6 +39,9 @@ migrate:
 
 ingest: migrate
 	$(VENV_PY) manage.py ingest_kb
+
+ingest-from-snapshot: migrate
+	$(VENV_PY) manage.py load_snapshot
 
 understand: ingest
 	$(VENV_PY) manage.py build_understanding
