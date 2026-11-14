@@ -1,0 +1,122 @@
+/*
+ * Design tokens: the single source of truth for colour, type, space, radius and motion.
+ * Tailwind reads them through @theme (globals.css); charts and shaders read the same values
+ * from src/design/tokens.ts, which a unit test keeps identical to this file.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --paper: #ede9e6;
+  --paper-raised: #f6f4f1;
+  --paper-sunken: #e4dfdb;
+  --mist: #dceaf0;
+  --aqua: #c3e1e8;
+  --aqua-deep: #4f8797;
+  --lime: #c6ff7a;
+  --lime-deep: #3f6e00;
+  --lavender: #d8c9fa;
+  --lavender-deep: #5b3fb0;
+  --amber: #f5b544;
+  --amber-deep: #8a5a00;
+  --danger: #c0353c;
+
+  /* Ink */
+  --ink: #0d0e0e;
+  --charcoal: #2b2d2e;
+  --graphite: #50565a;
+  --line: rgb(13 14 14 / 0.1);
+  --line-strong: rgb(13 14 14 / 0.18);
+
+  /* Semantic roles (the app reads these, never the raw palette) */
+  --surface: var(--paper);
+  --surface-raised: var(--paper-raised);
+  --surface-sunken: var(--paper-sunken);
+  --text: var(--ink);
+  --text-muted: var(--graphite);
+  --accent: var(--lime);
+  --accent-ink: var(--ink);
+  --focus: #1f5fd1;
+
+  /* Outcome colours: a marker colour and the text that sits on it */
+  --answered: var(--lime);
+  --answered-ink: var(--ink);
+  --clarify: var(--lavender);
+  --clarify-ink: var(--ink);
+  --abstained: var(--aqua);
+  --abstained-ink: var(--ink);
+  --refused: var(--charcoal);
+  --refused-ink: var(--paper);
+  --unresolved: var(--amber);
+  --unresolved-ink: var(--ink);
+
+  /* Radius */
+  --radius-xs: 6px;
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-xl: 40px;
+  --radius-pill: 999px;
+
+  /* Elevation: tone and hairlines first, shadows only where things float */
+  --shadow-1: 0 1px 0 var(--line);
+  --shadow-2: 0 8px 24px rgb(13 14 14 / 0.06);
+  --shadow-float: 0 24px 64px rgb(13 14 14 / 0.12);
+
+  /* Motion */
+  --duration-instant: 80ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasised: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Dark set: same roles, so every page themes completely or not at all. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f1213;
+  --paper-raised: #171b1c;
+  --paper-sunken: #0a0c0d;
+  --mist: #1b2a30;
+  --aqua: #23434b;
+  --aqua-deep: #8cc3d1;
+  --lime: #c6ff7a;
+  --lime-deep: #b3f060;
+  --lavender: #3b2f63;
+  --lavender-deep: #c9b6ff;
+  --amber: #f5b544;
+  --amber-deep: #f5c66d;
+  --danger: #ff6b70;
+
+  --ink: #ede9e6;
+  --charcoal: #d9d5d1;
+  --graphite: #a3a8ab;
+  --line: rgb(237 233 230 / 0.1);
+  --line-strong: rgb(237 233 230 / 0.2);
+
+  --surface: var(--paper);
+  --surface-raised: var(--paper-raised);
+  --surface-sunken: var(--paper-sunken);
+  --text: var(--ink);
+  --text-muted: var(--graphite);
+  --accent: var(--lime);
+  --accent-ink: #0d0e0e;
+  --focus: #7fb0ff;
+
+  --answered: var(--lime);
+  --answered-ink: #0d0e0e;
+  --clarify: var(--lavender);
+  --clarify-ink: #ede9e6;
+  --abstained: var(--aqua);
+  --abstained-ink: #ede9e6;
+  --refused: #2b2d2e;
+  --refused-ink: #ede9e6;
+  --unresolved: var(--amber);
+  --unresolved-ink: #0d0e0e;
+
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-float: 0 24px 64px rgb(0 0 0 / 0.5);
+}

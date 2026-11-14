@@ -1,0 +1,3150 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Sage API",
+        "version": "1.0.0",
+        "description": "A support agent that judges evidence before it answers."
+    },
+    "paths": {
+        "/api/v1/activity": {
+            "get": {
+                "operationId": "api_v1_activity_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Aggregate usage: questions per day by outcome, latency and models",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "days",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "1 to 30, default 7."
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Activity"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ask/": {
+            "post": {
+                "operationId": "api_v1_ask_create",
+                "description": "Returns one of four statuses: answered, abstained, clarify or refused. All four are valid outcomes and return 200.",
+                "summary": "Ask Sage a question",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AskRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AskResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/changes": {
+            "get": {
+                "operationId": "api_v1_changes_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "The changelog as a timeline: changes, renames and entries that yielded none",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Changes"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/conflicts": {
+            "get": {
+                "operationId": "api_v1_conflicts_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Detected conflicts and how each was resolved (unresolved first)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "resolved",
+                                "unresolved"
+                            ]
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConflictList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/conversations/{conversation_id}": {
+            "get": {
+                "operationId": "api_v1_conversations_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "conversation_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Conversation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/documents": {
+            "get": {
+                "operationId": "api_v1_documents_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Source-quality layer: every public document",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "dated",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "description": "Only dated (true) or undated (false)."
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Substring of title or doc id."
+                    },
+                    {
+                        "in": "query",
+                        "name": "stale",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "description": "Only stale (true) or non-stale (false)."
+                    },
+                    {
+                        "in": "query",
+                        "name": "type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Document type label."
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DocumentList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/documents/{doc_id}": {
+            "get": {
+                "operationId": "api_v1_documents_retrieve_2",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "A public document: passages, quarantine markers and the claims it states",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "doc_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DocumentDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/evaluations": {
+            "get": {
+                "operationId": "api_v1_evaluations_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Committed evaluation runs",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EvaluationList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/evaluations/{run_id}": {
+            "get": {
+                "operationId": "api_v1_evaluations_retrieve_2",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EvaluationDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/evaluations/{run_id}/calibration": {
+            "get": {
+                "operationId": "api_v1_evaluations_calibration_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "How well the confidence signal predicts correctness in a run",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EvaluationCalibration"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/evaluations/{run_id}/report": {
+            "get": {
+                "operationId": "api_v1_evaluations_report_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "A run's written report (Markdown)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EvaluationReport"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/evaluations/{run_id}/responses": {
+            "get": {
+                "operationId": "api_v1_evaluations_responses_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Question-level rows of a run: every question and every repeat",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "failed",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "item_id",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "level",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page_size",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "1 to 200, default 50."
+                    },
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "split",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EvaluationResponses"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/evaluations/{run_id}/retrieval": {
+            "get": {
+                "operationId": "api_v1_evaluations_retrieval_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Retrieval recall of a run, by ablation",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EvaluationRetrieval"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/facts": {
+            "get": {
+                "operationId": "api_v1_facts_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Fact states",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "key",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FactList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/facts/{key}": {
+            "get": {
+                "operationId": "api_v1_facts_retrieve_2",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "A fact: its claims by role, the relations between them and the changes behind it",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FactDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/health": {
+            "get": {
+                "operationId": "api_v1_health_retrieve",
+                "summary": "Liveness",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/models": {
+            "get": {
+                "operationId": "api_v1_models_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Configured provider profiles",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/models/status": {
+            "get": {
+                "operationId": "api_v1_models_status_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Which providers have a key, the active profiles and recent outcomes",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelStatus"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/overview": {
+            "get": {
+                "operationId": "api_v1_overview_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Knowledge-base statistics and the state of the evidence",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Overview"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ready": {
+            "get": {
+                "operationId": "api_v1_ready_retrieve",
+                "summary": "Readiness",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Ready"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/reliability": {
+            "get": {
+                "operationId": "api_v1_reliability_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Learned reliability by document type and document, and the changelog check",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reliability"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/source-quality": {
+            "get": {
+                "operationId": "api_v1_source_quality_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Judgement calls of the source-quality layer and any manual corrections",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SourceQuality"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/ask/": {
+            "post": {
+                "operationId": "ask_create",
+                "description": "Returns one of four statuses: answered, abstained, clarify or refused. All four are valid outcomes and return 200.",
+                "summary": "Ask Sage a question",
+                "tags": [
+                    "ask"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AskRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AskResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ActiveProfiles": {
+                "type": "object",
+                "properties": {
+                    "answer": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "ingest": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "answer",
+                    "ingest"
+                ]
+            },
+            "Activity": {
+                "type": "object",
+                "properties": {
+                    "days": {
+                        "type": "integer"
+                    },
+                    "questions": {
+                        "type": "integer"
+                    },
+                    "per_day": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DayActivity"
+                        }
+                    },
+                    "latency_ms": {
+                        "$ref": "#/components/schemas/Latency"
+                    },
+                    "models": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "fallback_rate": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "days",
+                    "fallback_rate",
+                    "latency_ms",
+                    "models",
+                    "per_day",
+                    "questions"
+                ]
+            },
+            "Alias": {
+                "type": "object",
+                "properties": {
+                    "alias": {
+                        "type": "string"
+                    },
+                    "entity": {
+                        "type": "string"
+                    },
+                    "valid_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "source_event_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "alias",
+                    "entity",
+                    "source_event_id",
+                    "valid_from"
+                ]
+            },
+            "AnchorCheck": {
+                "type": "object",
+                "properties": {
+                    "agreeing": {
+                        "type": "integer"
+                    },
+                    "keys": {
+                        "type": "integer"
+                    },
+                    "share": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "timeline_inconsistencies": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "agreeing",
+                    "keys",
+                    "share",
+                    "timeline_inconsistencies"
+                ]
+            },
+            "AnchorCount": {
+                "type": "object",
+                "properties": {
+                    "agreeing": {
+                        "type": "integer"
+                    },
+                    "keys": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "agreeing",
+                    "keys"
+                ]
+            },
+            "AnswerSegment": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    },
+                    "citation_indices": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "description": "Indices into `citations` that this sentence relies on."
+                    }
+                },
+                "required": [
+                    "citation_indices",
+                    "text"
+                ]
+            },
+            "AskOptions": {
+                "type": "object",
+                "properties": {
+                    "include_trace": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "profile": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 64
+                    }
+                }
+            },
+            "AskRequest": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 1
+                    },
+                    "conversation_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "options": {
+                        "$ref": "#/components/schemas/AskOptions"
+                    }
+                },
+                "required": [
+                    "question"
+                ]
+            },
+            "AskResponse": {
+                "type": "object",
+                "properties": {
+                    "answer": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/AskResponseStatusEnum"
+                    },
+                    "citations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Citation"
+                        }
+                    },
+                    "conflicts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Conflict"
+                        }
+                    },
+                    "reasoning_summary": {
+                        "type": "string"
+                    },
+                    "model": {
+                        "type": "string"
+                    },
+                    "latency_ms": {
+                        "type": "integer"
+                    },
+                    "request_id": {
+                        "type": "string",
+                        "description": "Additive."
+                    },
+                    "conversation_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true,
+                        "description": "Additive."
+                    },
+                    "reason_code": {
+                        "type": "string",
+                        "description": "Additive, for example abstained/ungrounded_entity."
+                    },
+                    "clarification": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Clarification"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Additive."
+                    },
+                    "confidence": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Confidence"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Additive."
+                    },
+                    "timings_ms": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Timings"
+                            }
+                        ],
+                        "description": "Additive."
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Additive."
+                    },
+                    "answer_segments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnswerSegment"
+                        },
+                        "nullable": true,
+                        "description": "Additive: the answer sentence by sentence with the citations each uses; null unless the status is answered."
+                    }
+                },
+                "required": [
+                    "answer",
+                    "answer_segments",
+                    "citations",
+                    "clarification",
+                    "confidence",
+                    "conflicts",
+                    "conversation_id",
+                    "latency_ms",
+                    "model",
+                    "reason_code",
+                    "reasoning_summary",
+                    "request_id",
+                    "status",
+                    "timings_ms",
+                    "warnings"
+                ]
+            },
+            "AskResponseStatusEnum": {
+                "enum": [
+                    "answered",
+                    "abstained",
+                    "clarify",
+                    "refused"
+                ],
+                "type": "string",
+                "description": "* `answered` - answered\n* `abstained` - abstained\n* `clarify` - clarify\n* `refused` - refused"
+            },
+            "ChainMember": {
+                "type": "object",
+                "properties": {
+                    "provider": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "model": {
+                        "type": "string"
+                    },
+                    "capabilities": {},
+                    "requires_api_key": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "capabilities",
+                    "kind",
+                    "model",
+                    "provider",
+                    "requires_api_key"
+                ]
+            },
+            "ChangeEvent": {
+                "type": "object",
+                "properties": {
+                    "event_id": {
+                        "type": "string"
+                    },
+                    "effective_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "attribute": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "scope": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 2,
+                            "minItems": 2
+                        },
+                        "description": "Condition pairs such as [['plan', 'Pro']]."
+                    },
+                    "old_value": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "new_value": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "sunset_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "passage_id": {
+                        "type": "string"
+                    },
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "fact_key": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "attribute",
+                    "doc_id",
+                    "effective_date",
+                    "event_id",
+                    "fact_key",
+                    "kind",
+                    "new_value",
+                    "old_value",
+                    "passage_id",
+                    "scope",
+                    "subject",
+                    "sunset_date"
+                ]
+            },
+            "Changes": {
+                "type": "object",
+                "properties": {
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ChangeEvent"
+                        }
+                    },
+                    "aliases": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Alias"
+                        }
+                    },
+                    "unparsed": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UnparsedEntry"
+                        }
+                    }
+                },
+                "required": [
+                    "aliases",
+                    "events",
+                    "unparsed"
+                ]
+            },
+            "Citation": {
+                "type": "object",
+                "properties": {
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "passage": {
+                        "type": "string",
+                        "description": "Verbatim passage text, resolved by the server."
+                    },
+                    "passage_id": {
+                        "type": "string",
+                        "description": "Additive."
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Additive."
+                    },
+                    "doc_type": {
+                        "type": "string",
+                        "description": "Additive."
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "description": "Additive."
+                    }
+                },
+                "required": [
+                    "date",
+                    "doc_id",
+                    "doc_type",
+                    "passage",
+                    "passage_id",
+                    "title"
+                ]
+            },
+            "Clarification": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string"
+                    },
+                    "dimension": {
+                        "type": "string"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "dimension",
+                    "options",
+                    "question"
+                ]
+            },
+            "ClusterDocument": {
+                "type": "object",
+                "properties": {
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "stated_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "doc_id",
+                    "stated_date",
+                    "title"
+                ]
+            },
+            "Confidence": {
+                "type": "object",
+                "properties": {
+                    "score": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "label": {
+                        "$ref": "#/components/schemas/LabelEnum"
+                    },
+                    "calibrated": {
+                        "type": "boolean"
+                    },
+                    "factors": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "number",
+                            "format": "double"
+                        }
+                    }
+                },
+                "required": [
+                    "calibrated",
+                    "factors",
+                    "label",
+                    "score"
+                ]
+            },
+            "Conflict": {
+                "type": "object",
+                "properties": {
+                    "doc_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "resolution": {
+                        "type": "string"
+                    },
+                    "fact_key": {
+                        "type": "string",
+                        "description": "Additive."
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConflictValue"
+                        },
+                        "description": "Additive."
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Status755Enum"
+                            }
+                        ],
+                        "description": "Additive.\n\n* `resolved` - resolved\n* `unresolved` - unresolved"
+                    },
+                    "basis": {
+                        "type": "string",
+                        "description": "Additive: changelog, recency_and_support or unresolved."
+                    }
+                },
+                "required": [
+                    "basis",
+                    "doc_ids",
+                    "fact_key",
+                    "resolution",
+                    "status",
+                    "values"
+                ]
+            },
+            "ConflictCount": {
+                "type": "object",
+                "properties": {
+                    "resolved": {
+                        "type": "integer"
+                    },
+                    "unresolved": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "resolved",
+                    "unresolved"
+                ]
+            },
+            "ConflictList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConflictRow"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "ConflictRow": {
+                "type": "object",
+                "properties": {
+                    "fact_key": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "attribute": {
+                        "type": "string"
+                    },
+                    "qualifiers": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 2,
+                            "minItems": 2
+                        },
+                        "description": "Condition pairs such as [['plan', 'Pro']]."
+                    },
+                    "fact_status": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/Status755Enum"
+                    },
+                    "basis": {
+                        "type": "string"
+                    },
+                    "resolution": {
+                        "type": "string"
+                    },
+                    "doc_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConflictValueRow"
+                        }
+                    }
+                },
+                "required": [
+                    "attribute",
+                    "basis",
+                    "doc_ids",
+                    "fact_key",
+                    "fact_status",
+                    "qualifiers",
+                    "resolution",
+                    "status",
+                    "subject",
+                    "values"
+                ]
+            },
+            "ConflictValue": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "doc_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "doc_ids",
+                    "value"
+                ]
+            },
+            "ConflictValueRow": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "doc_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "doc_ids",
+                    "value"
+                ]
+            },
+            "Conversation": {
+                "type": "object",
+                "properties": {
+                    "conversation_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "bound_qualifiers": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "pending_clarification": {
+                        "nullable": true
+                    },
+                    "turns": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Turn"
+                        }
+                    }
+                },
+                "required": [
+                    "bound_qualifiers",
+                    "conversation_id",
+                    "created_at",
+                    "pending_clarification",
+                    "turns"
+                ]
+            },
+            "CorpusOverview": {
+                "type": "object",
+                "properties": {
+                    "documents": {
+                        "type": "integer"
+                    },
+                    "documents_by_type": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "dated": {
+                        "type": "integer"
+                    },
+                    "undated": {
+                        "type": "integer"
+                    },
+                    "passages": {
+                        "type": "integer"
+                    },
+                    "quarantined_spans": {
+                        "type": "integer"
+                    },
+                    "restricted_documents_excluded": {
+                        "type": "integer"
+                    },
+                    "topics": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Topic"
+                        }
+                    },
+                    "last_ingestion": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/IngestionRun"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "dated",
+                    "documents",
+                    "documents_by_type",
+                    "last_ingestion",
+                    "passages",
+                    "quarantined_spans",
+                    "restricted_documents_excluded",
+                    "topics",
+                    "undated"
+                ]
+            },
+            "DayActivity": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "by_status": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "by_status",
+                    "date"
+                ]
+            },
+            "DocumentClaim": {
+                "type": "object",
+                "properties": {
+                    "claim_id": {
+                        "type": "string"
+                    },
+                    "passage_id": {
+                        "type": "string"
+                    },
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "fact_key": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "attribute": {
+                        "type": "string"
+                    },
+                    "qualifiers": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 2,
+                            "minItems": 2
+                        },
+                        "description": "Condition pairs such as [['plan', 'Pro']]."
+                    },
+                    "value_text": {
+                        "type": "string"
+                    },
+                    "asserted_at": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "timeline": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "asserted_at",
+                    "attribute",
+                    "claim_id",
+                    "doc_id",
+                    "fact_key",
+                    "passage_id",
+                    "qualifiers",
+                    "role",
+                    "subject",
+                    "timeline",
+                    "value_text"
+                ]
+            },
+            "DocumentDetail": {
+                "type": "object",
+                "properties": {
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "doc_type": {
+                        "type": "string"
+                    },
+                    "doc_type_confidence": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "stated_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "date_source": {
+                        "type": "string"
+                    },
+                    "is_dated": {
+                        "type": "boolean"
+                    },
+                    "inferred_date_upper_bound": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "topic": {
+                        "type": "string"
+                    },
+                    "duplicate_cluster_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "reliability": {
+                        "$ref": "#/components/schemas/ReliabilityPair"
+                    },
+                    "staleness": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "doc_type_rationale": {
+                        "type": "string"
+                    },
+                    "date_confidence": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "passages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Passage"
+                        }
+                    },
+                    "quarantined_spans": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuarantineMarker"
+                        }
+                    },
+                    "claims": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DocumentClaim"
+                        }
+                    }
+                },
+                "required": [
+                    "claims",
+                    "date_confidence",
+                    "date_source",
+                    "doc_id",
+                    "doc_type",
+                    "doc_type_confidence",
+                    "doc_type_rationale",
+                    "duplicate_cluster_id",
+                    "format",
+                    "inferred_date_upper_bound",
+                    "is_dated",
+                    "passages",
+                    "quarantined_spans",
+                    "reliability",
+                    "staleness",
+                    "stated_date",
+                    "title",
+                    "topic"
+                ]
+            },
+            "DocumentList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DocumentSummary"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "DocumentReliability": {
+                "type": "object",
+                "properties": {
+                    "scope_id": {
+                        "type": "string"
+                    },
+                    "alpha": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "beta": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "mean": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "adjudicated": {
+                        "type": "integer"
+                    },
+                    "staleness": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "adjudicated",
+                    "alpha",
+                    "beta",
+                    "mean",
+                    "scope_id",
+                    "staleness",
+                    "title"
+                ]
+            },
+            "DocumentSummary": {
+                "type": "object",
+                "properties": {
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "doc_type": {
+                        "type": "string"
+                    },
+                    "doc_type_confidence": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "stated_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "date_source": {
+                        "type": "string"
+                    },
+                    "is_dated": {
+                        "type": "boolean"
+                    },
+                    "inferred_date_upper_bound": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "topic": {
+                        "type": "string"
+                    },
+                    "duplicate_cluster_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "reliability": {
+                        "$ref": "#/components/schemas/ReliabilityPair"
+                    },
+                    "staleness": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "date_source",
+                    "doc_id",
+                    "doc_type",
+                    "doc_type_confidence",
+                    "duplicate_cluster_id",
+                    "format",
+                    "inferred_date_upper_bound",
+                    "is_dated",
+                    "reliability",
+                    "staleness",
+                    "stated_date",
+                    "title",
+                    "topic"
+                ]
+            },
+            "DuplicateCluster": {
+                "type": "object",
+                "properties": {
+                    "cluster_id": {
+                        "type": "string"
+                    },
+                    "documents": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClusterDocument"
+                        }
+                    }
+                },
+                "required": [
+                    "cluster_id",
+                    "documents"
+                ]
+            },
+            "ErrorBody": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "request_id": {
+                        "type": "string"
+                    },
+                    "details": {}
+                },
+                "required": [
+                    "code",
+                    "details",
+                    "message",
+                    "request_id"
+                ]
+            },
+            "ErrorEnvelope": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorBody"
+                    }
+                },
+                "required": [
+                    "error"
+                ]
+            },
+            "EvaluationCalibration": {
+                "type": "object",
+                "properties": {
+                    "run_id": {
+                        "type": "string"
+                    },
+                    "calibration": {
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "calibration",
+                    "run_id"
+                ]
+            },
+            "EvaluationDetail": {
+                "type": "object",
+                "properties": {
+                    "run_id": {
+                        "type": "string"
+                    },
+                    "summary": {},
+                    "config": {}
+                },
+                "required": [
+                    "run_id",
+                    "summary"
+                ]
+            },
+            "EvaluationList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EvaluationRun"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "EvaluationReport": {
+                "type": "object",
+                "properties": {
+                    "run_id": {
+                        "type": "string"
+                    },
+                    "markdown": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "markdown",
+                    "run_id"
+                ]
+            },
+            "EvaluationResponses": {
+                "type": "object",
+                "properties": {
+                    "run_id": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "page_size": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {},
+                        "description": "Rows as the harness wrote them (guarded gold expectations removed)."
+                    }
+                },
+                "required": [
+                    "count",
+                    "page",
+                    "page_size",
+                    "results",
+                    "run_id"
+                ]
+            },
+            "EvaluationRetrieval": {
+                "type": "object",
+                "properties": {
+                    "run_id": {
+                        "type": "string"
+                    },
+                    "retrieval": {
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "retrieval",
+                    "run_id"
+                ]
+            },
+            "EvaluationRun": {
+                "type": "object",
+                "properties": {
+                    "run_id": {
+                        "type": "string"
+                    },
+                    "summary": {}
+                },
+                "required": [
+                    "run_id",
+                    "summary"
+                ]
+            },
+            "EvidenceOverview": {
+                "type": "object",
+                "properties": {
+                    "claims": {
+                        "type": "integer"
+                    },
+                    "change_events": {
+                        "type": "integer"
+                    },
+                    "aliases": {
+                        "type": "integer"
+                    },
+                    "fact_states": {
+                        "type": "integer"
+                    },
+                    "fact_states_by_status": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "conflicts": {
+                        "$ref": "#/components/schemas/ConflictCount"
+                    },
+                    "anchor_check": {
+                        "$ref": "#/components/schemas/AnchorCount"
+                    }
+                },
+                "required": [
+                    "aliases",
+                    "anchor_check",
+                    "change_events",
+                    "claims",
+                    "conflicts",
+                    "fact_states",
+                    "fact_states_by_status"
+                ]
+            },
+            "FactClaim": {
+                "type": "object",
+                "properties": {
+                    "claim_id": {
+                        "type": "string"
+                    },
+                    "passage_id": {
+                        "type": "string"
+                    },
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "value_text": {
+                        "type": "string"
+                    },
+                    "asserted_at": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "asserted_at",
+                    "claim_id",
+                    "doc_id",
+                    "passage_id",
+                    "value_text"
+                ]
+            },
+            "FactDetail": {
+                "type": "object",
+                "properties": {
+                    "fact_key": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "attribute": {
+                        "type": "string"
+                    },
+                    "qualifiers": {},
+                    "current_value": {
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "basis": {
+                        "type": "string"
+                    },
+                    "confidence": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "winning_claims": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FactClaim"
+                        }
+                    },
+                    "superseded_claims": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FactClaim"
+                        }
+                    },
+                    "conflicting_claims": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FactClaim"
+                        }
+                    },
+                    "relations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Relation"
+                        }
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ChangeEvent"
+                        }
+                    },
+                    "conflict": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ConflictRow"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "current_value_text": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "attribute",
+                    "basis",
+                    "confidence",
+                    "conflict",
+                    "conflicting_claims",
+                    "current_value",
+                    "current_value_text",
+                    "events",
+                    "fact_key",
+                    "qualifiers",
+                    "relations",
+                    "status",
+                    "subject",
+                    "superseded_claims",
+                    "winning_claims"
+                ]
+            },
+            "FactList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FactSummary"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "FactSummary": {
+                "type": "object",
+                "properties": {
+                    "fact_key": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "attribute": {
+                        "type": "string"
+                    },
+                    "qualifiers": {},
+                    "current_value": {
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "basis": {
+                        "type": "string"
+                    },
+                    "confidence": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "attribute",
+                    "basis",
+                    "confidence",
+                    "current_value",
+                    "fact_key",
+                    "qualifiers",
+                    "status",
+                    "subject"
+                ]
+            },
+            "Health": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "IngestionRun": {
+                "type": "object",
+                "properties": {
+                    "started_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "counts": {},
+                    "warnings": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "counts",
+                    "finished_at",
+                    "started_at",
+                    "warnings"
+                ]
+            },
+            "LabelEnum": {
+                "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                ],
+                "type": "string",
+                "description": "* `high` - high\n* `medium` - medium\n* `low` - low"
+            },
+            "Latency": {
+                "type": "object",
+                "properties": {
+                    "p50": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "p95": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "p50",
+                    "p95"
+                ]
+            },
+            "ModelList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ModelProfile"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "ModelOutcome": {
+                "type": "object",
+                "properties": {
+                    "model": {
+                        "type": "string"
+                    },
+                    "requests": {
+                        "type": "integer"
+                    },
+                    "by_status": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "latency_p50_ms": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "by_status",
+                    "latency_p50_ms",
+                    "model",
+                    "requests"
+                ]
+            },
+            "ModelProfile": {
+                "type": "object",
+                "properties": {
+                    "profile": {
+                        "type": "string"
+                    },
+                    "providers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ChainMember"
+                        }
+                    }
+                },
+                "required": [
+                    "profile",
+                    "providers"
+                ]
+            },
+            "ModelStatus": {
+                "type": "object",
+                "properties": {
+                    "providers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProviderStatus"
+                        }
+                    },
+                    "active_profiles": {
+                        "$ref": "#/components/schemas/ActiveProfiles"
+                    },
+                    "per_request_selection": {
+                        "type": "boolean"
+                    },
+                    "recent": {
+                        "$ref": "#/components/schemas/RecentOutcomes"
+                    }
+                },
+                "required": [
+                    "active_profiles",
+                    "per_request_selection",
+                    "providers",
+                    "recent"
+                ]
+            },
+            "Overview": {
+                "type": "object",
+                "properties": {
+                    "corpus": {
+                        "$ref": "#/components/schemas/CorpusOverview"
+                    },
+                    "evidence": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/EvidenceOverview"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Null while the knowledge base is not loaded."
+                    },
+                    "build": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "build",
+                    "corpus",
+                    "evidence"
+                ]
+            },
+            "Passage": {
+                "type": "object",
+                "properties": {
+                    "passage_id": {
+                        "type": "string"
+                    },
+                    "ordinal": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "heading_path": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "Quarantined text already removed."
+                    },
+                    "author": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "author",
+                    "date",
+                    "heading_path",
+                    "kind",
+                    "ordinal",
+                    "passage_id",
+                    "text"
+                ]
+            },
+            "ProviderStatus": {
+                "type": "object",
+                "properties": {
+                    "provider": {
+                        "type": "string"
+                    },
+                    "model": {
+                        "type": "string"
+                    },
+                    "needs_key": {
+                        "type": "boolean"
+                    },
+                    "key_configured": {
+                        "type": "boolean",
+                        "description": "True or false only; never the key."
+                    },
+                    "keys_configured": {
+                        "type": "integer"
+                    },
+                    "optional": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "key_configured",
+                    "keys_configured",
+                    "model",
+                    "needs_key",
+                    "optional",
+                    "provider"
+                ]
+            },
+            "QuarantineLog": {
+                "type": "object",
+                "properties": {
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "passage_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "detector": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "score": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "detector",
+                    "doc_id",
+                    "location",
+                    "passage_id",
+                    "reason",
+                    "score",
+                    "title"
+                ]
+            },
+            "QuarantineMarker": {
+                "type": "object",
+                "properties": {
+                    "passage_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "detector": {
+                        "type": "string"
+                    },
+                    "score": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "Always '[redacted]'."
+                    }
+                },
+                "required": [
+                    "detector",
+                    "location",
+                    "passage_id",
+                    "reason",
+                    "score",
+                    "text"
+                ]
+            },
+            "Ready": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    },
+                    "checks": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "checks",
+                    "status"
+                ]
+            },
+            "RecentOutcomes": {
+                "type": "object",
+                "properties": {
+                    "window": {
+                        "type": "integer"
+                    },
+                    "models": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ModelOutcome"
+                        }
+                    }
+                },
+                "required": [
+                    "models",
+                    "window"
+                ]
+            },
+            "Relation": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "from_claim_id": {
+                        "type": "string"
+                    },
+                    "to_claim_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "to_event_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "basis": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "basis",
+                    "from_claim_id",
+                    "to_claim_id",
+                    "to_event_id",
+                    "type"
+                ]
+            },
+            "Reliability": {
+                "type": "object",
+                "properties": {
+                    "by_type": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReliabilityRow"
+                        }
+                    },
+                    "by_document": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DocumentReliability"
+                        }
+                    },
+                    "anchor_check": {
+                        "$ref": "#/components/schemas/AnchorCheck"
+                    }
+                },
+                "required": [
+                    "anchor_check",
+                    "by_document",
+                    "by_type"
+                ]
+            },
+            "ReliabilityPair": {
+                "type": "object",
+                "properties": {
+                    "alpha": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "beta": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "alpha",
+                    "beta"
+                ]
+            },
+            "ReliabilityRow": {
+                "type": "object",
+                "properties": {
+                    "scope_id": {
+                        "type": "string"
+                    },
+                    "alpha": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "beta": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "mean": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "adjudicated": {
+                        "type": "integer"
+                    },
+                    "staleness": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": [
+                    "adjudicated",
+                    "alpha",
+                    "beta",
+                    "mean",
+                    "scope_id",
+                    "staleness"
+                ]
+            },
+            "RoleEnum": {
+                "enum": [
+                    "winning",
+                    "superseded",
+                    "conflicting",
+                    "supporting",
+                    "unkeyed"
+                ],
+                "type": "string",
+                "description": "* `winning` - winning\n* `superseded` - superseded\n* `conflicting` - conflicting\n* `supporting` - supporting\n* `unkeyed` - unkeyed"
+            },
+            "SourceQuality": {
+                "type": "object",
+                "properties": {
+                    "undated": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UndatedDocument"
+                        }
+                    },
+                    "date_sources": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "duplicate_clusters": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DuplicateCluster"
+                        }
+                    },
+                    "uncertain_types": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UncertainType"
+                        }
+                    },
+                    "quarantine": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuarantineLog"
+                        }
+                    },
+                    "restricted_documents_excluded": {
+                        "type": "integer"
+                    },
+                    "overrides": {
+                        "type": "array",
+                        "items": {},
+                        "description": "Manual corrections from data/overrides.yaml; empty when none were made."
+                    }
+                },
+                "required": [
+                    "date_sources",
+                    "duplicate_clusters",
+                    "overrides",
+                    "quarantine",
+                    "restricted_documents_excluded",
+                    "uncertain_types",
+                    "undated"
+                ]
+            },
+            "Status755Enum": {
+                "enum": [
+                    "resolved",
+                    "unresolved"
+                ],
+                "type": "string",
+                "description": "* `resolved` - resolved\n* `unresolved` - unresolved"
+            },
+            "Timings": {
+                "type": "object",
+                "properties": {
+                    "guard": {
+                        "type": "integer"
+                    },
+                    "analysis": {
+                        "type": "integer"
+                    },
+                    "retrieval": {
+                        "type": "integer"
+                    },
+                    "decision": {
+                        "type": "integer"
+                    },
+                    "generation": {
+                        "type": "integer"
+                    },
+                    "validation": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "analysis",
+                    "decision",
+                    "generation",
+                    "guard",
+                    "retrieval",
+                    "validation"
+                ]
+            },
+            "Topic": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "documents": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "documents",
+                    "label"
+                ]
+            },
+            "Turn": {
+                "type": "object",
+                "properties": {
+                    "ordinal": {
+                        "type": "integer"
+                    },
+                    "question": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "response": {
+                        "description": "The full /ask response of the turn."
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "ordinal",
+                    "question",
+                    "response",
+                    "status"
+                ]
+            },
+            "UncertainType": {
+                "type": "object",
+                "properties": {
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "doc_type": {
+                        "type": "string"
+                    },
+                    "confidence": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "rationale": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "confidence",
+                    "doc_id",
+                    "doc_type",
+                    "rationale",
+                    "title"
+                ]
+            },
+            "UndatedDocument": {
+                "type": "object",
+                "properties": {
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "doc_type": {
+                        "type": "string"
+                    },
+                    "inferred_date_upper_bound": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "doc_id",
+                    "doc_type",
+                    "inferred_date_upper_bound",
+                    "title"
+                ]
+            },
+            "UnparsedEntry": {
+                "type": "object",
+                "properties": {
+                    "passage_id": {
+                        "type": "string"
+                    },
+                    "doc_id": {
+                        "type": "string"
+                    },
+                    "entry_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "doc_id",
+                    "entry_date",
+                    "passage_id",
+                    "reason",
+                    "text"
+                ]
+            }
+        }
+    }
+}

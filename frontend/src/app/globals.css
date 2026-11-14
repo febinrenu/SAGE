@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Dark mode follows the data-theme attribute (set before paint from the stored preference or
+   the system setting), so a page is always themed completely. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunken: var(--paper-sunken);
+  --color-mist: var(--mist);
+  --color-aqua: var(--aqua);
+  --color-aqua-deep: var(--aqua-deep);
+  --color-lime: var(--lime);
+  --color-lime-deep: var(--lime-deep);
+  --color-lavender: var(--lavender);
+  --color-lavender-deep: var(--lavender-deep);
+  --color-amber: var(--amber);
+  --color-amber-deep: var(--amber-deep);
+  --color-danger: var(--danger);
+  --color-ink: var(--ink);
+  --color-charcoal: var(--charcoal);
+  --color-graphite: var(--graphite);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-focus: var(--focus);
+
+  --color-answered: var(--answered);
+  --color-answered-ink: var(--answered-ink);
+  --color-clarify: var(--clarify);
+  --color-clarify-ink: var(--clarify-ink);
+  --color-abstained: var(--abstained);
+  --color-abstained-ink: var(--abstained-ink);
+  --color-refused: var(--refused);
+  --color-refused-ink: var(--refused-ink);
+  --color-unresolved: var(--unresolved);
+  --color-unresolved-ink: var(--unresolved-ink);
+
+  --radius-xs: var(--radius-xs);
+  --radius-s: var(--radius-s);
+  --radius-m: var(--radius-m);
+  --radius-l: var(--radius-l);
+  --radius-xl: var(--radius-xl);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-hair: var(--shadow-1);
+  --shadow-soft: var(--shadow-2);
+  --shadow-float: var(--shadow-float);
+
+  --ease-standard: var(--ease-standard);
+  --ease-emphasised: var(--ease-emphasised);
+
+  /* Fluid type scale (px values at a 1440 px viewport) */
+  --text-display-xxl: clamp(4rem, 11vw, 10.5rem);
+  --text-display-xxl--line-height: 0.92;
+  --text-display-xxl--letter-spacing: -0.045em;
+  --text-display-xl: clamp(3rem, 7vw, 7rem);
+  --text-display-xl--line-height: 0.95;
+  --text-display-xl--letter-spacing: -0.04em;
+  --text-display-l: clamp(2.25rem, 4.4vw, 4rem);
+  --text-display-l--line-height: 1.02;
+  --text-display-l--letter-spacing: -0.03em;
+  --text-statement: clamp(1.5rem, 2.8vw, 2.5rem);
+  --text-statement--line-height: 1.12;
+  --text-statement--letter-spacing: -0.015em;
+  --text-title-l: 1.75rem;
+  --text-title-l--line-height: 2.125rem;
+  --text-title-l--letter-spacing: -0.02em;
+  --text-title-m: 1.25rem;
+  --text-title-m--line-height: 1.75rem;
+  --text-title-m--letter-spacing: -0.01em;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-body-s: 0.8125rem;
+  --text-body-s--line-height: 1.25rem;
+  --text-mono-s: 0.75rem;
+  --text-mono-s--line-height: 1.125rem;
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: var(--lime);
+    color: #0d0e0e;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Numbers line up in tables and metrics. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Stale or superseded evidence: hatched and quieter, never colour alone. */
+  .frosted {
+    position: relative;
+    opacity: 0.72;
+    background-image: repeating-linear-gradient(
+      135deg,
+      transparent 0 7px,
+      var(--line) 7px 8px
+    );
+  }
+
+  /* A glass plate: the workspace's evidence surface. */
+  .plate {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.15)),
+      var(--surface-raised);
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), var(--shadow-1);
+  }
+
+  :root[data-theme="dark"] .plate {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.01)),
+      var(--surface-raised);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), var(--shadow-1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Passage targeted by a deep link (#passage-id) or a citation. */
+.passage-target {
+  animation: target-glow 1.8s var(--ease-emphasised);
+}
+
+@keyframes target-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgb(198 255 122 / 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(198 255 122 / 0);
+  }
+}
