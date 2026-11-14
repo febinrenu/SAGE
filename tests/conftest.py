@@ -12,6 +12,7 @@ from sage.bootstrap.container import set_container
 from sage.domain.answers import AskResult, Citation, Confidence, ConfidenceLabel, StageTimings
 from sage.domain.decision import ClarificationRequest, ReasonCode, Status
 from sage.domain.evidence import Conflict, ConflictValue
+from sage.interfaces.api.middleware import limiter
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,6 +27,14 @@ def reset_container() -> Iterator[None]:
     set_container(None)
     yield
     set_container(None)
+
+
+@pytest.fixture(autouse=True)
+def reset_throttle() -> Iterator[None]:
+    """The limiter keeps counts in process memory; no test may inherit another's budget."""
+    limiter.reset()
+    yield
+    limiter.reset()
 
 
 @pytest.fixture
