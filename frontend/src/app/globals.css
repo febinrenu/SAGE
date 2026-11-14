@@ -208,3 +208,18 @@
     box-shadow: 0 0 0 10px rgb(198 255 122 / 0);
   }
 }
+
+/* Density: everything in the workspace is sized in rem, so compact scales spacing and type together. */
+:root[data-density="compact"] {
+  font-size: 93.75%;
+}
+
+/* Motion turned off in Settings, whatever the system says. */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

@@ -76,3 +76,25 @@ export function usePreferences(): [Preferences, (change: Partial<Preferences>) =
  * theme. Mirrors `applyPreferences`; kept tiny and dependency-free.
  */
 export const BOOT_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem("sage.v1.${KEY}")||"{}");var t=p.theme||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.dataset.motion=p.motion||"system";r.dataset.density=p.density||"comfortable";}catch(e){document.documentElement.dataset.theme="light";}})();`;
+
+function subscribeMotion(onChange: () => void): () => void {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", onChange);
+  const unsubscribe = subscribe(onChange);
+  return () => {
+    media.removeEventListener("change", onChange);
+    unsubscribe();
+  };
+}
+
+function motionAllowed(): boolean {
+  const choice = read().motion;
+  if (choice === "reduced") return false;
+  if (choice === "full") return true;
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Whether animation may run: the Settings choice wins, otherwise the system preference. */
+export function useMotionAllowed(): boolean {
+  return useSyncExternalStore(subscribeMotion, motionAllowed, () => false);
+}

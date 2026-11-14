@@ -3,7 +3,7 @@
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { CaretDown, GitDiff, Lightning, Robot, Scales, Warning } from "@phosphor-icons/react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useState } from "react";
 
 import { Badge, Mono, StatusBadge } from "@/components/ui/badges";
@@ -12,6 +12,7 @@ import { Tooltip } from "@/components/ui/overlay";
 import type { ValidatedAskResponse } from "@/lib/api/ask-schema";
 import { cn } from "@/lib/cn";
 import { date, describeReason, docType, humanize, ms } from "@/lib/format";
+import { useMotionAllowed } from "@/lib/storage/preferences";
 
 import { answerAsMarkdown } from "./markdown";
 import type { PassageTarget } from "./passage-drawer";
@@ -160,13 +161,13 @@ export function ResponseCard({
   showDetails: boolean;
   choosing: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const animate = useMotionAllowed();
   const [details, setDetails] = useState(showDetails);
   const confidence = response.confidence;
 
   return (
     <motion.article
-      initial={reduce ? false : { opacity: 0, y: 10 }}
+      initial={animate ? { opacity: 0, y: 10 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
       className="plate rounded-l p-5 md:p-6"
