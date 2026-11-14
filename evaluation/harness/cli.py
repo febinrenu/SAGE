@@ -108,20 +108,36 @@ def retriever_for(ablation: str) -> Retriever:
     )
 
 
+def _ms(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:.1f} ms"
+
+
 def render_retrieval_report(results: dict[str, dict[str, Any]], note: str) -> str:
     lines = ["# Retrieval ablation", ""]
     if note:
         lines += [f"{note}", ""]
     lines += [
-        "| Configuration | k | Recall@k | Source coverage | Stale + current both | MRR |",
-        "|---|---|---|---|---|---|",
+        "| Configuration | k | Recall@k | Source coverage | Stale + current both | MRR "
+        "| p50 | p95 |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for name, r in results.items():
         mrr = "n/a" if r["mean_reciprocal_rank"] is None else f"{r['mean_reciprocal_rank']:.3f}"
         lines.append(
             f"| {name} | {r['k']} | {pct(r['recall_at_k'])} | {pct(r['mean_source_coverage'])} | "
-            f"{pct(r['stale_and_current_both_retrieved'])} | {mrr} |"
+            f"{pct(r['stale_and_current_both_retrieved'])} | {mrr} | "
+            f"{_ms(r['latency_ms']['p50'])} | {_ms(r['latency_ms']['p95'])} |"
         )
+    unstable = {n: r["unstable"] for n, r in results.items() if r["unstable"]}
+    lines += [
+        "",
+        "Ordering is deterministic: "
+        + (
+            "yes, every repeated query returned the same passages."
+            if not unstable
+            else f"NO: {unstable}"
+        ),
+    ]
     lines += ["", "## Misses (no required source in the top k)", ""]
     for name, r in results.items():
         lines.append(f"- **{name}**: {', '.join(r['misses']) or 'none'}")

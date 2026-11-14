@@ -7,6 +7,7 @@ retrieval ablation the brief asks for (BM25 only, dense only, hybrid) and it is 
 
 from __future__ import annotations
 
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -32,6 +33,8 @@ class Probe:
     both_versions: bool | None  # a current and a superseded source were both retrieved
     rank_of_first_gold: int | None
     retrieved_docs: tuple[str, ...]
+    latency_ms: float = 0.0
+    stable: bool = True  # a second identical call returned exactly the same passages
 
 
 def probe_item(item: GoldItem, retriever: Retriever, k: int) -> Probe:
@@ -41,8 +44,11 @@ def probe_item(item: GoldItem, retriever: Retriever, k: int) -> Probe:
     conversation-aware query analyser would carry them forward.
     """
     query = " ".join([*item.conversation, item.question])
+    started = time.perf_counter()
     hits = retriever.retrieve(query, [], k)
+    elapsed_ms = (time.perf_counter() - started) * 1000
     passages = [h.item_id for h in hits]
+    stable = [h.item_id for h in retriever.retrieve(query, [], k)] == passages
     docs = tuple(dict.fromkeys(doc_of(p) for p in passages))
 
     required = set(item.required_citation_docs_any)
@@ -56,11 +62,30 @@ def probe_item(item: GoldItem, retriever: Retriever, k: int) -> Probe:
         if doc_of(passage_id) in acceptable:
             first = rank
             break
-    return Probe(item.id, item.split, item.level, item.question, recall, full, both, first, docs)
+    return Probe(
+        item.id,
+        item.split,
+        item.level,
+        item.question,
+        recall,
+        full,
+        both,
+        first,
+        docs,
+        elapsed_ms,
+        stable,
+    )
 
 
 def _rate(flags: Sequence[bool]) -> float | None:
     return sum(flags) / len(flags) if flags else None
+
+
+def _percentile(values: Sequence[float], pct: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[max(1, -(-int(pct * len(ordered)) // 100)) - 1]
 
 
 def summarise(probes: Sequence[Probe], k: int) -> dict[str, Any]:
@@ -78,6 +103,12 @@ def summarise(probes: Sequence[Probe], k: int) -> dict[str, Any]:
         "mean_reciprocal_rank": (
             sum(1 / r for r in ranks) / len(with_recall) if with_recall else None
         ),
+        "latency_ms": {
+            "p50": _percentile([p.latency_ms for p in probes], 50),
+            "p95": _percentile([p.latency_ms for p in probes], 95),
+        },
+        "deterministic": all(p.stable for p in probes),
+        "unstable": [p.id for p in probes if not p.stable],
         "misses": [p.id for p in with_recall if not p.recall],
         "missing_a_version": [p.id for p in with_both if not p.both_versions],
     }
