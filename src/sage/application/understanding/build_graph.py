@@ -22,6 +22,7 @@ from sage.application.understanding.graph_types import (
 )
 from sage.domain.changes import ChangeEvent, ChangeKind
 from sage.domain.claims import Claim, Qualifiers, Value
+from sage.domain.documents import DocType
 from sage.domain.evidence import (
     Conflict,
     ConflictValue,
@@ -49,10 +50,16 @@ from sage.domain.resolution import (
 _VALUE_KINDS = {ChangeKind.CHANGED, ChangeKind.ADDED_LIMIT}
 _REMOVAL_KINDS = {ChangeKind.REMOVED, ChangeKind.REMOVED_FEATURE}
 _STATUS_KINDS = _REMOVAL_KINDS | {ChangeKind.DEPRECATED}
+ANCHOR_RATIO = 0.25  # word overlap needed when only conditions and a stated value anchor a link
 REMOVAL_MATCH_RATIO = 0.5  # share of words a claim subject must have in common with a removed item
 PER_ENTITY_MIN_VALUES = 4  # this many single-source values means one entity per page
 MIN_ADJUDICATED = 3  # fewer adjudicated claims than this and a score is just the prior
 PRIOR_RELIABILITY = 0.5
+
+
+def _is_forum(claims: list[Claim], docs: dict[str, DocInfo]) -> bool:
+    """Different posters in one thread can genuinely contradict each other."""
+    return any(docs[c.doc_id].doc_type is DocType.FORUM_THREAD for c in claims if c.doc_id in docs)
 
 
 def _is_outdated(judgement: ClaimJudgement) -> bool:
@@ -127,13 +134,26 @@ class BuildEvidenceGraph:
             # A missed canonical grouping must not hide a recorded change. Link by shared
             # subject and attribute words, but only when the claim states a value the event
             # actually moved from or to, so a similar-sounding unrelated event cannot attach.
-            return [
+            by_words = [
                 e
                 for e in value_events
                 if _scope_matches(e.scope, claim.qualifiers)
                 and titles_overlap(claim.subject, e.subject)
                 and titles_overlap(claim.attribute, e.attribute or "")
                 and _states_event_value(claim, e)
+            ]
+            if by_words:
+                return by_words
+            # When the wording differs entirely, an event that names specific conditions, states
+            # a value the claim also states, and shares some words is still the same fact.
+            claim_words = f"{claim.subject} {claim.attribute}"
+            return [
+                e
+                for e in value_events
+                if e.scope
+                and _scope_matches(e.scope, claim.qualifiers)
+                and _states_event_value(claim, e)
+                and token_overlap_ratio(claim_words, f"{e.subject} {e.attribute}") >= ANCHOR_RATIO
             ]
 
         claim_events = {c.claim_id: matching(c) for c in inputs.claims}
@@ -448,13 +468,37 @@ class BuildEvidenceGraph:
 
         signatures = _by_signature(claims)
         distinct_docs = {c.doc_id for c in claims}
+        corroborated = any(len({c.doc_id for c in g}) > 1 for g in signatures.values())
         if (
             len(signatures) >= PER_ENTITY_MIN_VALUES
-            and len(distinct_docs) == len(signatures)
-            and all(len({c.doc_id for c in group}) == 1 for group in signatures.values())
+            and len(distinct_docs) >= PER_ENTITY_MIN_VALUES
+            and not corroborated
         ):
-            # One value per page, each page about a different entity: not a conflict.
-            return self._per_entity_state(key, claims), None
+            # Many pages, none agreeing with another: each is about a different entity.
+            return self._per_entity_state(
+                key, claims, "each page is about a different entity"
+            ), None
+        if (
+            len(signatures) > 1
+            and all(sig.startswith("text:") for sig in signatures)
+            and not _is_forum(claims, docs)
+        ):
+            # Differently worded prose is not a measurable disagreement. Numbers, money,
+            # durations and ranges (even compound fees) stay comparable and are not caught here.
+            return (
+                self._per_entity_state(
+                    key, claims, "they are free-text descriptions, which are not comparable values"
+                ),
+                None,
+            )
+        if len(signatures) > 1 and len(distinct_docs) == 1 and not _is_forum(claims, docs):
+            # One source stating several values distinguishes cases; sources are not disagreeing.
+            return (
+                self._per_entity_state(
+                    key, claims, "a single document states each value for a different case"
+                ),
+                None,
+            )
 
         evidence = [
             ClaimEvidence(
@@ -566,7 +610,7 @@ class BuildEvidenceGraph:
         return state, conflict
 
     @staticmethod
-    def _per_entity_state(key: str, claims: list[Claim]) -> FactState:
+    def _per_entity_state(key: str, claims: list[Claim], why: str) -> FactState:
         return FactState(
             canonical_key=key,
             subject=claims[0].subject,
@@ -578,8 +622,7 @@ class BuildEvidenceGraph:
             superseded_claim_ids=(),
             conflicting_claim_ids=(),
             basis_text=(
-                f"{len(claims)} sources each state a different value because each page is about "
-                "a different entity. These are separate facts, not a conflict."
+                f"The values differ because {why}. These are separate facts, not a conflict."
             ),
             confidence=0.6,
         )

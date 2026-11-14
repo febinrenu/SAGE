@@ -121,7 +121,8 @@ def resolve_passage_id(raw: str, doc_id: str, known: Mapping[str, object]) -> st
     Models sometimes drop the document prefix ("p003"). Restoring it is safe because the id must
     then exist in the document being processed and the value is still verified against it.
     """
-    candidate = raw.strip()
+    # Models sometimes copy the brackets the prompt shows around an id.
+    candidate = raw.strip().strip("[]()<>").strip()
     if candidate in known:
         return candidate
     prefixed = f"{doc_id}#{candidate.lstrip('#')}"

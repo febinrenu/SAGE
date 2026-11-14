@@ -353,3 +353,12 @@ def test_alias_names_are_stripped_of_markup() -> None:
     )
     assert table.resolve("x-old-header") == "New-Header"
     assert table.resolve("`X-OLD-HEADER`") == "New-Header"
+
+
+def test_a_passage_id_copied_with_its_brackets_is_still_resolved() -> None:
+    outcome = run({"claims": [claim(f"[{P_ARCHIVE}]", "90 days")]})
+    assert [c.passage_id for c in outcome.claims] == [P_ARCHIVE]
+    short = P_ARCHIVE.split("#", 1)[1]
+    assert [c.passage_id for c in run({"claims": [claim(f"[{short}]", "90 days")]}).claims] == [
+        P_ARCHIVE
+    ]

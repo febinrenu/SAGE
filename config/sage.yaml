@@ -19,4 +19,6 @@ understanding:
   # Cosine floor for near-duplicate documents. Measured on the corpus: genuine duplicate pairs
   # score 0.89-0.96, but so do templated sibling pages, so title containment is also required.
   duplicate_similarity_threshold: 0.85
-  canonical_group_similarity_threshold: 0.80 # pre-grouping of (subject, attribute) pairs
+  # Candidate threshold for grouping (subject, attribute) pairs. Low on purpose: a model confirms
+  # every merge using example values, and pairs that state different kinds of value never merge.
+  canonical_group_similarity_threshold: 0.65

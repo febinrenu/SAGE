@@ -416,3 +416,64 @@ def test_a_removed_item_does_not_outdate_claims_that_merely_share_a_word() -> No
     assert state(graph, "key-g-p-all").status is ResolutionStatus.SINGLE_SOURCE
     assert state(graph, "key-g-l-all").status is ResolutionStatus.SINGLE_SOURCE
     assert state(graph, "key-g-r-all").status is ResolutionStatus.REMOVED  # the same item
+
+
+def test_one_document_stating_several_values_is_not_a_conflict() -> None:
+    claims = [
+        claim("a", "app.md", "Android 10", "2026-01-01"),
+        claim("b", "app.md", "iOS 16", "2026-01-01"),
+    ]
+    graph = build(claims, [], docs(("app.md", REF, "2026-01-01", None)))
+    fact = state(graph, "key-g-fee-all")
+    assert fact.status is ResolutionStatus.PER_ENTITY
+    assert "single document" in fact.basis_text
+    assert graph.conflicts == ()
+
+
+def test_different_posters_in_one_thread_can_still_conflict() -> None:
+    claims = [
+        claim("a", "t.txt", "full price", "2025-01-01"),
+        claim("b", "t.txt", "net amount", "2025-01-02"),
+    ]
+    graph = build(claims, [], docs(("t.txt", FORUM, "2025-01-02", None)))
+    assert state(graph, "key-g-fee-all").status is not ResolutionStatus.PER_ENTITY
+    assert len(graph.conflicts) == 1
+
+
+def test_pages_with_several_values_each_but_no_agreement_are_per_entity() -> None:
+    claims = [
+        claim(f"{i}{j}", f"page{i}.md", f"reason {chr(97 + 2 * i + j)}", "2026-01-01")
+        for i in range(5)
+        for j in range(2)
+    ]
+    info = docs(*[(f"page{i}.md", REF, "2026-01-01", None) for i in range(5)])
+    fact = state(build(claims, [], info), "key-g-fee-all")
+    assert fact.status is ResolutionStatus.PER_ENTITY
+
+
+def test_a_value_two_pages_agree_on_prevents_the_per_entity_reading() -> None:
+    claims = [
+        claim(f"c{i}", f"p{i}.md", v, "2026-01-01") for i, v in enumerate(("3", "3", "5", "7"))
+    ]
+    info = docs(*[(f"p{i}.md", REF, "2026-01-01", None) for i in range(4)])
+    assert state(build(claims, [], info), "key-g-fee-all").status is not ResolutionStatus.PER_ENTITY
+
+
+def test_differently_worded_prose_from_different_pages_is_not_a_conflict() -> None:
+    claims = [
+        claim("a", "e1.md", "the request body is malformed", "2026-01-01"),
+        claim("b", "e2.md", "back off and retry later", "2026-01-01"),
+    ]
+    info = docs(("e1.md", REF, "2026-01-01", None), ("e2.md", REF, "2026-01-01", None))
+    graph = build(claims, [], info)
+    assert state(graph, "key-g-fee-all").status is ResolutionStatus.PER_ENTITY
+    assert graph.conflicts == ()
+
+
+def test_compound_numeric_values_are_still_compared_not_treated_as_prose() -> None:
+    claims = [
+        claim("a", "n.md", "1.9% + 0.20 EUR", "2026-03-01"),
+        claim("b", "o.md", "2.2% + 0.25 EUR", "2023-01-01"),
+    ]
+    info = docs(("n.md", REF, "2026-03-01", None), ("o.md", REF, "2023-01-01", None))
+    assert state(build(claims, [], info), "key-g-fee-all").status is not ResolutionStatus.PER_ENTITY
