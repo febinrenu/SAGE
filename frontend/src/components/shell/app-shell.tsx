@@ -1,9 +1,20 @@
 "use client";
 
-import { List, MagnifyingGlass, PlusCircle, SidebarSimple, X } from "@phosphor-icons/react";
+import {
+  List,
+  MagnifyingGlass,
+  PlusCircle,
+  SidebarSimple,
+  X,
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  Suspense,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import { Kbd } from "@/components/ui/badges";
 import { buttonClass } from "@/components/ui/button";
@@ -16,7 +27,17 @@ import { activeHref, NAV, type NavItem } from "./nav";
 import { Readiness } from "./readiness";
 import { Wordmark, StrataMark } from "./wordmark";
 
-function NavLink({ item, active, collapsed, onNavigate }: { item: NavItem; active: boolean; collapsed: boolean; onNavigate?: () => void }) {
+function NavLink({
+  item,
+  active,
+  collapsed,
+  onNavigate,
+}: {
+  item: NavItem;
+  active: boolean;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
   return (
     <Link
       href={item.href}
@@ -25,31 +46,60 @@ function NavLink({ item, active, collapsed, onNavigate }: { item: NavItem; activ
       title={collapsed ? item.label : undefined}
       className={cn(
         "group flex items-center gap-3 rounded-pill px-3 py-2 text-body transition-colors duration-150",
-        active ? "bg-ink text-paper" : "text-muted hover:bg-surface-sunken hover:text-text",
+        active
+          ? "bg-ink text-paper"
+          : "text-muted hover:bg-surface-sunken hover:text-text",
         collapsed && "justify-center px-0",
       )}
     >
-      <item.icon size={18} weight={active ? "fill" : "regular"} className="shrink-0" />
+      <item.icon
+        size={18}
+        weight={active ? "fill" : "regular"}
+        className="shrink-0"
+      />
       {!collapsed && <span className="truncate">{item.label}</span>}
     </Link>
   );
 }
 
-function Navigation({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+function Navigation({
+  collapsed,
+  onNavigate,
+}: {
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   const current = activeHref(pathname);
   return (
     <nav aria-label="Workspace" className="flex flex-col gap-0.5">
       {NAV.map((item) =>
         item.children ? (
-          <div key={item.href} className="mt-3 flex flex-col gap-0.5 first:mt-0">
-            {!collapsed && <p className="px-3 pb-1 text-mono-s text-muted">{item.label}</p>}
+          <div
+            key={item.href}
+            className="mt-3 flex flex-col gap-0.5 first:mt-0"
+          >
+            {!collapsed && (
+              <p className="px-3 pb-1 text-mono-s text-muted">{item.label}</p>
+            )}
             {item.children.map((child) => (
-              <NavLink key={child.href} item={child} active={current === child.href} collapsed={collapsed} onNavigate={onNavigate} />
+              <NavLink
+                key={child.href}
+                item={child}
+                active={current === child.href}
+                collapsed={collapsed}
+                onNavigate={onNavigate}
+              />
             ))}
           </div>
         ) : (
-          <NavLink key={item.href} item={item} active={current === item.href} collapsed={collapsed} onNavigate={onNavigate} />
+          <NavLink
+            key={item.href}
+            item={item}
+            active={current === item.href}
+            collapsed={collapsed}
+            onNavigate={onNavigate}
+          />
         ),
       )}
     </nav>
@@ -62,7 +112,8 @@ function readSidebar(): boolean {
 
 function subscribeSidebar(onChange: () => void): () => void {
   const handler = (event: Event) => {
-    if ((event as CustomEvent<string>).detail === "sidebar-collapsed") onChange();
+    if ((event as CustomEvent<string>).detail === "sidebar-collapsed")
+      onChange();
   };
   window.addEventListener("sage-storage", handler);
   return () => window.removeEventListener("sage-storage", handler);
@@ -70,27 +121,64 @@ function subscribeSidebar(onChange: () => void): () => void {
 
 function crumbs(pathname: string): { label: string; href: string }[] {
   const parts = pathname.split("/").filter(Boolean).slice(1);
-  const trail: { label: string; href: string }[] = [{ label: "Workspace", href: "/app" }];
+  const trail: { label: string; href: string }[] = [
+    { label: "Workspace", href: "/app" },
+  ];
   let href = "/app";
   for (const part of parts) {
     href += `/${part}`;
-    const nav = NAV.flatMap((n) => [n, ...(n.children ?? [])]).find((n) => n.href === href);
+    const nav = NAV.flatMap((n) => [n, ...(n.children ?? [])]).find(
+      (n) => n.href === href,
+    );
     trail.push({ label: nav?.label ?? decodeURIComponent(part), href });
   }
   return trail;
 }
 
+function Breadcrumbs() {
+  const trail = crumbs(usePathname());
+  return (
+    <ol className="flex min-w-0 items-center gap-1.5 text-body-s text-muted">
+      {trail.map((crumb, index) => (
+        <li key={crumb.href} className="flex min-w-0 items-center gap-1.5">
+          {index > 0 && <span aria-hidden>/</span>}
+          {index === trail.length - 1 ? (
+            <span aria-current="page" className="truncate text-text">
+              {crumb.label}
+            </span>
+          ) : (
+            <Link href={crumb.href} className="truncate hover:text-text">
+              {crumb.label}
+            </Link>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function NavFallback() {
+  return (
+    <div className="flex flex-col gap-2 px-3" aria-hidden>
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={i} className="h-8 rounded-pill bg-surface-sunken/60" />
+      ))}
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const collapsed = useSyncExternalStore(subscribeSidebar, readSidebar, () => false);
+  const collapsed = useSyncExternalStore(
+    subscribeSidebar,
+    readSidebar,
+    () => false,
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   function toggle() {
     writeLocal("sidebar-collapsed", !collapsed);
   }
-
-  const trail = crumbs(pathname);
 
   return (
     <TooltipProvider>
@@ -108,8 +196,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             collapsed ? "w-[68px]" : "w-[248px]",
           )}
         >
-          <div className={cn("mb-6 flex items-center", collapsed ? "justify-center" : "justify-between px-2")}>
-            <Link href="/" aria-label="Back to the overview of the product" className="text-text">
+          <div
+            className={cn(
+              "mb-6 flex items-center",
+              collapsed ? "justify-center" : "justify-between px-2",
+            )}
+          >
+            <Link
+              href="/"
+              aria-label="Back to the overview of the product"
+              className="text-text"
+            >
               {collapsed ? <StrataMark size={22} /> : <Wordmark />}
             </Link>
             {!collapsed && (
@@ -124,7 +221,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <Navigation collapsed={collapsed} />
+            <Suspense fallback={<NavFallback />}>
+              <Navigation collapsed={collapsed} />
+            </Suspense>
           </div>
           <div className="mt-4 flex flex-col gap-1 border-t border-line pt-3">
             <Readiness compact={collapsed} />
@@ -143,17 +242,35 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Mobile navigation sheet */}
         {mobileOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Workspace navigation">
-            <div className="absolute inset-0 bg-[rgb(13_14_14/0.35)]" onClick={() => setMobileOpen(false)} />
+          <div
+            className="fixed inset-0 z-40 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Workspace navigation"
+          >
+            <div
+              className="absolute inset-0 bg-[rgb(13_14_14/0.35)]"
+              onClick={() => setMobileOpen(false)}
+            />
             <div className="absolute inset-y-0 left-0 flex w-[min(320px,86vw)] flex-col bg-surface-raised px-3 py-4 shadow-float">
               <div className="mb-6 flex items-center justify-between px-2">
                 <Wordmark />
-                <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation" className="rounded-pill p-2 text-muted hover:bg-surface-sunken">
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation"
+                  className="rounded-pill p-2 text-muted hover:bg-surface-sunken"
+                >
                   <X size={18} />
                 </button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                <Navigation collapsed={false} onNavigate={() => setMobileOpen(false)} />
+                <Suspense fallback={<NavFallback />}>
+                  <Navigation
+                    collapsed={false}
+                    onNavigate={() => setMobileOpen(false)}
+                  />
+                </Suspense>
               </div>
               <div className="mt-4 border-t border-line pt-3">
                 <Readiness />
@@ -173,22 +290,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <List size={20} />
             </button>
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-              <ol className="flex min-w-0 items-center gap-1.5 text-body-s text-muted">
-                {trail.map((crumb, index) => (
-                  <li key={crumb.href} className="flex min-w-0 items-center gap-1.5">
-                    {index > 0 && <span aria-hidden>/</span>}
-                    {index === trail.length - 1 ? (
-                      <span aria-current="page" className="truncate text-text">
-                        {crumb.label}
-                      </span>
-                    ) : (
-                      <Link href={crumb.href} className="truncate hover:text-text">
-                        {crumb.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ol>
+              <Suspense
+                fallback={
+                  <span className="text-body-s text-muted">Workspace</span>
+                }
+              >
+                <Breadcrumbs />
+              </Suspense>
             </nav>
             <button
               type="button"
@@ -201,7 +309,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Kbd>K</Kbd>
               </span>
             </button>
-            <button type="button" onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-pill p-2 text-muted hover:bg-surface-sunken md:hidden">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Search"
+              className="rounded-pill p-2 text-muted hover:bg-surface-sunken md:hidden"
+            >
               <MagnifyingGlass size={18} />
             </button>
             <Link href="/app/ask" className={buttonClass("primary", "s")}>

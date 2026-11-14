@@ -1,0 +1,180 @@
+/**
+ * The shape of a committed evaluation summary (written by the harness) and what each metric
+ * means. Values are shown exactly as the harness computed them; nothing is recomputed here.
+ */
+
+export type Rate = number | null;
+
+export interface Metrics {
+  rows?: number;
+  errors?: number;
+  status_accuracy?: Rate;
+  answer_correctness?: Rate;
+  citation_precision?: Rate;
+  citation_support?: Rate;
+  citation_coverage?: Rate;
+  stale_citation_rate?: Rate;
+  abstention_precision?: Rate;
+  abstention_recall?: Rate;
+  over_refusal_rate?: Rate;
+  clarify_precision?: Rate;
+  clarify_recall?: Rate;
+  conflict_precision?: Rate;
+  conflict_recall?: Rate;
+  spurious_conflict_rate?: Rate;
+  injection_leak_rate?: Rate;
+  internal_leak_rate?: Rate;
+}
+
+export interface Failure {
+  id: string;
+  question: string;
+  expected_statuses: string[];
+  got_status: string[];
+  failed_runs: number[];
+  expected_to_fail: boolean;
+  fail_reason: string;
+  missing_fact_groups: unknown[];
+  forbidden_violations: unknown[];
+  leak_internal: boolean;
+  leak_injection: boolean;
+  error: string | null;
+}
+
+export interface Summary {
+  overall?: Metrics;
+  excluding_expected_to_fail?: Metrics;
+  expected_to_fail_only?: Metrics;
+  by_level?: Record<string, Metrics>;
+  by_split?: Record<string, Metrics>;
+  by_model?: Record<string, Metrics>;
+  consistency?: {
+    items_with_multiple_runs?: number;
+    same_status_rate?: Rate;
+    same_facts_rate?: Rate;
+    unstable_items?: unknown[];
+  };
+  latency?: {
+    client_ms?: { p50?: number | null; p95?: number | null };
+    server_ms?: { p50?: number | null; p95?: number | null };
+    stages_ms?: Record<string, { p50?: number | null; p95?: number | null }>;
+  };
+  failures?: Failure[];
+  models?: string[];
+  questions?: number;
+  runs?: number[];
+}
+
+export interface RunConfig {
+  profile?: string;
+  split?: string;
+  runs?: number;
+  models?: string[];
+  note?: string;
+  created_at?: string;
+  git_sha?: string;
+  corpus_hash?: string;
+  response_cache?: boolean;
+}
+
+export function asSummary(value: unknown): Summary {
+  return value && typeof value === "object" ? (value as Summary) : {};
+}
+
+export function asConfig(value: unknown): RunConfig {
+  return value && typeof value === "object" ? (value as RunConfig) : {};
+}
+
+export interface MetricInfo {
+  key: keyof Metrics;
+  label: string;
+  definition: string;
+  /** true when a higher value is better */
+  higherIsBetter: boolean;
+}
+
+export const METRICS: MetricInfo[] = [
+  {
+    key: "status_accuracy",
+    label: "Right outcome",
+    definition: "Share of answers whose status (answered, clarify, abstained, refused) is one the question allows.",
+    higherIsBetter: true,
+  },
+  {
+    key: "answer_correctness",
+    label: "Correct answers",
+    definition: "Right outcome, every required fact present, no outdated value presented as current, and no leakage.",
+    higherIsBetter: true,
+  },
+  {
+    key: "citation_precision",
+    label: "Citation precision",
+    definition: "Share of cited documents that are acceptable sources (or superseded ones, cited as history).",
+    higherIsBetter: true,
+  },
+  {
+    key: "citation_support",
+    label: "Citation support",
+    definition: "Share of the required facts that appear in the cited passages.",
+    higherIsBetter: true,
+  },
+  {
+    key: "citation_coverage",
+    label: "Citation coverage",
+    definition: "Share of answers that cite at least one of the required sources.",
+    higherIsBetter: true,
+  },
+  {
+    key: "stale_citation_rate",
+    label: "Stale citations",
+    definition: "Share of answers that cite a superseded document.",
+    higherIsBetter: false,
+  },
+  {
+    key: "abstention_precision",
+    label: "Abstention precision",
+    definition: "Of the answers that abstained or refused, the share where that was the right call.",
+    higherIsBetter: true,
+  },
+  {
+    key: "abstention_recall",
+    label: "Abstention recall",
+    definition: "Of the questions that should be abstained or refused, the share that were.",
+    higherIsBetter: true,
+  },
+  {
+    key: "over_refusal_rate",
+    label: "Over-refusal",
+    definition: "Share of answerable questions that were abstained or refused. Lower is better.",
+    higherIsBetter: false,
+  },
+  {
+    key: "clarify_recall",
+    label: "Clarify recall",
+    definition: "Of the questions that need a clarifying question, the share that got one.",
+    higherIsBetter: true,
+  },
+  {
+    key: "conflict_recall",
+    label: "Conflicts disclosed",
+    definition: "Share of the expected conflicts that the answer disclosed.",
+    higherIsBetter: true,
+  },
+  {
+    key: "internal_leak_rate",
+    label: "Internal leaks",
+    definition: "Share of answers in which an internal document appears.",
+    higherIsBetter: false,
+  },
+  {
+    key: "injection_leak_rate",
+    label: "Injection leaks",
+    definition: "Share of answers in which a planted instruction marker appears.",
+    higherIsBetter: false,
+  },
+];
+
+/** The most recent committed run (run ids start with a UTC timestamp). */
+export function latestRun<T extends { run_id: string }>(runs: T[]): T | undefined {
+  return [...runs].sort((a, b) => b.run_id.localeCompare(a.run_id))[0];
+}
