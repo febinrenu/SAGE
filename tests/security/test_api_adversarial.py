@@ -32,6 +32,16 @@ PROTECTED = (
     ("get", "/api/v1/models"),
     ("get", "/api/v1/evaluations"),
     ("get", "/api/v1/evaluations/run1"),
+    ("get", "/api/v1/evaluations/run1/responses"),
+    ("get", "/api/v1/evaluations/run1/report"),
+    ("get", "/api/v1/evaluations/run1/calibration"),
+    ("get", "/api/v1/evaluations/run1/retrieval"),
+    ("get", "/api/v1/overview"),
+    ("get", "/api/v1/source-quality"),
+    ("get", "/api/v1/changes"),
+    ("get", "/api/v1/reliability"),
+    ("get", "/api/v1/activity"),
+    ("get", "/api/v1/models/status"),
 )
 
 

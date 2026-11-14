@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.conf import settings
 
 from sage.application.ports import AskTraceSink, QuestionAnswerer
-from sage.application.read_models import PlatformCatalog, ReadModels
+from sage.application.read_models import EvidenceInsights, PlatformCatalog, ReadModels
 from sage.bootstrap.container import Container, build_container, get_container, set_container
 from sage.interfaces.api.urls import build_urlpatterns
 
@@ -37,6 +37,10 @@ def _traces() -> AskTraceSink | None:
     return _container().traces
 
 
+def _insights() -> EvidenceInsights | None:
+    return _container().insights
+
+
 def _ready_reasons() -> tuple[str, ...]:
     container = _container()
     reasons = list(container.readiness.reasons_not_ready()) if container.readiness else []
@@ -45,4 +49,4 @@ def _ready_reasons() -> tuple[str, ...]:
     return tuple(reasons)
 
 
-urlpatterns = build_urlpatterns(_answerer, _reader, _catalog, _ready_reasons, _traces)
+urlpatterns = build_urlpatterns(_answerer, _reader, _catalog, _ready_reasons, _traces, _insights)

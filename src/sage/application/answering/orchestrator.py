@@ -81,6 +81,10 @@ class AnswerQuestion:
         self._kb: Knowledge | None = None
         self._lock = threading.Lock()
 
+    def knowledge(self) -> Knowledge:
+        """The knowledge answers are drawn from (loaded once, shared with the inspection views)."""
+        return self._knowledge()
+
     def _knowledge(self) -> Knowledge:
         with self._lock:
             if self._kb is None:

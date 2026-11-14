@@ -47,13 +47,22 @@ aggregate activity and model-status routes, which never return question text.
 |---|---|
 | `GET /api/v1/health` | liveness, always `200` |
 | `GET /api/v1/ready` | `200` when the database is migrated and the pipeline reports ready, otherwise `503` with the reasons |
+| `GET /api/v1/overview` | counts over public documents (by type, dated, passages, quarantined spans, topics, last ingestion), restricted documents as a count only, and the state of the evidence (fact states by status, conflicts, the changelog check); `evidence` is `null` until the knowledge base is loaded |
+| `GET /api/v1/source-quality` | the source-quality layer's judgement calls: undated documents with their inferred bound, how each date was found, duplicate clusters, uncertain document types with the rationale, the quarantine log (never the text) and the manual corrections from `data/overrides.yaml` (empty when none were made) |
 | `GET /api/v1/documents` | every public document with type, dates, reliability and staleness. Filters: `type`, `dated`, `stale`, `q` |
-| `GET /api/v1/documents/{doc_id}` | metadata and passages. Quarantined spans appear only as `[redacted]` markers |
-| `GET /api/v1/facts`, `GET /api/v1/facts/{key}` | fact states and the claims behind them |
-| `GET /api/v1/conflicts` | facts with competing claims. Filter: `status=resolved|unresolved` |
+| `GET /api/v1/documents/{doc_id}` | metadata, passages, quarantine markers (`[redacted]`) and the claims the document states, each with its role in its fact and its timeline status |
+| `GET /api/v1/facts`, `GET /api/v1/facts/{key}` | fact states; the detail adds the claims by role, the relations between them (`superseded_by`, `stale_assertion`, `confirmed_by`, `contradicts`) and the changelog events behind the fact |
+| `GET /api/v1/conflicts` | every detected disagreement with its values, documents, basis and resolution, unresolved first. Filter: `status=resolved|unresolved` |
+| `GET /api/v1/changes` | the changelog as a timeline: verified change events, renames (aliases) and any entry that yielded no event |
+| `GET /api/v1/reliability` | learned reliability (Beta posterior) by document type and by document, and the changelog anchor check |
+| `GET /api/v1/activity?days=7` | aggregate usage over 1 to 30 days: questions per day by outcome, latency percentiles, models and fallback rate. Never question text or request ids |
 | `GET /api/v1/conversations/{id}` | the conversation's established conditions (`bound_qualifiers`), any pending clarification, and its turns: the question as typed (redacted) and the full response, so a client can replay the thread |
 | `GET /api/v1/models` | configured provider profiles. Never includes keys |
+| `GET /api/v1/models/status` | per provider whether a key is configured (true or false only), the active profiles, whether a request may choose its profile, and recent outcomes per model from request traces. Makes no provider call |
 | `GET /api/v1/evaluations`, `.../{run_id}` | committed evaluation runs under `evaluation/results/` |
+| `GET /api/v1/evaluations/{run_id}/responses` | every question and repeat of a run as the harness wrote it. Filters: `item_id`, `status`, `level`, `split`, `failed`; `page`, `page_size` (at most 200). Gold expectations that quote restricted material are removed |
+| `GET /api/v1/evaluations/{run_id}/report` | the run's written report as Markdown |
+| `GET /api/v1/evaluations/{run_id}/calibration`, `.../retrieval` | the run's confidence calibration and retrieval analyses, or `null` when the run has none |
 
 An internal document is indistinguishable from a missing one: it is absent from lists and
 `404` by id. Claims that come from internal documents are not shown either.

@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from sage.application.ports import (
     AskTraceSink,
@@ -26,10 +27,13 @@ from sage.application.ports import (
     Retriever,
     UnderstandingRepository,
 )
-from sage.application.read_models import PlatformCatalog, ReadModels
+from sage.application.read_models import EvidenceInsights, PlatformCatalog, ReadModels
 from sage.bootstrap.config import SageConfig, load_config
 from sage.infrastructure.clock import SystemClock
 from sage.infrastructure.parsing.registry import default_parser
+
+if TYPE_CHECKING:
+    from sage.application.answering.orchestrator import AnswerQuestion
 
 
 @dataclass
@@ -52,6 +56,7 @@ class Container:
     reader: ReadModels | None = None
     catalog: PlatformCatalog | None = None
     traces: AskTraceSink | None = None
+    insights: EvidenceInsights | None = None
 
 
 _container: Container | None = None
@@ -60,6 +65,7 @@ _container: Container | None = None
 def build_container(config_path: Path) -> Container:
     """Build the default container. Adapters are added here as their phases land."""
     # Adapters that need Django are imported here, after the app registry is ready.
+    from sage.application.answering.insights import KnowledgeInsights
     from sage.bootstrap.retrieval import build_retrieval
     from sage.infrastructure.cache.content_cache import FileContentCache
     from sage.infrastructure.embeddings.cached import CachedEmbedder
@@ -102,17 +108,21 @@ def build_container(config_path: Path) -> Container:
         cache=cache,
         reader=OrmReadModels(),
         catalog=FilePlatformCatalog(
-            root / "config" / "providers.yaml", root / "evaluation" / "results"
+            root / "config" / "providers.yaml",
+            root / "evaluation" / "results",
+            root / "data" / "overrides.yaml",
         ),
     )
-    container.answerer = _build_answerer(container, inner_embedder.common_words)
+    answerer = _build_answerer(container, inner_embedder.common_words)
+    container.answerer = answerer
     container.traces = DjangoAskTraceSink()
+    container.insights = KnowledgeInsights(answerer.knowledge)
     return container
 
 
 def _build_answerer(
     container: Container, common_words: Callable[[], frozenset[str]]
-) -> QuestionAnswerer:
+) -> AnswerQuestion:
     """The question-answering use case, with knowledge and the model loaded lazily."""
     from sage.application.answering.knowledge import Knowledge, build_knowledge
     from sage.application.answering.orchestrator import AnswerQuestion

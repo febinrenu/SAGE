@@ -38,6 +38,20 @@ class ReadModels(Protocol):
 
     def get_conversation(self, conversation_id: str) -> JsonObject | None: ...
 
+    def corpus_overview(self) -> JsonObject:
+        """Counts over public documents; restricted documents appear only as a count."""
+        ...
+
+    def source_quality(self) -> JsonObject: ...
+
+    def unparsed_entries(self) -> list[JsonObject]: ...
+
+    def activity(self, days: int) -> JsonObject:
+        """Aggregates over request traces. Never question text or request ids."""
+        ...
+
+    def model_outcomes(self, limit: int = 500) -> JsonObject: ...
+
 
 class PlatformCatalog(Protocol):
     """Configured model profiles and committed evaluation runs."""
@@ -47,3 +61,44 @@ class PlatformCatalog(Protocol):
     def list_evaluations(self) -> list[JsonObject]: ...
 
     def get_evaluation(self, run_id: str) -> JsonObject | None: ...
+
+    def evaluation_responses(
+        self,
+        run_id: str,
+        *,
+        item_id: str | None = None,
+        status: str | None = None,
+        level: str | None = None,
+        split: str | None = None,
+        failed: bool | None = None,
+        page: int = 1,
+        page_size: int = 50,
+    ) -> JsonObject | None: ...
+
+    def evaluation_report(self, run_id: str) -> JsonObject | None: ...
+
+    def evaluation_extra(self, run_id: str, name: str) -> JsonObject | None: ...
+
+    def overrides(self) -> list[JsonObject]: ...
+
+    def model_status(self, *, per_request_selection: bool) -> JsonObject: ...
+
+
+class EvidenceInsights(Protocol):
+    """The judgement behind the answers: conflicts, relations, the change timeline, reliability.
+
+    Read from the same knowledge that answers questions. Raises `NotReadyError` before the
+    knowledge base is loaded.
+    """
+
+    def summary(self) -> JsonObject: ...
+
+    def conflicts(self, status: str | None = None) -> list[JsonObject]: ...
+
+    def fact_trail(self, key: str) -> JsonObject | None: ...
+
+    def changes(self) -> JsonObject: ...
+
+    def reliability(self) -> JsonObject: ...
+
+    def document_claims(self, doc_id: str) -> list[JsonObject]: ...

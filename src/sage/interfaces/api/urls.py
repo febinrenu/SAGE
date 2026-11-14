@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 from django.urls import URLPattern, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from sage.application.ports import AskTraceSink, QuestionAnswerer
-from sage.application.read_models import PlatformCatalog, ReadModels
+from sage.application.read_models import EvidenceInsights, PlatformCatalog, ReadModels
 from sage.interfaces.api import inspection
 from sage.interfaces.api.views import AskView
 
@@ -19,10 +20,19 @@ def build_urlpatterns(
     catalog_provider: Callable[[], PlatformCatalog | None] | None = None,
     ready_reasons: Callable[[], tuple[str, ...]] | None = None,
     trace_provider: Callable[[], AskTraceSink | None] | None = None,
+    insights_provider: Callable[[], EvidenceInsights | None] | None = None,
 ) -> list[URLPattern]:
     ask = AskView.as_view(answerer_provider=answerer_provider, trace_provider=trace_provider)
-    reader = {"reader_provider": reader_provider}
-    catalog = {"catalog_provider": catalog_provider}
+    sources = {
+        "reader_provider": reader_provider,
+        "catalog_provider": catalog_provider,
+        "insights_provider": insights_provider,
+    }
+
+    def view(cls: type[inspection._SourcesView]) -> Callable[..., Any]:
+        return cls.as_view(**sources)
+
+    runs = "api/v1/evaluations/<str:run_id>"
     return [
         # The literal /ask path is required by the brief; /api/v1/ask is the versioned alias.
         re_path(r"^ask/?$", ask, name="ask"),
@@ -31,34 +41,44 @@ def build_urlpatterns(
         path(
             "api/v1/ready", inspection.ReadyView.as_view(ready_reasons=ready_reasons), name="ready"
         ),
-        path("api/v1/documents", inspection.DocumentListView.as_view(**reader), name="documents"),
+        path("api/v1/overview", view(inspection.OverviewView), name="overview"),
+        path("api/v1/source-quality", view(inspection.SourceQualityView), name="source-quality"),
+        path("api/v1/documents", view(inspection.DocumentListView), name="documents"),
         path(
             "api/v1/documents/<str:doc_id>",
-            inspection.DocumentDetailView.as_view(**reader),
+            view(inspection.DocumentDetailView),
             name="document-detail",
         ),
-        path("api/v1/facts", inspection.FactListView.as_view(**reader), name="facts"),
-        path(
-            "api/v1/facts/<str:key>",
-            inspection.FactDetailView.as_view(**reader),
-            name="fact-detail",
-        ),
-        path("api/v1/conflicts", inspection.ConflictListView.as_view(**reader), name="conflicts"),
+        path("api/v1/facts", view(inspection.FactListView), name="facts"),
+        path("api/v1/facts/<str:key>", view(inspection.FactDetailView), name="fact-detail"),
+        path("api/v1/conflicts", view(inspection.ConflictListView), name="conflicts"),
+        path("api/v1/changes", view(inspection.ChangesView), name="changes"),
+        path("api/v1/reliability", view(inspection.ReliabilityView), name="reliability"),
+        path("api/v1/activity", view(inspection.ActivityView), name="activity"),
         path(
             "api/v1/conversations/<str:conversation_id>",
-            inspection.ConversationDetailView.as_view(**reader),
+            view(inspection.ConversationDetailView),
             name="conversation-detail",
         ),
-        path("api/v1/models", inspection.ModelListView.as_view(**catalog), name="models"),
+        path("api/v1/models", view(inspection.ModelListView), name="models"),
+        path("api/v1/models/status", view(inspection.ModelStatusView), name="model-status"),
+        path("api/v1/evaluations", view(inspection.EvaluationListView), name="evaluations"),
+        path(runs, view(inspection.EvaluationDetailView), name="evaluation-detail"),
         path(
-            "api/v1/evaluations",
-            inspection.EvaluationListView.as_view(**catalog),
-            name="evaluations",
+            f"{runs}/responses",
+            view(inspection.EvaluationResponsesView),
+            name="evaluation-responses",
+        ),
+        path(f"{runs}/report", view(inspection.EvaluationReportView), name="evaluation-report"),
+        path(
+            f"{runs}/calibration",
+            view(inspection.EvaluationCalibrationView),
+            name="evaluation-calibration",
         ),
         path(
-            "api/v1/evaluations/<str:run_id>",
-            inspection.EvaluationDetailView.as_view(**catalog),
-            name="evaluation-detail",
+            f"{runs}/retrieval",
+            view(inspection.EvaluationRetrievalView),
+            name="evaluation-retrieval",
         ),
         re_path(r"^api/schema/?$", SpectacularAPIView.as_view(), name="schema"),
         path("api/docs", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),

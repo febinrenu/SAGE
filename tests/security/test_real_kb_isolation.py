@@ -21,7 +21,13 @@ ROUTES = (
     "/api/v1/facts",
     "/api/v1/conflicts",
     "/api/v1/models",
+    "/api/v1/models/status",
     "/api/v1/evaluations",
+    "/api/v1/overview",
+    "/api/v1/source-quality",
+    "/api/v1/changes",
+    "/api/v1/reliability",
+    "/api/v1/activity",
 )
 
 
@@ -143,6 +149,17 @@ def test_no_public_route_ever_returns_internal_or_quarantined_text(
     assert internal_passages
 
     bodies = [_body(client.get(route)) for route in ROUTES]
+    # Every committed evaluation run: its question-level rows (all pages) and its report.
+    for run in client.get("/api/v1/evaluations").json()["results"]:
+        base = f"/api/v1/evaluations/{run['run_id']}"
+        page = 1
+        while True:
+            rows = client.get(f"{base}/responses", {"page": page, "page_size": 200}).json()
+            bodies.append(json.dumps(rows, ensure_ascii=False))
+            if page * rows["page_size"] >= rows["count"]:
+                break
+            page += 1
+        bodies.append(_body(client.get(f"{base}/report")))
     for scanned in scanned_kb:
         if scanned.audience is Audience.PUBLIC:
             response = client.get(f"/api/v1/documents/{scanned.document.doc_id}")
