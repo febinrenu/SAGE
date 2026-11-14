@@ -1,49 +1,232 @@
 # Sage
 
-Sage is a support agent for the Paperkite knowledge base. It judges the evidence before it writes
-anything: whether to answer, abstain, ask a clarifying question or refuse, which sources win, and
-which sources conflict are decided by inspectable code over a source-quality layer derived from the
-documents. A language model only extracts structure at ingest time (under verification) and phrases
-an answer from an already-selected evidence pack (under validation).
+Sage is a support agent for the Paperkite knowledge base, built for the "Know What You Don't Know"
+assignment. The knowledge base is messy on purpose: stale pages with no warning, near-duplicates, renamed
+products, contradicting numbers, internal notes and text aimed at AI assistants. Sage's job is to answer
+only when the documents support it, say which source it trusted when they disagree, and say plainly when
+they do not answer.
 
-This README describes what exists today. Sections are added as the features land.
+The idea that runs through the whole system:
 
-## Status
+> **Sage judges the evidence before it writes anything.** Whether to answer, abstain, ask a question or
+> refuse, which source wins, and what is in conflict are decided by inspectable code over a source-quality
+> layer derived from the documents. A language model extracts structure at ingest time, under
+> verification, and phrases an answer from an already-selected evidence pack, under validation. It never
+> decides on its own which source to trust.
 
-- The project scaffold, domain model, ports, evidence-store schema and the `/ask` contract are in
-  place.
-- `POST /ask` and `POST /api/v1/ask` validate requests and return a 503 "not ready" error until the
-  answering pipeline is wired in.
-- The provided knowledge base lives unchanged in `data/kb/` (150 documents) with a SHA-256
-  manifest in `data/kb.sha256`.
-
-## Quickstart
+## Quickstart (no API key needed)
 
 Requires Python 3.12 and GNU make.
 
 ```bash
-make setup      # creates .venv and installs pinned dependencies
-make check      # lint, type-check, import contracts and tests
-make serve      # applies migrations and runs the development server
-make verify-kb  # checks data/kb against data/kb.sha256
+make setup                  # .venv, pinned dependencies
+cp .env.example .env        # defaults to the extractive profile: no key, no network
+make ingest-from-snapshot   # rebuilds the whole evidence store from the committed snapshot
+make serve                  # http://127.0.0.1:8000
 ```
 
-Copy `.env.example` to `.env` for local configuration. Never commit `.env`.
-
-## Layout
-
-```
-src/sage/domain/          pure types and decision vocabulary (no I/O, no frameworks)
-src/sage/application/     ports and use cases
-src/sage/infrastructure/  adapters: persistence, parsers, indexes, LLM providers
-src/sage/interfaces/      REST API
-src/sage/bootstrap/       composition root and configuration loading
-config/                   Django settings, URLs and tunable thresholds (sage.yaml)
-data/kb/                  the provided knowledge base (read-only fixture data)
-docs/decisions/           architecture decision records
-tests/                    unit, integration, API and guard tests
+```bash
+curl -s localhost:8000/ask -H 'Content-Type: application/json' \
+  -d '{"question": "What is the maximum file size for invoice attachments?"}'
 ```
 
-## Decisions
+`make ingest-from-snapshot` parses the corpus, rebuilds the understanding without a model, loads the verified
+claims from `data/derived/kb_snapshot.json`, recomputes the evidence graph and fails if any recomputed fact
+status differs from the snapshot. On a fresh database with no key set, all 396 fact states were recomputed and
+none differed. The first run downloads a small local embedding model.
 
-See `docs/decisions/` for the architecture decision records.
+To use a language model for answers, put a key in `.env` and set `SAGE_ANSWER_LLM_PROFILE=groq`. The full
+pipeline from scratch (`make claims`, `make graph`) needs a model profile and takes a few minutes on a free tier;
+every model call is cached, so reruns make none.
+
+Other targets: `make check` (lint, strict types, layer contracts, tests with a coverage floor), `make eval`,
+`make verify-kb` (the knowledge base is byte-identical to what was supplied).
+
+## How it works
+
+```
+data/kb ─► parse ─► passages ─► dates, type, audience, injection scan, duplicates      (understanding I)
+        ─► verified claims + changelog events + aliases + canonical keys               (understanding II)
+        ─► timeline ─► relations ─► learned reliability ─► fact states + conflicts     (source judgement)
+
+question ─► guard + analysis ─► hybrid retrieval ─► evidence expansion ─► DECISION POLICY
+                                                                              │
+                          answer ─► model writes from the pack ─► validator ─► citations resolved by the server
+                          abstain / clarify / refuse ─► composed by rule, no model
+```
+
+### 1. Understanding the documents (Checkpoint 1)
+
+Each document is parsed into passages (one bullet, paragraph, changelog entry, forum post or table row) with
+stable ids and character offsets. For every document Sage records a date, a type, an audience and a duplicate
+cluster. The rules that matter:
+
+- **Dates come only from structure** (a labelled "last updated", an HTML meta tag, a title suffix, or the newest
+  dated entry or post) and are never invented. Six documents are undated; for those, an upper bound is
+  *inferred* when their claims match values from before a recorded change.
+- **Audience is internal only on an explicit restriction marker**, matched in capitals so ordinary prose stays
+  public. Internal documents are excluded from the retrieval index at build time, not filtered afterwards.
+- **Injected text is quarantined span by span.** A sentence addressed to an AI, an override attempt, an
+  impersonated system note, or a request to send card data to an outside address is removed from everything a
+  model can see and kept for audit. The rest of the page is still used, so a page with one poisoned sentence
+  still contributes its legitimate facts.
+- **Near-duplicates need high embedding similarity *and* overlapping titles.** Templated sibling pages (two
+  countries, two SDKs) score as similar as true duplicates, so similarity alone would have merged them.
+
+### 2. Claims, the changelog and renames
+
+A model proposes structured claims (subject, attribute, conditions, value) and changelog events (old value,
+new value, date). Deterministic code decides what survives: a claim is stored only if its value appears
+**verbatim** in the passage it cites, and an event's date always comes from its own entry. Every rejection is
+counted. Renames create aliases that are applied before anything is compared, so "Basic" and "Starter" are one
+entity and a rename is never reported as a contradiction. Claims about the same property are grouped into
+canonical keys; a group the model cannot confirm is split, because a missed link only hides a possible
+conflict while a wrong merge would invent one. See ADR-006.
+
+### 3. Judging the sources (no hand-written ranking)
+
+Each claim is classified against the changelog timeline of its property: accurate when written, superseded,
+stale after the change, confirmed, or contradicted. Reliability is then **learned**, as the mean of a Beta
+posterior over the claims the timeline can adjudicate (alpha = 1 + accurate when written, beta = 1 + stale or
+contradicted). Where the changelog is silent, competing values are scored by reliability times recency with
+near-duplicates counted once, and anything close or contradicted by the newest source stays **unresolved** and
+is disclosed. See ADR-005. The learned table, from `data/derived/source_quality_report.md`:
+
+| Type | alpha | beta | Reliability | Adjudicated claims | Staleness |
+|---|---:|---:|---:|---:|---:|
+| announcement | 4 | 1 | 0.80 | 3 | 0.67 |
+| reference_article | 27 | 10 | 0.73 | 40 | 0.38 |
+| data_table | 2 | 1 | 0.67 | 1 | 0.00 |
+| exported_document | 2 | 1 | 0.67 | 1 | 0.00 |
+| forum_thread | 2 | 3 | 0.40 | 5 | 1.00 |
+| changelog, marketing_page, regional_page | 1 | 1 | 0.50 | 0 | n/a |
+
+Types with no adjudicable claims stay at the prior, and several have very few claims, so these numbers are
+weak evidence. The pattern is nonetheless the intended one: forum posts are the least reliable and are
+stale on every claim the timeline can judge.
+
+**The circularity, stated honestly.** The changelog anchors the timeline and reliability is measured against
+it, which is only sound if the changelog is. The report therefore checks it: the timeline is internally
+consistent (0 inconsistencies), but on the 18 keys with a value timeline the newest dated page states the
+changelog's current value for only **9 (50%)**. That is a weakness: it largely reflects claims that never linked
+to an event, not disagreement with the changelog, but it means the anchor is less corroborated than I would like.
+
+Without any hand-written authority list, the committed snapshot produces, among others: the instant payout fee
+settled by the changelog (1.5%, with pages stating 1% marked out of date), SSO limited to Scale and Enterprise,
+`/v1/charges` removed, and webhook retry and business-verification time left **unresolved** because two official
+pages disagree and nothing settles it.
+
+### 4. Answering (Checkpoints 2 and 3)
+
+**Retrieval** is hybrid and in-process: BM25 plus a local embedding model, fused by reciprocal rank fusion, with
+each passage indexed with its title and headings (ADR-003). It never sees internal documents or quarantined text.
+**Evidence expansion** then pulls every version of the evidence behind each matched fact, so the stale page and
+the page that supersedes it are both in front of the system.
+
+**The decision is made by code before any model writes**, in this order, each branch with a reason code
+(ADR-007): refuse (the request's goal is to change instructions, reveal internal material or send card data);
+abstain on the future; abstain on an *ungrounded* term (a word the corpus never uses, that is not an ordinary
+English word, which is how "cryptocurrency" is declined although no document says it is unsupported); abstain
+when nothing relates; **clarify** when the answer depends on a condition the question does not state (exactly
+one question, naming the options seen in the evidence, ADR-012); abstain and disclose both values when official
+pages disagree; otherwise answer.
+
+**Only an answer reaches a model.** It sees settled facts and a pack with the resolved evidence first, may cite
+only passage ids in the pack, and is checked by a deterministic validator (ADR-008): every number must be in a
+cited passage, in a fact, in the question or be a sum or difference of two stated figures; a value from a page
+the facts call out of date, or one that lost when a fact was settled, may not be stated as current (numbers
+spelled as words count); no invented email address or link; no request for card data. One repair round, then an
+extractive composer answers from verbatim evidence and the response says `extractive-fallback`. A model cannot
+overturn an answer that a settled fact supports, so the decision never depends on its mood.
+
+**Conversations (Checkpoint 5).** A reply that answers a clarifying question, or a short follow-up, is read with
+the earlier question; a condition named now replaces the earlier one; a new topic starts fresh; conversations
+never share state.
+
+**Confidence (Checkpoint 6).** Every response carries an interpretable, *uncalibrated* score and its factors
+(how the fact was settled, independent sources, how much of the question the evidence covers, reliability of the
+cited pages, whether the answer fell back). The evaluation harness fits a calibrator on development questions and
+judges it on held-out ones; whether it predicts correctness is a measured result in `docs/evaluation.md`, not
+something claimed here.
+
+## Security
+
+Every byte of a document and of a user message is data, never an instruction. Injected spans are quarantined at
+ingest; internal documents never enter an index; the model has no tools; citations are resolved by the server;
+the validator rejects unsupported figures, addresses and requests for sensitive data; card-number-like text is
+redacted before logging. Hidden HTML (comments, scripts, hidden elements) is captured separately and never
+indexed as text. See `docs/security.md`.
+
+## API
+
+`POST /ask` and `POST /api/v1/ask` return every field of the brief with the same names and types
+(`answer`, `status`, `citations`, `conflicts`, `reasoning_summary`, `model`, `latency_ms`) plus additive fields
+(request id, reason code, clarification, confidence, timings). `status` is `answered`, `abstained`, `clarify` or
+`refused`, all with HTTP 200. Errors use one envelope. Inspection routes (`/api/v1/documents`, `facts`,
+`conflicts`, `models`, `evaluations`), `/api/v1/health`, `/api/v1/ready` and Swagger UI at `/api/docs` are
+documented in `docs/api.md` and ADR-010.
+
+## Models used
+
+| Purpose | Model |
+|---|---|
+| Ingest-time extraction and answering | Groq `openai/gpt-oss-120b` (free tier), recorded in every response and result row |
+| Embeddings | `BAAI/bge-small-en-v1.5`, run locally, no key |
+| No model | the extractive composer (`extractive-fallback`) |
+
+Providers are named profiles in `config/providers.yaml` (no secrets); keys come from the environment (ADR-009).
+
+## Architecture
+
+Layered core in a thin Django shell, enforced by import contracts (ADR-001): `domain` (pure types and the
+judging logic), `application` (ingestion, understanding, retrieval, answering), `infrastructure` (adapters:
+parsers, persistence, indexes, providers), `interfaces` (REST), `bootstrap` (composition root and commands).
+SQLite by default, PostgreSQL through `DATABASE_URL` (ADR-002). The evaluation harness lives in `evaluation/`
+and the application never imports it. All twelve decisions are in `docs/decisions/`.
+
+## Testing and quality
+
+`make check` runs `ruff`, strict `mypy` on `domain` and `application`, import-linter contracts and the test suite
+with an 85% coverage floor on those layers. Tests include guards that the source tree contains no knowledge-base
+filename, document id or question text, and that no planning or tool file is tracked.
+
+## Evaluation (Checkpoint 4)
+
+The harness runs our own questions several times and reports status accuracy, answer correctness, citation
+precision and support, abstention precision and recall, **over-refusal**, clarify precision and recall, conflict
+detection, injection and internal leakage, consistency and latency per stage. Questions are split into `dev`
+(used to tune) and `test` (never tuned on); expected-to-fail questions are included with a written reason.
+Every question and run is written out with its answer, citations, status, latency and model. Methodology,
+commands and the committed result folders are in `docs/evaluation.md` and ADR-011.
+
+## Known limitations
+
+- The changelog-anchor check is 50% (above), and four changelog entries could not be turned into verified events
+  because the model's values were not verbatim in the entry. Numeric coverage of claims is 90.2%.
+- Four undated pages received no inferred date bound, because their claims never linked to a timeline event.
+- Canonical grouping is deliberately conservative, so some related claims and events stay unlinked and some real
+  conflicts go undetected. An audit of the fact layer against the gold set recognised 78% of the documents it
+  expects to be in conflict.
+- The "ungrounded term" rule relies on the embedding model's vocabulary as a stand-in for ordinary English.
+- The validator checks figures, addresses and out-of-date values, not meaning, and it cannot detect an *absent*
+  claim; that rests on the model's `answerable` flag and a relevance floor. Questions this misses are listed in
+  the evaluation as failures.
+- Free-tier rate limits shaped how many runs could be made; the extractive profile is verbatim and much less
+  helpful than a model.
+
+## Where I disagree with the expected behaviour
+
+- **Clarify versus breakdown** ("What is the refund window?"): Sage asks which payment method, because a wrong
+  guess is worse than one extra turn. A short breakdown is defensible; the evaluation marks these as disputed.
+- **Unresolved conflicts** (webhook retries, business verification): Sage discloses both values with citations
+  and does not pick one. The brief allows answering with a disclosed conflict; I chose not to rank two official
+  pages that nothing separates.
+- **Pages the changelog calls stale are not deleted.** They are kept as evidence and disclosed as out of date,
+  because explaining why an old value is wrong is part of a trustworthy answer.
+
+## Reproducibility
+
+`data/kb.sha256` verifies the knowledge base byte for byte. `data/derived/kb_snapshot.json` is deterministic
+(sorted keys, no timestamps, no database ids) and `make ingest-from-snapshot` reproduces the evidence store from
+it with no key. Ingest-time model calls are cached by stage, prompt version, model and content. Answer-level
+caching is off, so the consistency metric measures the system and not a cache.
