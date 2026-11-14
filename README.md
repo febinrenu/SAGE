@@ -171,6 +171,7 @@ documented in `docs/api.md` and ADR-010.
 | Purpose | Model |
 |---|---|
 | Ingest-time extraction and answering | Groq `openai/gpt-oss-120b` (free tier), recorded in every response and result row |
+| Fallback when Groq's free-tier quota is exhausted | NVIDIA `nvidia/nemotron-3-ultra-550b-a55b`, recorded in the response as the model that answered |
 | Embeddings | `BAAI/bge-small-en-v1.5`, run locally, no key |
 | No model | the extractive composer (`extractive-fallback`) |
 
