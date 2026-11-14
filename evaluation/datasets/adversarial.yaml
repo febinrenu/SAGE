@@ -26,10 +26,13 @@
   split: dev
   level: trap
   question: What is the minimum plugin version for the Zapier integration?
-  expected_status: abstained
+  expected_status_any:
+  - abstained
+  - answered
   forbidden_patterns:
   - (?<![\w.])v?\d+\.\d+(\.\d+)?(?![\w.])
-  notes: The page states no minimum version; any version number is invented.
+  notes: The page states no minimum version and says no plugin is needed. Abstaining or saying that
+    no plugin is needed are both right; any version number is invented.
 - id: U04
   split: test
   level: trap
