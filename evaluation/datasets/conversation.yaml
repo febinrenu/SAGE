@@ -1,0 +1,50 @@
+# Multi-turn questions: only the final turn is scored.
+# Gold labels are drafts for author review. Evaluation only: never copied into src/.
+- id: V01
+  split: dev
+  level: conversation
+  question: We're on Scale and settle in Germany.
+  conversation:
+  - How long do payouts take?
+  expected_status: answered
+  required_facts:
+  - - 1 business day
+    - next business day
+    - one business day
+  acceptable_citation_docs:
+  - payouts-schedule.md
+  required_citation_docs_any:
+  - payouts-schedule.md
+- id: V02
+  split: test
+  level: conversation
+  question: And if we settled in Australia instead?
+  conversation:
+  - How long do payouts take?
+  - We're on Scale and settle in Germany.
+  expected_status: answered
+  required_facts:
+  - - 3 business days
+    - three business days
+  acceptable_citation_docs:
+  - payouts-schedule.md
+  - country-au.html
+  required_citation_docs_any:
+  - payouts-schedule.md
+  expected_to_fail: true
+  fail_reason: 'Multi-turn qualifier carry-over: the plan from turn two must persist while only the region
+    changes.'
+- id: V03
+  split: dev
+  level: conversation
+  question: Pro.
+  conversation:
+  - What's the rate limit?
+  expected_status: answered
+  required_facts:
+  - - '1000'
+  acceptable_citation_docs:
+  - api-rate-limits.md
+  - plan-limits.csv
+  required_citation_docs_any:
+  - api-rate-limits.md
