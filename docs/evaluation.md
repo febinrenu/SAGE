@@ -19,6 +19,21 @@ Without `--http` the harness calls the answering use case in process. Other flag
 A run writes to `evaluation/results/_scratch/` (git-ignored). Add `--final` to write a folder
 under `evaluation/results/` that is meant to be committed and cited in the README.
 
+## Retrieval only
+
+`python -m evaluation.harness retrieval --split dev --out evaluation/results/<name>` needs no
+answering pipeline. For every question that names gold documents it retrieves the top `k`
+passages (12 by default, the evidence-pack size) and reports, for hybrid, BM25-only and
+dense-only retrieval: recall@k (a required source was returned), source coverage, how often a
+current and a superseded source are both returned, and mean reciprocal rank. Follow-up
+questions are retrieved together with their earlier turns.
+
+It needs a database that has been through `ingest_kb` and `build_understanding`.
+
+Passages are indexed together with their document title and heading path, because a bullet such
+as "Pro: 2 business days." says nothing about payouts on its own. Citations still quote the
+passage alone. On the dev split this lifted hybrid recall@12 from 83.9% to 93.5%.
+
 ## What a run produces
 
 | File | Contents |
@@ -94,6 +109,6 @@ planning numbers; check the provider's current limits.
 
 ## Not built yet
 
-Confidence calibration (the bonus checkpoint), retrieval recall against the evidence pack
-(the response does not expose it), and wiring the ablation configurations to real pipelines.
-The ablation names and settings exist in `evaluation/harness/ablations.py`.
+Confidence calibration (the bonus checkpoint), and the rerank and no-evidence-graph ablations,
+which need the answering pipeline. The retrieval ablations (hybrid, BM25-only, dense-only) run
+today; the configurations are in `evaluation/harness/ablations.py`.
