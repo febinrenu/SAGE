@@ -8,12 +8,16 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import logging
 import math
+import sys
+import time
 from collections.abc import Callable
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 
+from sage.application.context import reset_request_id, set_request_id
 from sage.interfaces.api.errors import (
     REQUEST_ID_HEADER,
     envelope_json,
@@ -27,10 +31,15 @@ _META_REQUEST_ID = "HTTP_X_REQUEST_ID"
 _OPEN_PATHS = frozenset({"/api/v1/health", "/api/v1/ready"})
 
 limiter = SlidingWindowLimiter()
+access_log = logging.getLogger("sage.access")
 
 
 class RequestIdMiddleware:
-    """Echoes a well-formed caller id, or generates one, and exposes it to every layer."""
+    """Echoes a well-formed caller id, or generates one, and exposes it to every layer.
+
+    It also writes one access-log line per request. Only the path is logged, never the
+    query string, so user text and filters stay out of the logs.
+    """
 
     def __init__(self, get_response: GetResponse) -> None:
         self.get_response = get_response
@@ -38,9 +47,33 @@ class RequestIdMiddleware:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         request_id = resolve_request_id(request.META.get(_META_REQUEST_ID))
         request.META[_META_REQUEST_ID] = request_id
-        response = self.get_response(request)
-        response[REQUEST_ID_HEADER] = request_id
-        return response
+        token = set_request_id(request_id)
+        started = time.perf_counter()
+        status = 500
+        try:
+            response = self.get_response(request)
+            status = response.status_code
+            response[REQUEST_ID_HEADER] = request_id
+            return response
+        finally:
+            _log_request(request, status, started)
+            reset_request_id(token)
+
+
+def _log_request(request: HttpRequest, status: int, started: float) -> None:
+    """Write the access line. A logging failure must never fail the request itself."""
+    try:
+        access_log.info(
+            "request",
+            extra={
+                "method": request.method,
+                "path": request.path,
+                "status": status,
+                "duration_ms": int((time.perf_counter() - started) * 1000),
+            },
+        )
+    except Exception as exc:  # noqa: BLE001 - a broken log sink is not a reason to fail a request
+        sys.stderr.write(f"access log failed: {type(exc).__name__}\n")
 
 
 class CorsMiddleware:

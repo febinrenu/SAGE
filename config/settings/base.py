@@ -95,3 +95,8 @@ SAGE_API_KEYS: list[str] = []
 SAGE_CORS_ORIGINS: list[str] = []
 SAGE_THROTTLE_ANON_PER_MIN = 60
 SAGE_THROTTLE_KEY_PER_MIN = 300
+
+# Imported here because `src/` is only on sys.path after the block above has run.
+from sage.infrastructure.observability.logging import logging_config  # noqa: E402
+
+LOGGING = logging_config(os.environ.get("SAGE_LOG_LEVEL", "INFO"))
