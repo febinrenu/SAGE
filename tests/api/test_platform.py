@@ -65,7 +65,7 @@ def _fresh_limiter() -> Iterator[None]:
     limiter.reset()
 
 
-def _ask(client: Client, **extra: str) -> Any:
+def _ask(client: Client, **extra: Any) -> Any:
     return client.post(
         "/ask", data=json.dumps({"question": "hi"}), content_type="application/json", **extra
     )

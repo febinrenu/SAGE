@@ -8,7 +8,7 @@ BOOT_PYTHON ?= python3.12
 VENV_PY := .venv/bin/python
 endif
 
-.PHONY: help setup migrate serve test lint format typecheck contracts audit verify-kb check
+.PHONY: help setup migrate serve test lint format typecheck contracts audit verify-kb eval check
 
 help:
 	@echo "setup      create .venv (Python 3.12) and install dependencies"
@@ -21,6 +21,7 @@ help:
 	@echo "contracts  import-linter layer contracts"
 	@echo "audit      pip-audit on pinned dependencies"
 	@echo "verify-kb  check data/kb against data/kb.sha256"
+	@echo "eval       run the evaluation harness (PROFILE=extractive RUNS=3 SPLIT=dev)"
 	@echo "check      lint, typecheck, contracts, test"
 
 setup:
@@ -46,7 +47,7 @@ format:
 	$(VENV_PY) -m ruff format .
 
 typecheck:
-	$(VENV_PY) -m mypy src config tests
+	$(VENV_PY) -m mypy src config tests evaluation
 
 contracts:
 	$(VENV_PY) -c "import sys; sys.path.insert(0, 'src'); from importlinter.cli import lint_imports_command; sys.exit(lint_imports_command())"
@@ -56,5 +57,12 @@ audit:
 
 verify-kb:
 	cd data/kb && sha256sum -c ../kb.sha256 --quiet
+
+PROFILE ?= extractive
+RUNS ?= 3
+SPLIT ?= dev
+
+eval:
+	PYTHONPATH=src $(VENV_PY) -m evaluation.harness run --profile $(PROFILE) --runs $(RUNS) --split $(SPLIT) $(EVAL_ARGS)
 
 check: lint typecheck contracts test
