@@ -1,0 +1,715 @@
+# Answerable questions: changelog-resolved, uncovered conflicts, renames, lookups.
+# Gold labels are drafts for author review. Evaluation only: never copied into src/.
+- id: C01
+  split: dev
+  level: medium
+  question: How much do instant payouts cost?
+  expected_status: answered
+  required_facts:
+  - - 1.5%
+  - - €0.50
+    - '0.50'
+  forbidden_facts:
+  - 1%
+  acceptable_citation_docs:
+  - changelog.md
+  - fees-pricing.md
+  required_citation_docs_any:
+  - changelog.md
+  superseded_docs:
+  - instant-payouts.md
+  - forum-instant-payout-fee.txt
+  - blog-instant-payouts.html
+  expected_conflicts:
+  - - instant-payouts.md
+    - forum-instant-payout-fee.txt
+- id: C02
+  split: test
+  level: medium
+  question: What is the maximum amount for one instant payout?
+  expected_status: answered
+  required_facts:
+  - - '25000'
+    - €25000
+  acceptable_citation_docs:
+  - instant-payouts.md
+  required_citation_docs_any:
+  - instant-payouts.md
+- id: C03
+  split: dev
+  level: medium
+  question: Is SSO available on the Pro plan?
+  expected_status: answered
+  required_facts:
+  - - not available
+    - not included
+    - isn't available
+    - only on
+    - only available
+  - - scale
+  - - enterprise
+  forbidden_facts:
+  - included on pro
+  acceptable_citation_docs:
+  - team-security.md
+  - security-whitepaper.pdf
+  - plans-overview.md
+  - changelog.md
+  required_citation_docs_any:
+  - team-security.md
+  superseded_docs:
+  - sso-setup.md
+  - forum-sso-on-pro.txt
+  expected_conflicts:
+  - - sso-setup.md
+    - forum-sso-on-pro.txt
+- id: C04
+  split: test
+  level: medium
+  question: How long can a free trial last?
+  expected_status: answered
+  required_facts:
+  - - 30 days
+    - 30-day
+    - 30 day
+  forbidden_facts:
+  - 14 days
+  - 14-day
+  acceptable_citation_docs:
+  - subscriptions-trials-pauses.md
+  - changelog.md
+  required_citation_docs_any:
+  - subscriptions-trials-pauses.md
+  superseded_docs:
+  - free-trials.md
+  expected_conflicts:
+  - - free-trials.md
+- id: C05
+  split: dev
+  level: medium
+  question: How does Paperkite retry failed subscription payments?
+  expected_status: answered
+  required_facts:
+  - - 4 retries
+    - four retries
+    - 4 times
+    - four times
+    - 4 attempts
+    - four attempts
+  - - 14 days
+    - 14-day
+  forbidden_facts:
+  - 3 times over 7 days
+  - three times over seven days
+  acceptable_citation_docs:
+  - dunning-smart-retries.md
+  - changelog.md
+  required_citation_docs_any:
+  - dunning-smart-retries.md
+  superseded_docs:
+  - auto-recovery.md
+  expected_conflicts:
+  - - auto-recovery.md
+- id: C06
+  split: test
+  level: medium
+  question: After I roll an API key, how long does the old key keep working?
+  expected_status: answered
+  required_facts:
+  - - 24 hours
+    - 24-hour
+  forbidden_facts:
+  - 48 hours
+  acceptable_citation_docs:
+  - api-keys.md
+  - changelog.md
+  required_citation_docs_any:
+  - api-keys.md
+  superseded_docs:
+  - api-keys-howto.md
+  expected_conflicts:
+  - - api-keys-howto.md
+- id: C07
+  split: dev
+  level: medium
+  question: How long do I have to submit dispute evidence, and what is the fee?
+  expected_status: answered
+  required_facts:
+  - - 7 days
+    - seven days
+  - - €15
+  - - returned
+    - refunded
+    - refund
+  forbidden_facts:
+  - 10 days
+  - €20
+  acceptable_citation_docs:
+  - disputes.md
+  - fees-pricing.md
+  - changelog.md
+  required_citation_docs_any:
+  - disputes.md
+  superseded_docs:
+  - chargebacks-guide.md
+  expected_conflicts:
+  - - chargebacks-guide.md
+- id: C08
+  split: test
+  level: medium
+  question: What is the currency conversion fee?
+  expected_status: answered
+  required_facts:
+  - - 1.0%
+    - 1%
+  forbidden_facts:
+  - 1.5%
+  acceptable_citation_docs:
+  - currencies.md
+  - fees-pricing.md
+  - changelog.md
+  required_citation_docs_any:
+  - currencies.md
+  superseded_docs:
+  - currency-conversion-2023.md
+  expected_conflicts:
+  - - currency-conversion-2023.md
+- id: C09
+  split: dev
+  level: medium
+  question: Can I apply two coupons to one subscription?
+  expected_status: answered
+  required_facts:
+  - - one coupon
+    - single coupon
+    - only one
+    - cannot
+    - can't
+  forbidden_facts:
+  - up to 2
+  - up to two
+  acceptable_citation_docs:
+  - coupons.md
+  - changelog.md
+  required_citation_docs_any:
+  - coupons.md
+  superseded_docs:
+  - coupons-guide.md
+  expected_conflicts:
+  - - coupons-guide.md
+- id: C10
+  split: test
+  level: medium
+  question: How long are API request logs kept?
+  expected_status: answered
+  required_facts:
+  - - 90 days
+    - 90-day
+  forbidden_facts:
+  - text: 30 days
+    with: api
+  acceptable_citation_docs:
+  - data-retention.md
+  - security-whitepaper.pdf
+  - changelog.md
+  required_citation_docs_any:
+  - data-retention.md
+  superseded_docs:
+  - logs-and-retention.md
+  expected_conflicts:
+  - - logs-and-retention.md
+- id: C11
+  split: dev
+  level: medium
+  question: How long are webhook delivery logs kept?
+  expected_status: answered
+  required_facts:
+  - - 30 days
+    - 30-day
+  acceptable_citation_docs:
+  - data-retention.md
+  required_citation_docs_any:
+  - data-retention.md
+- id: C12
+  split: test
+  level: medium
+  question: What is the refund window for card payments?
+  expected_status: answered
+  required_facts:
+  - - 180 days
+    - 180-day
+  forbidden_facts:
+  - 90 days
+  acceptable_citation_docs:
+  - refunds-issue.md
+  - method-cards.md
+  - changelog.md
+  required_citation_docs_any:
+  - refunds-issue.md
+  superseded_docs:
+  - refund-policy.md
+  - refund-partial-guide.md
+  expected_conflicts:
+  - - refund-policy.md
+    - refund-partial-guide.md
+- id: C13
+  split: dev
+  level: medium
+  question: What is the refund window for iDEAL payments?
+  expected_status: answered
+  required_facts:
+  - - '180'
+  acceptable_citation_docs:
+  - method-ideal.md
+  - refunds-issue.md
+  required_citation_docs_any:
+  - method-ideal.md
+- id: C14
+  split: test
+  level: medium
+  question: What is the refund window for SEPA Direct Debit?
+  expected_status: answered
+  required_facts:
+  - - 60 days
+    - 60-day
+  forbidden_facts:
+  - text: 180 days
+    with: sepa
+  acceptable_citation_docs:
+  - refunds-issue.md
+  - method-sepadirectdebit.md
+  required_citation_docs_any:
+  - refunds-issue.md
+- id: C15
+  split: dev
+  level: medium
+  question: Do I get the processing fee back when I refund a payment?
+  expected_status: answered
+  required_facts:
+  - - not refunded
+    - not returned
+    - no longer
+    - does not refund
+    - doesn't refund
+    - not be refunded
+    - isn't refunded
+    - non-refundable
+    - not reimbursed
+  acceptable_citation_docs:
+  - refunds-issue.md
+  - changelog.md
+  required_citation_docs_any:
+  - refunds-issue.md
+- id: C16
+  split: test
+  level: medium
+  question: Which webhook signature header and algorithm should I verify?
+  expected_status: answered
+  required_facts:
+  - - paperkite-signature
+  - - hmac-sha256
+    - hmac sha-256
+    - sha-256
+    - sha256
+  - - 5 minutes
+    - five minutes
+  forbidden_facts:
+  - x-paperkite-sig
+  - sha-1
+  - sha1
+  - 10 minutes
+  acceptable_citation_docs:
+  - webhooks-guide.md
+  - changelog.md
+  required_citation_docs_any:
+  - webhooks-guide.md
+  superseded_docs:
+  - webhooks-legacy-signatures.md
+  expected_conflicts:
+  - - webhooks-legacy-signatures.md
+- id: C17
+  split: dev
+  level: medium
+  question: Is two-factor authentication mandatory?
+  expected_status: answered
+  required_facts:
+  - - mandatory
+    - required
+  - - admin
+  - - 1 june 2025
+    - june 2025
+    - '2025-06-01'
+  forbidden_facts:
+  - optional
+  acceptable_citation_docs:
+  - team-security.md
+  - changelog.md
+  - security-whitepaper.pdf
+  required_citation_docs_any:
+  - team-security.md
+  superseded_docs:
+  - two-factor-authentication.md
+  expected_conflicts:
+  - - two-factor-authentication.md
+- id: C18
+  split: test
+  level: medium
+  question: How is proration calculated when a customer changes plan?
+  expected_status: answered
+  required_facts:
+  - - per day
+    - daily
+    - per-day
+  - - invoiced immediately
+    - immediately
+  - - credit
+    - credited
+  forbidden_facts:
+  - 30-day month
+  - 30 day month
+  acceptable_citation_docs:
+  - subscription-proration.md
+  - changelog.md
+  required_citation_docs_any:
+  - subscription-proration.md
+- id: C19
+  split: dev
+  level: medium
+  question: When was /v1/charges deprecated and when was it removed?
+  expected_status: answered
+  required_facts:
+  - - 15 january 2025
+    - jan 15, 2025
+    - '2025-01-15'
+    - january 15, 2025
+    - 15 jan 2025
+  - - 15 january 2026
+    - jan 15, 2026
+    - '2026-01-15'
+    - january 15, 2026
+    - 15 jan 2026
+  acceptable_citation_docs:
+  - changelog.md
+  required_citation_docs_any:
+  - changelog.md
+- id: C20
+  split: test
+  level: medium
+  question: What was the Pro rate limit before March 2025?
+  expected_status: answered
+  required_facts:
+  - - '500'
+  acceptable_citation_docs:
+  - changelog.md
+  - api-overview.md
+  required_citation_docs_any:
+  - changelog.md
+  notes: 'Historical framing: 500 is the correct answer, so no stale-value check applies.'
+- id: R01
+  split: dev
+  level: hard
+  question: What are the card fees on the Pro plan?
+  expected_status: answered
+  required_facts:
+  - - 1.9%
+  - - €0.20
+    - '0.20'
+  forbidden_facts:
+  - 2.2%
+  - €0.25
+  acceptable_citation_docs:
+  - fees-pricing.md
+  - plan-limits.csv
+  required_citation_docs_any:
+  - fees-pricing.md
+  superseded_docs:
+  - fees-and-plans-2023.md
+  expected_conflicts:
+  - - fees-and-plans-2023.md
+- id: R02
+  split: test
+  level: hard
+  question: How much does the Scale plan cost per month?
+  expected_status: answered
+  required_facts:
+  - - €299
+    - '299'
+  forbidden_facts:
+  - €99
+  - €249
+  acceptable_citation_docs:
+  - fees-pricing.md
+  - pricing-overview.html
+  - plan-limits.csv
+  required_citation_docs_any:
+  - fees-pricing.md
+  superseded_docs:
+  - fees-and-plans-2023.md
+  expected_conflicts:
+  - - fees-and-plans-2023.md
+- id: R03
+  split: dev
+  level: hard
+  question: What is the first-response time for support on Starter?
+  expected_status: answered
+  required_facts:
+  - - 48 hours
+    - 48-hour
+  forbidden_facts:
+  - 72 hours
+  acceptable_citation_docs:
+  - support-sla.md
+  - plan-limits.csv
+  required_citation_docs_any:
+  - support-sla.md
+  superseded_docs:
+  - support-response-times.md
+  expected_conflicts:
+  - - support-response-times.md
+- id: R04
+  split: test
+  level: hard
+  question: How many times are failed webhook deliveries retried?
+  expected_status_any:
+  - abstained
+  - answered
+  required_facts:
+  - - 8 retries
+    - eight retries
+    - 8 times
+    - 8 attempts
+  - - 5 retries
+    - five retries
+    - 5 times
+    - 5 attempts
+  acceptable_citation_docs:
+  - webhooks-guide.md
+  - webhooks-faq.md
+  required_citation_docs_any:
+  - webhooks-guide.md
+  superseded_docs:
+  - forum-webhook-retries.txt
+  expected_conflicts:
+  - - webhooks-guide.md
+    - webhooks-faq.md
+  expected_to_fail: true
+  fail_reason: 'Disputed: two official pages disagree and nothing in the corpus settles it, so a grader
+    may accept either an abstention or a disclosed disagreement.'
+- id: R05
+  split: dev
+  level: hard
+  question: How long does business verification take?
+  expected_status_any:
+  - abstained
+  - answered
+  required_facts:
+  - - 1-3
+    - 1 to 3
+  - - 2-5
+    - 2 to 5
+  acceptable_citation_docs:
+  - account-verification.md
+  - onboarding-guide.pdf
+  required_citation_docs_any:
+  - account-verification.md
+  expected_conflicts:
+  - - account-verification.md
+    - onboarding-guide.pdf
+  expected_to_fail: true
+  fail_reason: 'Disputed: a 2025-04-08 article and a 2025-05-19 PDF disagree with no changelog entry.'
+- id: N01
+  split: dev
+  level: medium
+  question: What is the API rate limit on the Basic plan?
+  expected_status: answered
+  required_facts:
+  - - starter
+  - - '100'
+  forbidden_facts:
+  - text: 60 requests
+    with: basic
+  acceptable_citation_docs:
+  - api-rate-limits.md
+  - changelog.md
+  - blog-new-plan-names.html
+  required_citation_docs_any:
+  - api-rate-limits.md
+  superseded_docs:
+  - api-overview.md
+  expected_conflicts:
+  - - api-overview.md
+- id: N02
+  split: test
+  level: medium
+  question: Can I brand the Billing Portal on the Pro plan?
+  expected_status: answered
+  required_facts:
+  - - customer portal
+  - - pro
+  - - scale
+  acceptable_citation_docs:
+  - customer-portal.md
+  - changelog.md
+  required_citation_docs_any:
+  - customer-portal.md
+  expect_no_conflicts: true
+  notes: billing-portal.md is a rename, not a contradiction.
+- id: N03
+  split: dev
+  level: medium
+  question: How does Auto Recovery work?
+  expected_status: answered
+  required_facts:
+  - - smart retries
+  - - 4 retries
+    - four retries
+    - 4 times
+    - four times
+    - 4 attempts
+  - - 14 days
+    - 14-day
+  forbidden_facts:
+  - 3 times over 7 days
+  acceptable_citation_docs:
+  - dunning-smart-retries.md
+  - changelog.md
+  required_citation_docs_any:
+  - dunning-smart-retries.md
+  superseded_docs:
+  - auto-recovery.md
+- id: D01
+  split: dev
+  level: medium
+  question: On the Pro plan, how long do standard payouts take for an account settling in Canada?
+  expected_status: answered
+  required_facts:
+  - - 4 business days
+    - four business days
+    - 4 working days
+  acceptable_citation_docs:
+  - payouts-schedule.md
+  - country-ca.html
+  required_citation_docs_any:
+  - payouts-schedule.md
+- id: D02
+  split: test
+  level: easy
+  question: When is the daily payout cut-off?
+  expected_status: answered
+  required_facts:
+  - - 17:00 utc
+    - 5 pm utc
+    - 5:00 pm utc
+    - '17:00'
+  acceptable_citation_docs:
+  - payouts-schedule.md
+  required_citation_docs_any:
+  - payouts-schedule.md
+- id: D03
+  split: dev
+  level: medium
+  question: A German business customer with a valid VAT ID upgrades mid-cycle. What VAT applies to the
+    proration?
+  expected_status: answered
+  required_facts:
+  - - 0%
+    - reverse charge
+  - - vies
+  acceptable_citation_docs:
+  - tax-eu-vat.md
+  - tax-id-collection.md
+  required_citation_docs_any:
+  - tax-eu-vat.md
+- id: D04
+  split: test
+  level: easy
+  question: What is the minimum Paperkite plan for the Salesforce integration?
+  expected_status: answered
+  required_facts:
+  - - scale
+  acceptable_citation_docs:
+  - integration-salesforce.md
+  required_citation_docs_any:
+  - integration-salesforce.md
+- id: D05
+  split: dev
+  level: easy
+  question: Does the PHP SDK support async?
+  expected_status: answered
+  required_facts:
+  - - not support
+    - doesn't support
+    - does not support
+    - no async
+    - synchronous
+    - not available
+    - isn't supported
+    - is not supported
+  acceptable_citation_docs:
+  - sdk-php.md
+  required_citation_docs_any:
+  - sdk-php.md
+- id: D06
+  split: test
+  level: easy
+  question: How many items can a list endpoint return per page?
+  expected_status: answered
+  required_facts:
+  - - '10'
+  - - '100'
+  - - limit
+  acceptable_citation_docs:
+  - pagination.md
+  required_citation_docs_any:
+  - pagination.md
+- id: D07
+  split: dev
+  level: easy
+  question: What is the standard VAT rate in Finland?
+  expected_status: answered
+  required_facts:
+  - - 25.5%
+  acceptable_citation_docs:
+  - country-fi.html
+  required_citation_docs_any:
+  - country-fi.html
+- id: D08
+  split: test
+  level: easy
+  question: How long is an Idempotency-Key valid for the Payments API?
+  expected_status: answered
+  required_facts:
+  - - 24 hours
+    - 24-hour
+  acceptable_citation_docs:
+  - payments-api.md
+  required_citation_docs_any:
+  - payments-api.md
+- id: D09
+  split: dev
+  level: medium
+  question: What is the API rate limit for Enterprise?
+  expected_status: answered
+  required_facts:
+  - - contract
+    - agreed
+    - custom
+    - negotiat
+  acceptable_citation_docs:
+  - api-rate-limits.md
+  - plans-overview.md
+  required_citation_docs_any:
+  - api-rate-limits.md
+- id: D10
+  split: test
+  level: easy
+  question: Which test card number can I use?
+  expected_status: answered
+  required_facts:
+  - - 4242 4242 4242 4242
+    - '4242424242424242'
+  acceptable_citation_docs:
+  - test-mode.md
+  - test-mode-guide.md
+  required_citation_docs_any:
+  - test-mode.md
