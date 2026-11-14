@@ -13,14 +13,28 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from sage.application.answering.frame import QueryFrame
-from sage.application.answering.knowledge import Knowledge
+from sage.application.answering.knowledge import Knowledge, tokens_of
 from sage.application.ports import ScoredId
+from sage.application.understanding.duplicates import token_overlap_ratio
 from sage.domain.decision import ClarificationRequest, Decision, ReasonCode, Status
 from sage.domain.documents import DocType
 from sage.domain.evidence import FactState, ResolutionStatus
 from sage.domain.normalize import value_signature
 
-MAX_MATCHED = 12
+MAX_MATCHED = 20
+RELATED_RATIO = 0.2  # shared words, as a share of all words, for two facts to be on one topic
+RELATED_TOP = 4  # how many top matches may compete for the primary slot
+
+# How well attested a settled fact is. A fact settled from the changelog outranks one stated by a
+# single page, however highly the retriever ranked that page.
+_AUTHORITY = {
+    ResolutionStatus.RESOLVED_BY_CHANGELOG: 5,
+    ResolutionStatus.REMOVED: 5,
+    ResolutionStatus.DEPRECATED: 4,
+    ResolutionStatus.CONSENSUS: 3,
+    ResolutionStatus.RESOLVED_BY_RECENCY_AND_SUPPORT: 3,
+    ResolutionStatus.SINGLE_SOURCE: 1,
+}
 INTERNAL_SHARE = 0.3  # share of a question's content words that only internal documents use
 
 # Sending card data or credentials to someone is never something to help with.
@@ -62,9 +76,38 @@ def match_facts(kb: Knowledge, retrieved: Sequence[ScoredId]) -> list[MatchedFac
     ][:MAX_MATCHED]
 
 
+def _composite(value: str) -> bool:
+    lowered = value.lower()
+    return "," in lowered or " and " in lowered or " or " in lowered
+
+
 def _consistent(state: FactState, bound: dict[str, str]) -> bool:
-    """A fact is ruled out only when it names a different value for a condition already given."""
-    return all(bound.get(dim, value).lower() == value.lower() for dim, value in state.qualifiers)
+    """A fact is ruled out only when it names a different value for a condition already given.
+
+    A condition that lists several values ("Scale, Enterprise") is kept: whether the given
+    condition is one of them is exactly what the answer has to say.
+    """
+    return all(
+        _composite(value) or bound.get(dim, value).lower() == value.lower()
+        for dim, value in state.qualifiers
+    )
+
+
+def _fact_text(state: FactState) -> str:
+    return f"{state.subject} {state.attribute}"
+
+
+def _relevance(frame: QueryFrame, state: FactState) -> int:
+    """How many of the question's content words the fact's own subject and attribute use."""
+    words = set(tokens_of(_fact_text(state)))
+    return sum(1 for token in frame.content if token in words)
+
+
+def _lead(frame: QueryFrame, matched: Sequence[MatchedFact]) -> MatchedFact:
+    """The matched fact that covers most of what the question is about (ties: best retrieval)."""
+    scored = [(m, _relevance(frame, m.state)) for m in matched]
+    relevant = [(m, r) for m, r in scored if r >= 1] or scored
+    return max(relevant, key=lambda mr: (mr[1], mr[0].score))[0]
 
 
 def select_primary(
@@ -73,7 +116,7 @@ def select_primary(
     """Pick the fact that answers the question, or the one question to ask instead."""
     if not matched:
         return None, None
-    top = matched[0]
+    top = _lead(frame, matched)
     group = kb.group_of_key.get(top.key)
     siblings = [
         m
@@ -101,10 +144,22 @@ def select_primary(
         for sibling in siblings:
             if _consistent(sibling.state, frame.bound):
                 return sibling, None
-    for candidate in matched:
-        if _consistent(candidate.state, frame.bound):
-            return candidate, None
-    return top, None
+    consistent = [m for m in matched if _consistent(m.state, frame.bound)]
+    if not consistent:
+        return top, None
+    relevant = [(m, _relevance(frame, m.state)) for m in consistent]
+    relevant = [(m, r) for m, r in relevant if r >= 1] or [(m, 0) for m in consistent]
+    lead = top if any(m.key == top.key for m, _ in relevant) else relevant[0][0]
+    # Facts on the same topic then compete on how well attested they are.
+    related = [
+        (m, r)
+        for m, r in relevant
+        if token_overlap_ratio(_fact_text(m.state), _fact_text(lead.state)) >= RELATED_RATIO
+    ]
+    best, _ = max(
+        related, key=lambda mr: (_AUTHORITY.get(mr[0].state.status, 0), mr[1], mr[0].score)
+    )
+    return best, None
 
 
 def _official_disagreement(kb: Knowledge, key: str) -> bool:
