@@ -54,6 +54,7 @@ def test_no_ignored_or_secret_files_are_tracked(repo_root: Path) -> None:
 
 
 ALLOWED_TOP_LEVEL = {
+    ".dockerignore",
     ".env.example",
     ".gitattributes",
     ".github",

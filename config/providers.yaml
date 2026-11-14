@@ -7,7 +7,7 @@ providers:
   gemini:
     kind: openai_compatible
     base_url: https://generativelanguage.googleapis.com/v1beta/openai
-    api_key_env: GEMINI_API_KEY
+    api_key_env: GEMINI_API_KEY  # pragma: allowlist secret
     model: gemini-2.5-flash
     capabilities: {json_schema: true, seed: false, max_context: 1000000}
     retry: {max_attempts: 3, base_delay_s: 1.0}
@@ -16,7 +16,7 @@ providers:
   groq:
     kind: openai_compatible
     base_url: https://api.groq.com/openai/v1
-    api_key_env: GROQ_API_KEY
+    api_key_env: GROQ_API_KEY  # pragma: allowlist secret
     model: openai/gpt-oss-120b
     capabilities: {json_schema: true, seed: true, max_context: 128000}
     retry: {max_attempts: 3, base_delay_s: 1.0}

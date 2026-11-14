@@ -1,0 +1,32 @@
+# Local use. `docker compose up --build` needs no API key: the default profile is extractive.
+# Add `--profile ollama` to also start a local model server.
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Development settings: DEBUG on, localhost only. Production needs SECRET_KEY,
+      # ALLOWED_HOSTS and SAGE_API_KEYS with config.settings.prod (see docs/operations.md).
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: sqlite:////data/db.sqlite3
+      SAGE_INGEST_ON_START: "true"
+      SAGE_LLM_PROFILE: ${SAGE_LLM_PROFILE:-extractive}
+      SAGE_INGEST_LLM_PROFILE: ${SAGE_INGEST_LLM_PROFILE:-extractive}
+      SAGE_ANSWER_LLM_PROFILE: ${SAGE_ANSWER_LLM_PROFILE:-extractive}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - sage-data:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  sage-data:
+  ollama-models:
