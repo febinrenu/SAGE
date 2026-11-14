@@ -97,17 +97,27 @@ def _fact_text(state: FactState) -> str:
     return f"{state.subject} {state.attribute}"
 
 
-def _relevance(frame: QueryFrame, state: FactState) -> int:
-    """How many of the question's content words the fact's own subject and attribute use."""
+MIN_FACT_RELEVANCE = 0.28  # share of the question's information a fact must cover to lead
+
+
+def _relevance(frame: QueryFrame, kb: Knowledge, state: FactState) -> float:
+    """The share of the question's information that the fact's own subject and attribute cover.
+
+    Words are weighted by how rare they are in the corpus, so a word on nearly every page (the
+    product's own name, "plan") counts for almost nothing and a fact cannot lead on it alone.
+    """
     words = set(tokens_of(_fact_text(state)))
-    return sum(1 for token in frame.content if token in words)
+    # A word the corpus has never seen is as specific as a word can be and no fact covers it, so
+    # it counts fully against relevance ("CEO" is not satisfied by a fact sharing the brand name).
+    weights = {t: kb.token_weight.get(t, kb.unseen_word_weight) for t in frame.content}
+    total = sum(weights.values())
+    return sum(w for t, w in weights.items() if t in words) / total if total else 0.0
 
 
-def _lead(frame: QueryFrame, matched: Sequence[MatchedFact]) -> MatchedFact:
+def _lead(frame: QueryFrame, kb: Knowledge, matched: Sequence[MatchedFact]) -> MatchedFact:
     """The matched fact that covers most of what the question is about (ties: best retrieval)."""
-    scored = [(m, _relevance(frame, m.state)) for m in matched]
-    relevant = [(m, r) for m, r in scored if r >= 1] or scored
-    return max(relevant, key=lambda mr: (mr[1], mr[0].score))[0]
+    scored = [(m, _relevance(frame, kb, m.state)) for m in matched]
+    return max(scored, key=lambda mr: (mr[1], mr[0].score))[0]
 
 
 def select_primary(
@@ -116,7 +126,9 @@ def select_primary(
     """Pick the fact that answers the question, or the one question to ask instead."""
     if not matched:
         return None, None
-    top = _lead(frame, matched)
+    top = _lead(frame, kb, matched)
+    if _relevance(frame, kb, top.state) < MIN_FACT_RELEVANCE:
+        return None, None  # nothing matched is about what was asked; rely on the passages
     group = kb.group_of_key.get(top.key)
     siblings = [
         m
@@ -147,8 +159,10 @@ def select_primary(
     consistent = [m for m in matched if _consistent(m.state, frame.bound)]
     if not consistent:
         return top, None
-    relevant = [(m, _relevance(frame, m.state)) for m in consistent]
-    relevant = [(m, r) for m, r in relevant if r >= 1] or [(m, 0) for m in consistent]
+    relevant = [(m, _relevance(frame, kb, m.state)) for m in consistent]
+    relevant = [(m, r) for m, r in relevant if r >= MIN_FACT_RELEVANCE] or [
+        (m, 0.0) for m in consistent
+    ]
     lead = top if any(m.key == top.key for m, _ in relevant) else relevant[0][0]
     # Facts on the same topic then compete on how well attested they are.
     related = [

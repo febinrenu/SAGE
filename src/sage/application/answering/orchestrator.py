@@ -181,7 +181,7 @@ class AnswerQuestion:
         if not sentences:
             sentences = compose_extractive(kb, pack, plan.primary)
             model, reason = EXTRACTIVE_MODEL, ReasonCode.ANSWERED_EXTRACTIVE_FALLBACK
-            if _coverage(frame, pack) < MIN_COVERAGE_FOR_VERBATIM:
+            if plan.primary is None and _coverage(frame, pack) < MIN_COVERAGE_FOR_VERBATIM:
                 return self._insufficient(request, plan)
         if not sentences:
             return self._insufficient(request, plan)

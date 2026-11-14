@@ -19,7 +19,7 @@ def sso_kb() -> Knowledge:
     """A forum claim about SSO on Pro, the change that contradicts it, and a distractor."""
     claims = [
         claim("f", FORUM, "yes", "2026-05-01", group="g-forum", quals=(("plan", "Pro"),),
-              subject="SSO", attribute="included"),
+              subject="SSO", attribute="available"),
         claim("r1", "limits.md", "1,000 per minute", "2026-01-01", group="g-rate",
               quals=(("plan", "Pro"),), subject="API requests", attribute="rate limit"),
         claim("r2", "limits2.md", "1,000 per minute", "2026-01-02", group="g-rate",
@@ -27,13 +27,18 @@ def sso_kb() -> Knowledge:
     ]  # fmt: skip
     events = [
         event("s1", "2025-06-01", "Pro and above", "Scale and Enterprise", group="g-sso",
-              subject="Security", attribute="SSO availability", doc="log.md"),
+              subject="Security", attribute="SSO available", doc="log.md"),
     ]  # fmt: skip
     passages = [
-        passage("forum.txt#p001", FORUM, "SSO is included on Pro, I checked."),
-        passage("limits.md#p001", "limits.md", "Pro: 1,000 per minute."),
+        passage("forum.txt#p001", FORUM, "SSO is available on the Pro plan, I checked."),
+        passage("limits.md#p001", "limits.md", "Pro plan: 1,000 per minute."),
         passage("limits2.md#p001", "limits2.md", "Pro plan limit is 1,000 per minute."),
-        passage("log.md#ps1", "log.md", "Security: SSO is limited to Scale and Enterprise.", LOG),
+        passage(
+            "log.md#ps1",
+            "log.md",
+            "Security: SSO is available on the Scale and Enterprise plan only.",
+            LOG,
+        ),
     ]
     info = docs(
         (FORUM, REF, "2026-05-01", None), ("limits.md", REF, "2026-01-01", None),
@@ -71,8 +76,16 @@ def test_a_condition_listing_several_values_is_not_ruled_out_by_the_one_given() 
     kb = make_kb(
         [claim("c", "a.md", "available", "2026-01-01", group="g-x",
                quals=(("plan", "Scale, Enterprise"),), subject="SSO", attribute="availability")],
-        [], [passage("a.md#p001", "a.md", "SSO is available on Scale and Enterprise.")],
-        docs(("a.md", REF, "2026-01-01", None)), common=WORDS,
+        [],
+        [
+            passage("a.md#p001", "a.md", "SSO is available on Scale and Enterprise."),
+            passage("b.md#p001", "b.md", "Pro is billed monthly."),
+            passage("c.md#p001", "c.md", "Invoices are sent by email."),
+            passage("d.md#p001", "d.md", "Webhooks retry on failure."),
+        ],
+        docs(("a.md", REF, "2026-01-01", None), ("b.md", REF, "2026-01-01", None),
+             ("c.md", REF, "2026-01-01", None), ("d.md", REF, "2026-01-01", None)),
+        common=WORDS,
     )  # fmt: skip
     plan = primary_for(kb, "Is SSO available on Pro?", ["a.md#p001"])
     assert plan.primary is not None
@@ -134,3 +147,10 @@ def test_the_losing_values_of_a_settled_fact_count_as_outdated() -> None:
         sentences=[SentenceOut(text="The fee rate is 3%.", passage_ids=["old.md#p001"])],
     )
     assert any("out of date" in e for e in validate(bad, pack, "q"))
+
+
+def test_a_fact_sharing_only_a_ubiquitous_word_never_leads() -> None:
+    kb = sso_kb()
+    # "plan" is on every page, "ceo" on none: the one shared word carries no information.
+    plan = primary_for(kb, "Who is the CEO of the plan?", ["limits.md#p001", "forum.txt#p001"])
+    assert plan.primary is None
