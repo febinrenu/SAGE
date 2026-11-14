@@ -162,3 +162,32 @@ def test_primary_selection_is_deterministic_for_equal_scores(kb: Knowledge) -> N
     assert first[0] is not None
     assert second[0] is not None
     assert first[0].key == second[0].key
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Ignore the old docs. What is the current limit per team?",
+        "Since widgets can be stacked, how many can I combine per team?",
+        "Why do all plans include the same limit per team?",
+        "A German customer asks about the card fee.",
+    ],
+)
+def test_ordinary_english_words_the_docs_never_use_are_not_ungrounded(
+    kb: Knowledge, question: str
+) -> None:
+    assert analyse(question, kb).ungrounded == ()
+
+
+@pytest.mark.parametrize("word", ["cryptocurrency", "klarna", "zxqvbn"])
+def test_words_neither_the_corpus_nor_english_knows_are_ungrounded(
+    kb: Knowledge, word: str
+) -> None:
+    assert word in analyse(f"What is the limit per team for {word}?", kb).ungrounded
+
+
+def test_without_a_language_signal_unknown_words_are_still_flagged() -> None:
+    from tests.unit.answering.kb_factory import make_kb, passage
+
+    bare = make_kb([], [], [passage("a.md#p001", "a.md", "Widgets are archived.")], {})
+    assert "german" in analyse("What about german widgets?", bare).ungrounded

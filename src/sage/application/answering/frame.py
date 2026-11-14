@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from sage.application.answering.knowledge import Knowledge, tokens_of
+from sage.application.answering.knowledge import Knowledge, stem, tokens_of
 
 _CARD_NUMBER = re.compile(r"\b(?:\d[ -]?){13,19}\b")
 
@@ -290,7 +290,18 @@ def analyse(question: str, kb: Knowledge) -> QueryFrame:
         for t in dict.fromkeys(tokens_of(lowered))
         if len(t) >= 3 and t not in _STOP and not t.isdigit()
     )
-    ungrounded = tuple(t for t in content if t not in kb.vocabulary)
+    ungrounded = tuple(
+        dict.fromkeys(
+            s
+            for word in re.findall(r"[a-z0-9]+", lowered)
+            if (s := stem(word)) in content
+            and s not in kb.vocabulary
+            and s not in kb.vocabulary_prefixes
+            and word.rstrip("s") not in kb.vocabulary_prefixes
+            and word not in kb.common_words
+            and s not in kb.common_words
+        )
+    )
     internal_hits = tuple(t for t in content if t in kb.internal_terms)
 
     bound: dict[str, str] = {}

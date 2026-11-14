@@ -6,7 +6,8 @@ container with fakes; the web layer reads `answerer` and reports 503 while it is
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from sage.application.ports import (
@@ -75,7 +76,8 @@ def build_container(config_path: Path) -> Container:
     root = config_path.resolve().parent.parent
     config = load_config(config_path)
     cache = FileContentCache(root / "data" / "derived" / "cache")
-    embedder = CachedEmbedder(FastembedEmbedder(), cache)
+    inner_embedder = FastembedEmbedder()
+    embedder = CachedEmbedder(inner_embedder, cache)
     retrieval = build_retrieval(
         DjangoContextualPassageSource(),
         embedder,
@@ -100,11 +102,13 @@ def build_container(config_path: Path) -> Container:
             root / "config" / "providers.yaml", root / "evaluation" / "results"
         ),
     )
-    container.answerer = _build_answerer(container)
+    container.answerer = _build_answerer(container, inner_embedder.common_words)
     return container
 
 
-def _build_answerer(container: Container) -> QuestionAnswerer:
+def _build_answerer(
+    container: Container, common_words: Callable[[], frozenset[str]]
+) -> QuestionAnswerer:
     """The question-answering use case, with knowledge and the model loaded lazily."""
     from sage.application.answering.knowledge import Knowledge, build_knowledge
     from sage.application.answering.orchestrator import AnswerQuestion
@@ -127,6 +131,7 @@ def _build_answerer(container: Container) -> QuestionAnswerer:
             raise NotReadyError(("the evidence store could not be read",)) from exc
         if not data.passages or not inputs.claims:
             raise NotReadyError(("no evidence loaded; run ingestion, claims and graph first",))
+        data = replace(data, common_words=common_words())
         return build_knowledge(
             inputs,
             data,

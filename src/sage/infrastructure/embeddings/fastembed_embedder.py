@@ -27,6 +27,16 @@ class FastembedEmbedder:
     def dimension(self) -> int:
         return self._dimension
 
+    def common_words(self) -> frozenset[str]:
+        """Whole English words the model's tokenizer knows. A language signal, not corpus data."""
+        self.embed(["warm up"])  # loads the model on first use
+        vocabulary = self._model.model.tokenizer.get_vocab()
+        return frozenset(
+            word
+            for word in vocabulary
+            if word.isalpha() and not word.startswith("##") and not word.startswith("[")
+        )
+
     def embed(self, texts: Sequence[str]) -> NDArray[np.float32]:
         if not texts:
             return np.zeros((0, self._dimension), dtype=np.float32)

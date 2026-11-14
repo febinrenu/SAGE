@@ -57,6 +57,7 @@ class KnowledgeData:
     passages: tuple[KnowledgePassage, ...]
     enumerations: tuple[EnumerationClaim, ...]
     internal_terms: frozenset[str] = frozenset()  # words only internal documents use
+    common_words: frozenset[str] = frozenset()  # ordinary English, whatever the corpus says
 
 
 @dataclass(slots=True)
@@ -79,7 +80,9 @@ class Knowledge:
     group_of_key: dict[str, str] = field(default_factory=dict)
     qualifier_values: dict[str, set[str]] = field(default_factory=dict)
     vocabulary: frozenset[str] = frozenset()
+    vocabulary_prefixes: frozenset[str] = frozenset()
     internal_terms: frozenset[str] = frozenset()
+    common_words: frozenset[str] = frozenset()
     newest_year: int = 0
 
 
@@ -139,7 +142,10 @@ def build_knowledge(
     vocabulary.update(tokens_of(" ".join(a.alias for a in aliases.aliases)))
     vocabulary.update(tokens_of(" ".join(a.entity for a in aliases.aliases)))
     kb.vocabulary = frozenset(vocabulary)
+    # An abbreviation ("docs") is grounded when it begins a word the corpus does use.
+    kb.vocabulary_prefixes = frozenset(w[:n] for w in vocabulary for n in range(3, min(len(w), 9)))
     kb.internal_terms = data.internal_terms - kb.vocabulary
+    kb.common_words = data.common_words
     years = [d.doc_date.year for d in inputs.docs.values() if d.doc_date]
     years += [e.effective_date.year for e in inputs.events]
     kb.newest_year = max(years, default=0)

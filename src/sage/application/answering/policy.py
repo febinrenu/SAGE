@@ -58,7 +58,7 @@ def match_facts(kb: Knowledge, retrieved: Sequence[ScoredId]) -> list[MatchedFac
     return [
         MatchedFact(key, score, kb.fact_states[key])
         for key, score in ranked
-        if key in kb.fact_states
+        if key in kb.fact_states and kb.fact_states[key].attribute.strip()
     ][:MAX_MATCHED]
 
 

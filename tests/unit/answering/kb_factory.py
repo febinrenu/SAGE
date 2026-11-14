@@ -48,14 +48,24 @@ def make_kb(
     info: dict[str, Any],
     *,
     internal: frozenset[str] = frozenset(),
+    common: frozenset[str] = frozenset(),
 ) -> Knowledge:
-    data = KnowledgeData(tuple(passages), (), internal)
+    data = KnowledgeData(tuple(passages), (), internal, common)
     return build_knowledge(
         GraphInputs(tuple(claims), tuple(events), info),
         data,
         tau_margin=0.25,
         half_life_days=365,
     )
+
+
+# A stand-in for the embedder's English vocabulary: words ordinary prose uses, corpus or not.
+COMMON = frozenset(
+    {
+        "ignore", "combine", "include", "german", "weather", "docs", "doc", "stacked", "since",
+        "plan", "plans", "customer", "asks", "ask", "same", "old", "current",
+    }
+)  # fmt: skip
 
 
 def standard_kb(*, internal: frozenset[str] = frozenset()) -> Knowledge:
@@ -93,4 +103,4 @@ def standard_kb(*, internal: frozenset[str] = frozenset()) -> Knowledge:
         ("retry-b.md", REF, "2025-05-19", None), ("guide.md", REF, "2026-01-01", None),
         ("log.md", LOG, "2026-02-01", None),
     )  # fmt: skip
-    return make_kb(claims, events, passages, info, internal=internal)
+    return make_kb(claims, events, passages, info, internal=internal, common=COMMON)

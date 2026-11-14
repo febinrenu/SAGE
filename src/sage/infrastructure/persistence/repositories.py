@@ -471,7 +471,9 @@ class DjangoKnowledgeRepository:
                 doc_id=p.document_id,
                 title=p.document.title,
                 doc_type=DocType(p.document.doc_type),
-                doc_date=p.document.stated_date,
+                # A changelog entry or a forum post carries its own date, which is the one that
+                # matters, not the date of the document that contains it.
+                doc_date=p.entry_date or p.posted_at or p.document.stated_date,
                 text=p.text,
                 indexable_text=p.indexable_text,
                 heading_path=tuple(p.heading_path),

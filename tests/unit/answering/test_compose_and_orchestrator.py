@@ -319,3 +319,37 @@ def test_a_knowledge_base_that_is_not_loaded_surfaces_as_not_ready() -> None:
     )  # fmt: skip
     with pytest.raises(NotReadyError):
         ask(use_case, "anything")
+
+
+def test_a_bookkeeping_fact_with_no_attribute_is_never_a_candidate() -> None:
+    from sage.domain.changes import ChangeKind
+    from tests.unit.answering.kb_factory import REF, make_kb, passage
+    from tests.unit.understanding.test_build_graph import docs, event
+
+    junk = event(
+        "j1", "2025-03-01", "Basic", "Starter", kind=ChangeKind.CHANGED, group="g-junk",
+        subject="Plans", attribute=None, doc="log.md",
+    )  # fmt: skip
+    kb = make_kb(
+        [], [junk], [passage("log.md#pj1", "log.md", "Plans: Basic becomes Starter.")],
+        docs(("log.md", REF, "2025-03-01", None)),
+    )  # fmt: skip
+    assert kb.fact_states  # the key exists as a fact state
+    assert match_facts(kb, [ScoredId("log.md#pj1", 1.0)]) == []
+
+
+def test_the_year_month_and_day_of_a_cited_passage_may_be_stated(kb: Knowledge) -> None:
+    from dataclasses import replace
+
+    pack = pack_for(kb, "What is the widget limit per team?", LIMIT_HITS)
+    from datetime import date
+
+    dated = tuple(
+        replace(p, doc_date=date(2026, 1, 15)) if p.passage_id == "log.md#pe1" else p
+        for p in pack.passages
+    )
+    pack = replace(pack, passages=dated)
+    ok = sentence("The limit changed on 15 January 2026 to 40 widgets.", "log.md#pe1")
+    assert validate(ok, pack, "q") == []
+    wrong_day = sentence("The limit changed on 16 January 2026 to 40 widgets.", "log.md#pe1")
+    assert any("states 16" in e for e in validate(wrong_day, pack, "q"))
