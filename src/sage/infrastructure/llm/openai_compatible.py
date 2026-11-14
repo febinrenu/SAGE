@@ -22,6 +22,7 @@ from .base import (
     ProviderTimeout,
     ProviderUnavailable,
     Usage,
+    make_response,
 )
 
 
@@ -39,7 +40,9 @@ class OpenAICompatibleProvider:
     ) -> None:
         self.name = name
         self.model = model
-        self.capabilities = capabilities or Capabilities()
+        self.capabilities = capabilities or Capabilities(
+            json_schema=False, seed=False, max_context=4096
+        )
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._headers = {"Content-Type": "application/json", **(extra_headers or {})}
         if api_key:
@@ -101,8 +104,8 @@ class OpenAICompatibleProvider:
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise ProviderBadResponse(f"{self.name} returned a malformed response") from exc
         usage = body.get("usage") or {}
-        return LLMResponse(
-            text=text,
+        return make_response(
+            text,
             provider=self.name,
             model=str(body.get("model") or self.model),
             usage=Usage(

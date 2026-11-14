@@ -19,6 +19,7 @@ from .base import (
     ProviderRateLimited,
     ProviderTimeout,
     ProviderUnavailable,
+    total_tokens,
 )
 
 log = logging.getLogger("sage.llm")
@@ -145,7 +146,7 @@ class RateLimited(_Wrapper):
             self._tok_tokens -= min(estimate, self._tpm)
         response = self.inner.generate(request)
         if self._tpm:
-            actual = response.usage.total_tokens
+            actual = total_tokens(response.usage)
             if actual:
                 self._tok_tokens += min(estimate, self._tpm) - actual
         return response
@@ -221,8 +222,9 @@ class FallbackChain:
                 failed.append(f"{provider.name}/{provider.model}")
                 last_error = exc
                 continue
-            return replace(response, fell_back_from=tuple(failed))
-        assert last_error is not None
+            return replace(response, fell_back_from=",".join(failed) or None)
+        if last_error is None:  # unreachable: providers is non-empty
+            raise ProviderUnavailable("no providers configured")
         raise last_error
 
 
@@ -246,8 +248,8 @@ class Instrumented(_Wrapper):
             response.provider,
             response.model,
             latency_ms,
-            response.usage.total_tokens,
+            total_tokens(response.usage),
             response.attempts,
-            ",".join(response.fell_back_from) or "-",
+            response.fell_back_from or "-",
         )
         return replace(response, latency_ms=latency_ms)

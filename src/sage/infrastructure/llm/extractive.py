@@ -9,19 +9,27 @@ get a parseable, content-free result and fall back to their own composer.
 
 from __future__ import annotations
 
-from .base import Capabilities, LLMRequest, LLMResponse
+from .base import Capabilities, LLMRequest, LLMResponse, make_response
 
 EXTRACTIVE_MODEL = "extractive-fallback"
 
 
 class ExtractiveProvider:
-    name = "extractive"
-    model = EXTRACTIVE_MODEL
-    capabilities = Capabilities(json_schema=False, seed=True, max_context=1_000_000)
+    @property
+    def name(self) -> str:
+        return "extractive"
+
+    @property
+    def model(self) -> str:
+        return EXTRACTIVE_MODEL
+
+    @property
+    def capabilities(self) -> Capabilities:
+        return Capabilities(json_schema=False, seed=True, max_context=1_000_000)
 
     def generate(self, request: LLMRequest) -> LLMResponse:
-        return LLMResponse(
-            text="{}",
+        return make_response(
+            "{}",
             parsed={},
             provider=self.name,
             model=self.model,

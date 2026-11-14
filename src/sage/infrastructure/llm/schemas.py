@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, TypeVar
+from dataclasses import replace
+from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
 from .base import LLMProvider, LLMRequest, LLMResponse, Message, ProviderBadResponse
-
-M = TypeVar("M", bound=BaseModel)
 
 _FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL | re.IGNORECASE)
 
@@ -43,7 +42,7 @@ def schema_instruction(schema: dict[str, Any]) -> str:
     )
 
 
-def generate_structured(
+def generate_structured[M: BaseModel](
     provider: LLMProvider,
     request: LLMRequest,
     model_cls: type[M],
@@ -59,7 +58,8 @@ def generate_structured(
     except (ProviderBadResponse, ValidationError) as first:
         if not repair:
             raise ProviderBadResponse(f"structured output invalid: {first}") from first
-        repair_request = LLMRequest(
+        repair_request = replace(
+            request,
             messages=(
                 *request.messages,
                 Message("assistant", response.text),
@@ -70,11 +70,6 @@ def generate_structured(
                     + "\nReturn only corrected JSON that satisfies the schema.",
                 ),
             ),
-            json_schema=request.json_schema,
-            temperature=request.temperature,
-            max_tokens=request.max_tokens,
-            seed=request.seed,
-            timeout_s=request.timeout_s,
         )
         retry = provider.generate(repair_request)
         try:
@@ -87,25 +82,11 @@ def generate_structured(
 
 def _with_schema(provider: LLMProvider, request: LLMRequest, schema: dict[str, Any]) -> LLMRequest:
     if provider.capabilities.json_schema:
-        return LLMRequest(
-            messages=request.messages,
-            json_schema=schema,
-            temperature=request.temperature,
-            max_tokens=request.max_tokens,
-            seed=request.seed,
-            timeout_s=request.timeout_s,
-        )
+        return replace(request, json_schema=schema)
     note = Message("system", schema_instruction(schema))
-    return LLMRequest(
-        messages=(note, *request.messages),
-        json_schema=None,
-        temperature=request.temperature,
-        max_tokens=request.max_tokens,
-        seed=request.seed,
-        timeout_s=request.timeout_s,
-    )
+    return replace(request, messages=(note, *request.messages), json_schema=None)
 
 
-def _validate(response: LLMResponse, model_cls: type[M]) -> M:
+def _validate[M: BaseModel](response: LLMResponse, model_cls: type[M]) -> M:
     data = response.parsed if response.parsed is not None else extract_json(response.text)
     return model_cls.model_validate(data)

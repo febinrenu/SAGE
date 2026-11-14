@@ -12,14 +12,15 @@ from sage.infrastructure.llm.registry import (
     selected_profile,
 )
 
-REQ = LLMRequest(messages=(Message("user", "hi"),))
+REQ = LLMRequest(stage="test", messages=(Message("user", "hi"),))
 
 
 def test_shipped_config_loads_and_has_no_secrets() -> None:
     config = load_config()
     assert {"hosted-primary", "local", "extractive"} <= set(config["profiles"])
     text = repr(config).lower()
-    assert "sk-" not in text and "bearer" not in text
+    assert "sk-" not in text
+    assert "bearer" not in text
 
 
 def test_extractive_profile_needs_no_keys() -> None:

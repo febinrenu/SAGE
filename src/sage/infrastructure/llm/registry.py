@@ -17,6 +17,9 @@ from .openai_compatible import OpenAICompatibleProvider
 DEFAULT_CONFIG = Path(__file__).resolve().parents[4] / "config" / "providers.yaml"
 
 
+_CAPS_DEFAULT = {"json_schema": False, "seed": False, "max_context": 4096}
+
+
 class ConfigError(ValueError):
     pass
 
@@ -73,7 +76,7 @@ def _build_provider(name: str, defs: Mapping[str, Any], env: Mapping[str, str]) 
         base_url=spec["base_url"],
         model=spec["model"],
         api_key=api_key,
-        capabilities=Capabilities(**spec.get("capabilities", {})),
+        capabilities=Capabilities(**{**_CAPS_DEFAULT, **spec.get("capabilities", {})}),
     )
     if "rate_limit" in spec:
         provider = RateLimited(provider, **spec["rate_limit"])

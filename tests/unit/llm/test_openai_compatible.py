@@ -16,12 +16,13 @@ from sage.infrastructure.llm.base import (
     ProviderRateLimited,
     ProviderTimeout,
     ProviderUnavailable,
+    total_tokens,
 )
 from sage.infrastructure.llm.openai_compatible import OpenAICompatibleProvider
 from sage.infrastructure.llm.schemas import extract_json, generate_structured
 
 SECRET = "sk-super-secret-value"
-REQ = LLMRequest(messages=(Message("user", "hello"),), json_schema={"type": "object"})
+REQ = LLMRequest(stage="test", messages=(Message("user", "hello"),), json_schema={"type": "object"})
 
 
 def make(handler: httpx.MockTransport | None = None, **kw: object) -> OpenAICompatibleProvider:
@@ -53,14 +54,16 @@ def test_success_maps_response_and_request_shape() -> None:
         return httpx.Response(200, json=ok_body())
 
     provider = make(
-        httpx.MockTransport(handler), capabilities=Capabilities(json_schema=True, seed=True)
+        httpx.MockTransport(handler),
+        capabilities=Capabilities(json_schema=True, seed=True, max_context=4096),
     )
     out = provider.generate(REQ)
-    assert (out.text, out.model, out.usage.total_tokens) == ("hi", "m-actual", 5)
+    assert (out.text, out.model, total_tokens(out.usage)) == ("hi", "m-actual", 5)
     assert seen["url"] == "https://api.example.test/v1/chat/completions"
     body = seen["body"]
     assert isinstance(body, dict)
-    assert body["temperature"] == 0.0 and body["seed"] == 0
+    assert body["temperature"] == 0.0
+    assert body["seed"] == 0
     assert body["response_format"]["type"] == "json_schema"  # type: ignore[index]
 
 
@@ -72,7 +75,8 @@ def test_schema_and_seed_omitted_when_unsupported() -> None:
         return httpx.Response(200, json=ok_body())
 
     make(httpx.MockTransport(handler)).generate(REQ)
-    assert "response_format" not in bodies[0] and "seed" not in bodies[0]
+    assert "response_format" not in bodies[0]
+    assert "seed" not in bodies[0]
 
 
 @pytest.mark.parametrize(
@@ -146,7 +150,9 @@ def test_extract_json_tolerates_fences_and_prose() -> None:
 def test_structured_repairs_once_then_succeeds() -> None:
     replies = iter(["not json", '{"value": 7}'])
     provider = make(httpx.MockTransport(lambda r: httpx.Response(200, json=ok_body(next(replies)))))
-    parsed, _ = generate_structured(provider, LLMRequest(messages=(Message("user", "q"),)), Answer)
+    parsed, _ = generate_structured(
+        provider, LLMRequest(stage="test", messages=(Message("user", "q"),)), Answer
+    )
     assert parsed.value == 7
 
 
@@ -155,7 +161,9 @@ def test_structured_fails_after_failed_repair() -> None:
         httpx.MockTransport(lambda r: httpx.Response(200, json=ok_body('{"value": "x"}')))
     )
     with pytest.raises(ProviderBadResponse, match="after repair"):
-        generate_structured(provider, LLMRequest(messages=(Message("user", "q"),)), Answer)
+        generate_structured(
+            provider, LLMRequest(stage="test", messages=(Message("user", "q"),)), Answer
+        )
 
 
 def test_structured_without_native_schema_injects_instruction() -> None:
@@ -166,7 +174,10 @@ def test_structured_without_native_schema_injects_instruction() -> None:
         return httpx.Response(200, json=ok_body('{"value": 1}'))
 
     generate_structured(
-        make(httpx.MockTransport(handler)), LLMRequest(messages=(Message("user", "q"),)), Answer
+        make(httpx.MockTransport(handler)),
+        LLMRequest(stage="test", messages=(Message("user", "q"),)),
+        Answer,
     )
     first = bodies[0]["messages"][0]  # type: ignore[index]
-    assert first["role"] == "system" and "JSON Schema" in first["content"]
+    assert first["role"] == "system"
+    assert "JSON Schema" in first["content"]

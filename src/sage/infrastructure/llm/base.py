@@ -1,95 +1,74 @@
-"""Provider-agnostic LLM contract: request/response types, protocol and errors."""
+"""LLM contract for the infrastructure adapters.
+
+The types and errors are defined once, in ``sage.application.ports`` and
+``sage.domain.errors``. This module re-exports them for the adapters and adds
+two helpers that keep response construction and token accounting in one place.
+"""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
-from typing import Any, Literal, Protocol, runtime_checkable
+from typing import Any
 
-Role = Literal["system", "user", "assistant"]
+from sage.application.ports import (
+    Capabilities,
+    LLMProvider,
+    LLMRequest,
+    LLMResponse,
+    Message,
+    Usage,
+)
+from sage.domain.errors import (
+    ProviderAuthError,
+    ProviderBadResponse,
+    ProviderError,
+    ProviderRateLimited,
+    ProviderTimeout,
+    ProviderUnavailable,
+)
 
-
-@dataclass(frozen=True, slots=True)
-class Message:
-    role: Role
-    content: str
-
-
-@dataclass(frozen=True, slots=True)
-class Capabilities:
-    json_schema: bool = False
-    seed: bool = False
-    max_context: int = 4096
-
-
-@dataclass(frozen=True, slots=True)
-class LLMRequest:
-    messages: tuple[Message, ...]
-    json_schema: Mapping[str, Any] | None = None
-    temperature: float = 0.0
-    max_tokens: int = 1024
-    seed: int | None = 0
-    timeout_s: float = 30.0
-
-
-@dataclass(frozen=True, slots=True)
-class Usage:
-    prompt_tokens: int = 0
-    completion_tokens: int = 0
-
-    @property
-    def total_tokens(self) -> int:
-        return self.prompt_tokens + self.completion_tokens
+__all__ = [
+    "Capabilities",
+    "LLMProvider",
+    "LLMRequest",
+    "LLMResponse",
+    "Message",
+    "ProviderAuthError",
+    "ProviderBadResponse",
+    "ProviderError",
+    "ProviderRateLimited",
+    "ProviderTimeout",
+    "ProviderUnavailable",
+    "Usage",
+    "make_response",
+    "total_tokens",
+]
 
 
-@dataclass(frozen=True, slots=True)
-class LLMResponse:
-    text: str
-    provider: str
-    model: str
-    parsed: Any = None
-    usage: Usage = field(default_factory=Usage)
-    latency_ms: int = 0
-    finish_reason: str = "stop"
-    attempts: int = 1
-    fell_back_from: tuple[str, ...] = ()
+def total_tokens(usage: Usage) -> int:
+    return usage.prompt_tokens + usage.completion_tokens
 
 
-class ProviderError(Exception):
-    """Base class: providers raise only subclasses of this."""
-
-
-class ProviderTimeout(ProviderError):
-    pass
-
-
-class ProviderRateLimited(ProviderError):
-    def __init__(self, message: str = "rate limited", retry_after: float | None = None) -> None:
-        super().__init__(message)
-        self.retry_after = retry_after
-
-
-class ProviderUnavailable(ProviderError):
-    pass
-
-
-class ProviderBadResponse(ProviderError):
-    pass
-
-
-class ProviderAuthError(ProviderError):
-    """Never retried; surfaced as a readiness failure."""
-
-
-@runtime_checkable
-class LLMProvider(Protocol):
-    @property
-    def name(self) -> str: ...
-
-    @property
-    def model(self) -> str: ...
-
-    @property
-    def capabilities(self) -> Capabilities: ...
-
-    def generate(self, request: LLMRequest) -> LLMResponse: ...
+def make_response(
+    text: str,
+    *,
+    provider: str,
+    model: str,
+    parsed: Mapping[str, Any] | None = None,
+    usage: Usage | None = None,
+    latency_ms: int = 0,
+    finish_reason: str = "stop",
+    attempts: int = 1,
+    fell_back_from: str | None = None,
+) -> LLMResponse:
+    return LLMResponse(
+        text=text,
+        parsed=parsed,
+        usage=usage or Usage(),
+        latency_ms=latency_ms,
+        finish_reason=finish_reason,
+        provider=provider,
+        model=model,
+        attempts=attempts,
+        fell_back_from=fell_back_from,
+    )

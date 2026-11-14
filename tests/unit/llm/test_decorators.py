@@ -12,6 +12,7 @@ from sage.infrastructure.llm.base import (
     ProviderTimeout,
     ProviderUnavailable,
     Usage,
+    make_response,
 )
 from sage.infrastructure.llm.decorators import (
     CircuitBreaker,
@@ -23,7 +24,7 @@ from sage.infrastructure.llm.decorators import (
 from sage.infrastructure.llm.extractive import EXTRACTIVE_MODEL, ExtractiveProvider
 from sage.infrastructure.llm.fake import FakeProvider
 
-REQ = LLMRequest(messages=(Message("user", "hi"),))
+REQ = LLMRequest(stage="test", messages=(Message("user", "hi"),))
 
 
 class Clock:
@@ -41,7 +42,7 @@ class Clock:
 
 def test_retry_honours_retry_after_on_429() -> None:
     clock = Clock()
-    fake = FakeProvider([ProviderRateLimited(retry_after=7.0), "ok"])
+    fake = FakeProvider([ProviderRateLimited("slow down", retry_after=7.0), "ok"])
     out = Retrying(fake, sleep=clock.sleep).generate(REQ)
     assert out.text == "ok"
     assert out.attempts == 2
@@ -102,7 +103,7 @@ def test_fallback_order_ends_at_extractive_and_records_failures() -> None:
     chain = FallbackChain([primary, secondary, ExtractiveProvider()])
     out = chain.generate(REQ)
     assert out.model == EXTRACTIVE_MODEL
-    assert out.fell_back_from == ("p1/m1", "p2/m2")
+    assert out.fell_back_from == "p1/m1,p2/m2"
 
 
 def test_fallback_raises_last_error_when_all_fail() -> None:
@@ -129,13 +130,11 @@ def test_rate_limiter_enforces_token_budget() -> None:
     class Heavy(FakeProvider):
         def generate(self, request: LLMRequest) -> LLMResponse:
             r = super().generate(request)
-            return LLMResponse(
-                text=r.text, provider=r.provider, model=r.model, usage=Usage(500, 500)
-            )
+            return make_response(r.text, provider=r.provider, model=r.model, usage=Usage(500, 500))
 
     limited = RateLimited(Heavy(["a", "b"]), rpm=1000, tpm=1200, sleep=clock.sleep, clock=clock)
-    limited.generate(LLMRequest(messages=(Message("user", "x"),), max_tokens=1000))
-    limited.generate(LLMRequest(messages=(Message("user", "x"),), max_tokens=1000))
+    limited.generate(LLMRequest(stage="test", messages=(Message("user", "x"),), max_tokens=1000))
+    limited.generate(LLMRequest(stage="test", messages=(Message("user", "x"),), max_tokens=1000))
     assert clock.now > 0
 
 

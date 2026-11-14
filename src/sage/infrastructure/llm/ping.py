@@ -23,7 +23,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         provider = build_profile(args.profile or selected_profile())
-        request = LLMRequest(messages=(Message("user", 'Return JSON {"reply": "pong"}.'),))
+        request = LLMRequest(
+            messages=(Message("user", 'Return JSON {"reply": "pong"}.'),), stage="ping"
+        )
         if provider.model == EXTRACTIVE_MODEL:
             response = provider.generate(request)
             print(f"OK provider={response.provider} model={response.model} (no LLM)")
