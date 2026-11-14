@@ -43,4 +43,8 @@ def redact_value(value: Any, *, field: str | None = None) -> Any:
         return {str(k): redact_value(v, field=str(k)) for k, v in value.items()}
     if isinstance(value, list | tuple | set):
         return [redact_value(v) for v in value]
-    return value
+    if value is None or isinstance(value, bool | int | float):
+        return value
+    # Anything else (a request, a socket, a model instance) has a repr that can carry a query
+    # string, headers or bodies. Show only its type.
+    return f"<{type(value).__name__}>"

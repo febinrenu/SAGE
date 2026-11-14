@@ -44,5 +44,10 @@ def logging_config(level: str = "INFO") -> dict[str, Any]:
         "disable_existing_loggers": False,
         "formatters": {"json": {"()": "sage.infrastructure.observability.logging.JsonFormatter"}},
         "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json"}},
-        "loggers": {"sage": {"handlers": ["console"], "level": level, "propagate": True}},
+        "loggers": {
+            "sage": {"handlers": ["console"], "level": level, "propagate": True},
+            # Framework logs go through the same redacting formatter.
+            "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+            "django.server": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        },
     }

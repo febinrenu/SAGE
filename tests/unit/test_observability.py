@@ -133,3 +133,18 @@ def test_a_failing_log_handler_never_breaks_a_request() -> None:
         assert Client().get("/api/v1/health").status_code == 200
     finally:
         logger.removeHandler(handler)
+
+
+def test_arbitrary_objects_in_log_extras_are_shown_by_type_only() -> None:
+    class Request:
+        def __repr__(self) -> str:
+            return "<Request GET /x?card=4242424242424242 Authorization: Bearer abc>"
+
+    line = _format("framework error", request=Request(), attempts=2)
+    assert line["request"] == "<Request>"
+    assert line["attempts"] == 2
+
+
+def test_framework_loggers_use_the_redacting_formatter() -> None:
+    loggers = logging_config()["loggers"]
+    assert loggers["django.request"]["handlers"] == ["console"]
