@@ -13,8 +13,22 @@ The response always keeps the seven fields the brief names (`answer`, `status`, 
 `docs/decisions/ADR-010-api-shape-additive-extension-of-the-brief.md`.
 
 `status` is one of `answered`, `abstained`, `clarify` or `refused`. All four are valid outcomes
-and return `200`. Until the answering pipeline is wired into the container, `/ask` returns `503`
-with code `not_ready`.
+and return `200`. If the knowledge base has not been loaded, `/ask` returns `503` with code
+`not_ready` and the reasons in `details`.
+
+Additive fields worth knowing:
+
+- `reason_code` names the rule that decided the outcome (for example `abstained/ungrounded_entity`).
+- `clarification` holds the question and its options when `status` is `clarify`.
+- `confidence` is `{score, label, calibrated, factors}`; `calibrated` says whether the score was
+  fitted to observed correctness.
+- `timings_ms` gives the time spent in each stage.
+- `answer_segments` lists the answer sentence by sentence, each with `citation_indices` into
+  `citations`, so a client can place a citation marker after the sentence it supports. It is
+  `null` unless `status` is `answered`. Joining the segment texts with single spaces gives
+  `answer`. A sentence whose only source was an outdated page (dropped from `citations`) keeps its
+  text with no index.
+- `conversation_id` is always returned; send it back to ask a follow-up in the same conversation.
 
 `options.profile` is accepted by the request schema, but choosing a provider profile per request
 is not implemented. Profiles are selected with environment variables (see `docs/providers.md`).
@@ -29,7 +43,7 @@ is not implemented. Profiles are selected with environment variables (see `docs/
 | `GET /api/v1/documents/{doc_id}` | metadata and passages. Quarantined spans appear only as `[redacted]` markers |
 | `GET /api/v1/facts`, `GET /api/v1/facts/{key}` | fact states and the claims behind them |
 | `GET /api/v1/conflicts` | facts with competing claims. Filter: `status=resolved|unresolved` |
-| `GET /api/v1/conversations/{id}` | the turns of a conversation (questions are stored redacted) |
+| `GET /api/v1/conversations/{id}` | the conversation's established conditions (`bound_qualifiers`), any pending clarification, and its turns: the question as typed (redacted) and the full response, so a client can replay the thread |
 | `GET /api/v1/models` | configured provider profiles. Never includes keys |
 | `GET /api/v1/evaluations`, `.../{run_id}` | committed evaluation runs under `evaluation/results/` |
 

@@ -61,3 +61,34 @@ def test_conversations_are_isolated_and_bad_ids_are_unknown() -> None:
     assert store.get("not-a-uuid") is None
     store.save("not-a-uuid", ConversationState("q", {}), TurnRecord("q", "answered", "a", "x"))
     assert m.Conversation.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_a_turn_keeps_the_typed_question_and_the_full_response_for_replay() -> None:
+    from sage.infrastructure.persistence.read_models import OrmReadModels
+
+    store = DjangoConversationStore()
+    cid = str(uuid.uuid4())
+    payload = {"status": "answered", "answer": "Forty.", "citations": [{"doc_id": "a"}]}
+    store.save(
+        cid,
+        ConversationState("What is the limit? Pro.", {"plan": "Pro"}),
+        TurnRecord("What is the limit? Pro.", "answered", "answered/direct", "Forty.",
+                   asked="Pro.", payload=payload),
+    )  # fmt: skip
+    detail = OrmReadModels().get_conversation(cid)
+    assert detail is not None
+    assert detail["bound_qualifiers"] == {"plan": "Pro"}
+    (turn,) = detail["turns"]
+    assert turn["question"] == "Pro."
+    assert turn["response"]["citations"] == [{"doc_id": "a"}]
+
+
+@pytest.mark.django_db
+def test_an_older_turn_without_a_payload_still_records_its_outcome() -> None:
+    store = DjangoConversationStore()
+    cid = str(uuid.uuid4())
+    store.save(cid, ConversationState("q"), TurnRecord("q", "abstained", "abstained/x", "No."))
+    (turn,) = m.Turn.objects.filter(conversation_id=cid)
+    assert turn.response == {"reason_code": "abstained/x", "answer": "No."}
+    assert turn.question_redacted == "q"

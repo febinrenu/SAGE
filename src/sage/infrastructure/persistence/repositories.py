@@ -544,7 +544,8 @@ class DjangoConversationStore:
             m.Turn.objects.create(
                 conversation=row,
                 ordinal=row.turns.count() + 1,
-                question_redacted=turn.question,
-                response={"reason_code": turn.reason_code, "answer": turn.answer},
+                question_redacted=turn.asked or turn.question,
+                response=dict(turn.payload)
+                or {"reason_code": turn.reason_code, "answer": turn.answer},
                 status=turn.status,
             )

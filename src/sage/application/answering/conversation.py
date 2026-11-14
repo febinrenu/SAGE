@@ -13,7 +13,7 @@ import re
 import threading
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 from sage.application.answering.frame import QueryFrame
 
@@ -34,10 +34,12 @@ class ConversationState:
 
 @dataclass(frozen=True, slots=True)
 class TurnRecord:
-    question: str
+    question: str  # what was analysed: a follow-up is read together with the earlier question
     status: str
     reason_code: str
     answer: str | None
+    asked: str = ""  # what the customer actually typed (sanitised and redacted)
+    payload: Mapping[str, Any] = field(default_factory=dict)  # the full response, for replay
 
 
 class ConversationStore(Protocol):

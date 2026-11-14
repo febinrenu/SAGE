@@ -93,6 +93,21 @@ def test_abstained_status_is_a_valid_200_with_null_safe_fields(answered_result: 
     assert response.data["citations"] == []
     assert response.data["clarification"] is None
     assert response.data["confidence"] is None
+    assert response.data["answer_segments"] is None
+
+
+def test_answer_segments_map_sentences_to_citation_positions(answered_result: AskResult) -> None:
+    from dataclasses import replace
+
+    from sage.domain.answers import AnswerSegment
+
+    segmented = replace(
+        answered_result,
+        segments=(AnswerSegment(answered_result.answer or "", (0,)),),
+    )
+    body = _post(StubAnswerer(segmented), {"question": "q"}).data
+    assert body["answer_segments"] == [{"text": answered_result.answer, "citation_indices": [0]}]
+    assert set(body) >= BRIEF_FIELDS  # the brief's fields are untouched by the addition
 
 
 def test_request_fields_are_forwarded(answered_result: AskResult) -> None:

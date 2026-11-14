@@ -62,6 +62,14 @@ class StageTimings:
 
 
 @dataclass(frozen=True, slots=True)
+class AnswerSegment:
+    """One sentence of an answer and the citations (indices into `AskResult.citations`) it uses."""
+
+    text: str
+    citation_indices: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class AskResult:
     """Everything a response needs. The API layer only serialises this."""
 
@@ -79,3 +87,4 @@ class AskResult:
     confidence: Confidence | None = None
     timings_ms: StageTimings = field(default_factory=StageTimings)
     warnings: tuple[str, ...] = ()
+    segments: tuple[AnswerSegment, ...] = ()  # sentence-level citations, answered results only

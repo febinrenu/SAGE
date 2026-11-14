@@ -29,9 +29,10 @@ from sage.application.answering.conversation import (
 )
 from sage.application.answering.frame import QueryFrame, analyse
 from sage.application.answering.knowledge import Knowledge, tokens_of
+from sage.application.answering.payload import ask_result_to_payload
 from sage.application.answering.policy import MatchedFact, Plan, decide, match_facts
 from sage.application.ports import AskRequest, Retriever, ScoredId, StructuredGenerator
-from sage.domain.answers import AskResult, Citation, StageTimings
+from sage.domain.answers import AnswerSegment, AskResult, Citation, StageTimings
 from sage.domain.decision import Decision, ReasonCode, Status
 from sage.domain.errors import ConversationNotFoundError
 from sage.domain.evidence import Conflict, ResolutionStatus
@@ -115,17 +116,24 @@ class AnswerQuestion:
 
         result = self._finish(kb, frame, plan, retrieved, request)
         result = replace(result, conversation_id=conversation_id)
-        self._remember(conversation_id, resolved.effective_question, frame, result)
         pack = build_pack(kb, plan.matched, plan.primary, retrieved, self._pack_max)
         result = replace(
             result, confidence=confidence.score(kb, plan, result, _coverage(frame, pack))
         )
         total = guard_ms + retrieval_ms + decision_ms + result.timings_ms.generation
-        return _with_timings(result, total, guard_ms, retrieval_ms, decision_ms)
+        result = _with_timings(result, total, guard_ms, retrieval_ms, decision_ms)
+        self._remember(conversation_id, resolved.effective_question, alone, frame, result)
+        return result
 
     def _remember(
-        self, conversation_id: str, effective_question: str, frame: QueryFrame, result: AskResult
+        self,
+        conversation_id: str,
+        effective_question: str,
+        alone: QueryFrame,
+        frame: QueryFrame,
+        result: AskResult,
     ) -> None:
+        """Record the turn once the response is complete, so a reloaded thread shows it whole."""
         clarification = result.clarification
         state = ConversationState(
             effective_question=effective_question,
@@ -137,7 +145,12 @@ class AnswerQuestion:
             conversation_id,
             state,
             TurnRecord(
-                frame.question, result.status.value, result.reason_code.value, result.answer
+                frame.question,
+                result.status.value,
+                result.reason_code.value,
+                result.answer,
+                asked=alone.question,
+                payload=ask_result_to_payload(result),
             ),
         )
 
@@ -190,15 +203,17 @@ class AnswerQuestion:
             tuple(dict.fromkeys(pid for _, pids in sentences for pid in pids)), pack
         )
         answer = " ".join(text for text, _ in sentences)
+        citations = _citations(kb, ids)
         result = _result(
             request,
             Decision(Status.ANSWERED, reason, decision.detail, fact_keys=decision.fact_keys),
             answer,
-            _citations(kb, ids),
+            citations,
             _conflicts(kb, plan),
             plan.primary.state.basis_text if plan.primary else "",
             model=model,
         )
+        result = replace(result, segments=_segments(sentences, citations))
         return _with_generation(result, generation_ms)
 
     def _abstain(self, kb: Knowledge, plan: Plan, request: AskRequest) -> AskResult:
@@ -290,6 +305,21 @@ def _coverage(frame: QueryFrame, pack: Pack) -> float:
     for state in pack.facts:
         seen.update(tokens_of(f"{state.subject} {state.attribute} {state.basis_text}"))
     return sum(1 for t in frame.content if t in seen) / len(frame.content)
+
+
+def _segments(
+    sentences: Sequence[tuple[str, tuple[str, ...]]], citations: Sequence[Citation]
+) -> tuple[AnswerSegment, ...]:
+    """Each sentence with the positions of the final citations it relies on.
+
+    Built after outdated pages were dropped from the citations, so a sentence whose only source
+    was dropped keeps its text with no marker rather than pointing at a missing citation.
+    """
+    position = {c.passage_id: i for i, c in enumerate(citations)}
+    return tuple(
+        AnswerSegment(text, tuple(dict.fromkeys(position[p] for p in pids if p in position)))
+        for text, pids in sentences
+    )
 
 
 def _citations(kb: Knowledge, passage_ids: Sequence[str]) -> tuple[Citation, ...]:

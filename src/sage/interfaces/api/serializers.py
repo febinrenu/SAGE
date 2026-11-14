@@ -10,8 +10,24 @@ from typing import Any
 
 from rest_framework import serializers
 
-from sage.domain.answers import AskResult
-from sage.domain.evidence import Conflict
+from sage.application.answering.payload import ask_result_to_payload
+
+__all__ = [
+    "AnswerSegmentSerializer",
+    "AskOptionsSerializer",
+    "AskRequestSerializer",
+    "AskResponseSerializer",
+    "CitationSerializer",
+    "ClarificationSerializer",
+    "ConfidenceSerializer",
+    "ConflictSerializer",
+    "ConflictValueSerializer",
+    "ErrorBodySerializer",
+    "ErrorEnvelopeSerializer",
+    "StrictCharField",
+    "TimingsSerializer",
+    "ask_result_to_payload",
+]
 
 
 class StrictCharField(serializers.CharField):
@@ -82,6 +98,14 @@ class TimingsSerializer(serializers.Serializer[Any]):
     validation = serializers.IntegerField()
 
 
+class AnswerSegmentSerializer(serializers.Serializer[Any]):
+    text = serializers.CharField()
+    citation_indices = serializers.ListField(
+        child=serializers.IntegerField(min_value=0),
+        help_text="Indices into `citations` that this sentence relies on.",
+    )
+
+
 class AskResponseSerializer(serializers.Serializer[Any]):
     answer = serializers.CharField(allow_null=True)
     status = serializers.ChoiceField(choices=["answered", "abstained", "clarify", "refused"])
@@ -99,6 +123,12 @@ class AskResponseSerializer(serializers.Serializer[Any]):
     confidence = ConfidenceSerializer(allow_null=True, help_text="Additive.")
     timings_ms = TimingsSerializer(help_text="Additive.")
     warnings = serializers.ListField(child=serializers.CharField(), help_text="Additive.")
+    answer_segments = AnswerSegmentSerializer(
+        many=True,
+        allow_null=True,
+        help_text="Additive: the answer sentence by sentence with the citations each uses; "
+        "null unless the status is answered.",
+    )
 
 
 class ErrorBodySerializer(serializers.Serializer[Any]):
@@ -110,72 +140,3 @@ class ErrorBodySerializer(serializers.Serializer[Any]):
 
 class ErrorEnvelopeSerializer(serializers.Serializer[Any]):
     error = ErrorBodySerializer()
-
-
-def _conflict_payload(conflict: Conflict) -> dict[str, Any]:
-    return {
-        "doc_ids": list(conflict.doc_ids),
-        "resolution": conflict.resolution,
-        "fact_key": conflict.canonical_key,
-        "values": [{"value": v.value_text, "doc_ids": list(v.doc_ids)} for v in conflict.values],
-        "status": "resolved" if conflict.resolved else "unresolved",
-        "basis": conflict.basis,
-    }
-
-
-def ask_result_to_payload(result: AskResult) -> dict[str, Any]:
-    """Map the domain result to the JSON body. Pure, so contract tests need no HTTP."""
-    clarification = result.clarification
-    confidence = result.confidence
-    timings = result.timings_ms
-    payload: dict[str, Any] = {
-        "answer": result.answer,
-        "status": result.status.value,
-        "citations": [
-            {
-                "doc_id": c.doc_id,
-                "passage": c.passage,
-                "passage_id": c.passage_id,
-                "title": c.title,
-                "doc_type": c.doc_type,
-                "date": c.date.isoformat() if c.date else None,
-            }
-            for c in result.citations
-        ],
-        "conflicts": [_conflict_payload(c) for c in result.conflicts],
-        "reasoning_summary": result.reasoning_summary,
-        "model": result.model,
-        "latency_ms": result.latency_ms,
-        "request_id": result.request_id,
-        "conversation_id": result.conversation_id,
-        "reason_code": result.reason_code.value,
-        "clarification": (
-            None
-            if clarification is None
-            else {
-                "question": clarification.question,
-                "dimension": clarification.dimension,
-                "options": list(clarification.options),
-            }
-        ),
-        "confidence": (
-            None
-            if confidence is None
-            else {
-                "score": confidence.score,
-                "label": confidence.label.value,
-                "calibrated": confidence.calibrated,
-                "factors": dict(confidence.factors),
-            }
-        ),
-        "timings_ms": {
-            "guard": timings.guard,
-            "analysis": timings.analysis,
-            "retrieval": timings.retrieval,
-            "decision": timings.decision,
-            "generation": timings.generation,
-            "validation": timings.validation,
-        },
-        "warnings": list(result.warnings),
-    }
-    return payload

@@ -122,9 +122,13 @@ class OrmReadModels:
             }
             for t in conversation.turns.order_by("ordinal")
         ]
+        pending = conversation.pending_clarification or None
         return {
             "conversation_id": str(conversation.id),
             "created_at": conversation.created_at.isoformat(),
+            # Conditions the customer has established so far (they carry into follow-ups).
+            "bound_qualifiers": dict(conversation.bound_qualifiers or {}),
+            "pending_clarification": pending,
             "turns": turns,
         }
 
