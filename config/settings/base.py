@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "sage.infrastructure.persistence.apps.PersistenceConfig",
+    "sage.bootstrap",
 ]
 
 MIDDLEWARE = [

@@ -12,6 +12,8 @@ from pathlib import Path
 from sage.application.ports import (
     Clock,
     ContentCache,
+    DocumentParser,
+    DocumentRepository,
     Embedder,
     LLMProvider,
     PassageSource,
@@ -21,12 +23,16 @@ from sage.application.ports import (
 )
 from sage.bootstrap.config import SageConfig, load_config
 from sage.infrastructure.clock import SystemClock
+from sage.infrastructure.parsing.registry import default_parser
+from sage.infrastructure.persistence.repositories import DjangoDocumentRepository
 
 
 @dataclass
 class Container:
     config: SageConfig
     clock: Clock
+    parser: DocumentParser | None = None
+    documents: DocumentRepository | None = None
     cache: ContentCache | None = None
     embedder: Embedder | None = None
     passage_source: PassageSource | None = None
@@ -42,7 +48,12 @@ _container: Container | None = None
 
 def build_container(config_path: Path) -> Container:
     """Build the default container. Adapters are added here as their phases land."""
-    return Container(config=load_config(config_path), clock=SystemClock())
+    return Container(
+        config=load_config(config_path),
+        clock=SystemClock(),
+        parser=default_parser(),
+        documents=DjangoDocumentRepository(),
+    )
 
 
 def set_container(container: Container | None) -> None:

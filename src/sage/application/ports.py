@@ -14,6 +14,7 @@ from typing import Any, Literal, Protocol, runtime_checkable
 import numpy as np
 from numpy.typing import NDArray
 
+from sage.application.ingestion.report import IngestionReport
 from sage.domain.answers import AskResult
 from sage.domain.documents import ParsedDocument
 
@@ -171,12 +172,34 @@ class PassageSource(Protocol):
 # --------------------------------------------------------------------------- persistence
 
 
-class DocumentRepository(Protocol):
-    def content_hash(self, doc_id: str) -> str | None: ...
+@dataclass(frozen=True, slots=True)
+class RawFile:
+    """One source file: a stable id (KB-relative path) and its exact bytes."""
 
-    def save_parsed(self, document: ParsedDocument) -> None: ...
+    doc_id: str
+    content: bytes
+
+
+class CorpusReader(Protocol):
+    def read_all(self) -> Iterable[RawFile]: ...
+
+
+class DocumentRepository(Protocol):
+    def content_hash(self, doc_id: str) -> str | None:
+        """SHA-256 of the stored source bytes, or None when the document is unknown."""
+        ...
+
+    def save_parsed(self, document: ParsedDocument) -> None:
+        """Insert or replace one document and all of its passages atomically."""
+        ...
 
     def doc_ids(self) -> list[str]: ...
+
+    def delete_documents(self, doc_ids: Sequence[str]) -> None: ...
+
+    def record_run(
+        self, report: IngestionReport, started_at: datetime, finished_at: datetime
+    ) -> None: ...
 
 
 # --------------------------------------------------------------------------- use cases

@@ -40,6 +40,9 @@ class Document(models.Model):
     reliability_beta = models.FloatField(default=1.0)
     staleness = models.FloatField(default=0.0)
     is_empty = models.BooleanField(default=False)
+    metadata = models.JSONField(default=dict)
+    hidden_spans = models.JSONField(default=list)
+    parse_warnings = models.JSONField(default=list)
     ingestion_run = models.ForeignKey(
         IngestionRun, null=True, blank=True, on_delete=models.SET_NULL, related_name="documents"
     )
