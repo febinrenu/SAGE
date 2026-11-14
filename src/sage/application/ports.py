@@ -1,0 +1,204 @@
+"""Ports: the interfaces the application core depends on. Adapters live in `infrastructure`.
+
+Frozen at `contracts-v1`. Device B implements the LLM, embedding, index and retrieval ports;
+Device A owns the parser, repository and use-case ports.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Literal, Protocol, runtime_checkable
+
+import numpy as np
+from numpy.typing import NDArray
+
+from sage.domain.answers import AskResult
+from sage.domain.documents import ParsedDocument
+
+# --------------------------------------------------------------------------- time and cache
+
+
+class Clock(Protocol):
+    def now(self) -> datetime: ...
+
+
+class ContentCache(Protocol):
+    """Content-addressed cache for ingest-time work. Keyed by (namespace, input hash)."""
+
+    def get(self, namespace: str, key: str) -> str | None: ...
+
+    def put(self, namespace: str, key: str, value: str) -> None: ...
+
+
+# --------------------------------------------------------------------------- LLM providers
+
+
+@dataclass(frozen=True, slots=True)
+class Message:
+    role: Literal["system", "user", "assistant"]
+    content: str
+
+
+@dataclass(frozen=True, slots=True)
+class Capabilities:
+    json_schema: bool
+    seed: bool
+    max_context: int
+
+
+@dataclass(frozen=True, slots=True)
+class LLMRequest:
+    """`stage` names the pipeline stage; it feeds cache keys and instrumentation."""
+
+    messages: tuple[Message, ...]
+    stage: str
+    json_schema: Mapping[str, Any] | None = None
+    temperature: float = 0.0
+    max_tokens: int = 1024
+    seed: int | None = 0
+    timeout_s: float = 30.0
+
+
+@dataclass(frozen=True, slots=True)
+class Usage:
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class LLMResponse:
+    text: str
+    parsed: Mapping[str, Any] | None
+    usage: Usage
+    latency_ms: int
+    finish_reason: str
+    provider: str
+    model: str
+    attempts: int = 1
+    fell_back_from: str | None = None
+
+
+class LLMProvider(Protocol):
+    """Raises only `sage.domain.errors.ProviderError` subclasses."""
+
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def model(self) -> str: ...
+
+    @property
+    def capabilities(self) -> Capabilities: ...
+
+    def generate(self, request: LLMRequest) -> LLMResponse: ...
+
+
+# --------------------------------------------------------------------------- parsing
+
+
+class DocumentParser(Protocol):
+    """Format-specific parser. `supports` sniffs bytes; the extension is only a hint."""
+
+    def supports(self, doc_id: str, raw: bytes) -> bool: ...
+
+    def parse(self, doc_id: str, raw: bytes) -> ParsedDocument: ...
+
+
+# --------------------------------------------------------------------------- retrieval
+
+
+@dataclass(frozen=True, slots=True)
+class IndexedText:
+    item_id: str
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
+class ScoredId:
+    item_id: str
+    score: float
+
+
+class Embedder(Protocol):
+    @property
+    def model_id(self) -> str: ...
+
+    @property
+    def dimension(self) -> int: ...
+
+    def embed(self, texts: Sequence[str]) -> NDArray[np.float32]:
+        """Return an (n, dimension) float32 matrix of L2-normalised vectors."""
+        ...
+
+
+class LexicalIndex(Protocol):
+    def build(self, items: Sequence[IndexedText]) -> None: ...
+
+    def search(self, query: str, k: int) -> list[ScoredId]:
+        """Best first; ties broken by `item_id` ascending so ordering is deterministic."""
+        ...
+
+
+class VectorIndex(Protocol):
+    def build(self, item_ids: Sequence[str], vectors: NDArray[np.float32]) -> None: ...
+
+    def search(self, vector: NDArray[np.float32], k: int) -> list[ScoredId]:
+        """Cosine similarity, best first; ties broken by `item_id` ascending."""
+        ...
+
+
+class Retriever(Protocol):
+    """Hybrid candidate generation over PUBLIC passages only (BM25 + dense, fused)."""
+
+    def retrieve(self, query: str, expansion_terms: Sequence[str], k: int) -> list[ScoredId]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class PublicPassage:
+    passage_id: str
+    doc_id: str
+    indexable_text: str
+
+
+class PassageSource(Protocol):
+    """Supplies passages for index building. Internal and quarantined text never appear."""
+
+    def iter_public_passages(self) -> Iterable[PublicPassage]: ...
+
+
+# --------------------------------------------------------------------------- persistence
+
+
+class DocumentRepository(Protocol):
+    def content_hash(self, doc_id: str) -> str | None: ...
+
+    def save_parsed(self, document: ParsedDocument) -> None: ...
+
+    def doc_ids(self) -> list[str]: ...
+
+
+# --------------------------------------------------------------------------- use cases
+
+
+@dataclass(frozen=True, slots=True)
+class AskRequest:
+    question: str
+    request_id: str
+    conversation_id: str | None = None
+    include_trace: bool = False
+    profile: str | None = None
+
+
+@runtime_checkable
+class QuestionAnswerer(Protocol):
+    """The single entry point behind POST /ask. Raises `NotReadyError` when the KB is not loaded."""
+
+    def ask(self, request: AskRequest) -> AskResult: ...
+
+
+class ReadinessProbe(Protocol):
+    def reasons_not_ready(self) -> tuple[str, ...]:
+        """Empty tuple means ready."""
+        ...

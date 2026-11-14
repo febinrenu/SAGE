@@ -1,0 +1,23 @@
+[importlinter]
+root_package = sage
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Layered architecture (interfaces and infrastructure are independent adapters)
+type = layers
+layers =
+    sage.bootstrap
+    sage.interfaces | sage.infrastructure
+    sage.application
+    sage.domain
+
+[importlinter:contract:domain-is-framework-free]
+name = Domain and application never import web or ORM frameworks
+type = forbidden
+source_modules =
+    sage.domain
+    sage.application
+forbidden_modules =
+    django
+    rest_framework
+    drf_spectacular

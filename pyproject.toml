@@ -1,0 +1,53 @@
+[project]
+name = "sage"
+version = "0.1.0"
+description = "Sage: a support agent that judges evidence before it answers"
+requires-python = ">=3.12,<3.13"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "."]
+extend-exclude = ["data", ".local", "src/sage/infrastructure/persistence/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "C4", "RUF", "PT"]
+ignore = [
+    "RUF012",  # Django Meta/class attributes are not mutable-default bugs
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311"]
+"config/settings/*.py" = ["S105"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+namespace_packages = true
+explicit_package_bases = true
+warn_unused_ignores = true
+check_untyped_defs = true
+no_implicit_optional = true
+exclude = ["^data/", "^\\.local/", "/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["sage.domain.*", "sage.application.*"]
+strict = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.dev"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["src/sage/domain", "src/sage/application"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
