@@ -13,10 +13,11 @@ from typing import Any, Literal, Protocol, runtime_checkable
 
 import numpy as np
 from numpy.typing import NDArray
+from pydantic import BaseModel
 
 from sage.application.ingestion.report import IngestionReport
 from sage.domain.answers import AskResult
-from sage.domain.documents import ParsedDocument
+from sage.domain.documents import DocumentUnderstanding, ParsedDocument
 
 # --------------------------------------------------------------------------- time and cache
 
@@ -94,6 +95,15 @@ class LLMProvider(Protocol):
     def capabilities(self) -> Capabilities: ...
 
     def generate(self, request: LLMRequest) -> LLMResponse: ...
+
+
+class StructuredGenerator(Protocol):
+    """Schema-validated generation (with one repair attempt). Raises `ProviderError` on failure."""
+
+    @property
+    def model_id(self) -> str: ...
+
+    def generate[M: BaseModel](self, request: LLMRequest, model_cls: type[M]) -> M: ...
 
 
 # --------------------------------------------------------------------------- parsing
@@ -224,4 +234,25 @@ class QuestionAnswerer(Protocol):
 class ReadinessProbe(Protocol):
     def reasons_not_ready(self) -> tuple[str, ...]:
         """Empty tuple means ready."""
+        ...
+
+
+class UnderstandingRepository(Protocol):
+    """Reads parsed documents and stores the understanding layer. Owned by the core."""
+
+    def load_documents(self) -> list[ParsedDocument]: ...
+
+    def save_understanding(self, results: Sequence[DocumentUnderstanding]) -> None:
+        """Replace all understanding for these documents, including quarantined spans."""
+        ...
+
+    def embedded_passages(self) -> dict[str, tuple[str, str]]:
+        """passage_id -> (model_id, content_hash) for stored passage embeddings."""
+        ...
+
+    def save_embeddings(
+        self,
+        items: Sequence[tuple[str, str, str, NDArray[np.float32]]],
+    ) -> None:
+        """Store (passage_id, model_id, content_hash, vector) rows."""
         ...

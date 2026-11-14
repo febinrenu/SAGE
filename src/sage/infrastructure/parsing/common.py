@@ -6,6 +6,7 @@ import hashlib
 import re
 from datetime import date
 
+from sage.domain.dates import parse_iso_date
 from sage.domain.documents import Passage, PassageKind
 
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
@@ -35,17 +36,6 @@ def normalise_newlines(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-def parse_iso_date(value: str) -> date | None:
-    """Parse a strict YYYY-MM-DD date. Returns None for anything that is not a real date."""
-    match = ISO_DATE.fullmatch(value.strip())
-    if match is None:
-        return None
-    try:
-        return date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
-    except ValueError:
-        return None
-
-
 def strip_list_marker(line: str) -> str:
     return _LIST_MARKER.sub("", line, count=1)
 
@@ -57,6 +47,17 @@ def line_offsets(text: str) -> list[int]:
         if char == "\n":
             offsets.append(index + 1)
     return offsets
+
+
+__all__ = [
+    "PassageBuilder",
+    "decode_text",
+    "line_offsets",
+    "normalise_newlines",
+    "parse_iso_date",
+    "sha256_hex",
+    "strip_list_marker",
+]
 
 
 class PassageBuilder:
