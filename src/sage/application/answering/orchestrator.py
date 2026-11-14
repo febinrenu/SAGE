@@ -9,7 +9,9 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 
+from sage.application.answering import confidence
 from sage.application.answering.compose import (
     Pack,
     build_pack,
@@ -91,6 +93,10 @@ class AnswerQuestion:
         decision_ms = lap()
 
         result = self._finish(kb, frame, plan, retrieved, request)
+        pack = build_pack(kb, plan.matched, plan.primary, retrieved, self._pack_max)
+        result = replace(
+            result, confidence=confidence.score(kb, plan, result, _coverage(frame, pack))
+        )
         total = guard_ms + retrieval_ms + decision_ms + result.timings_ms.generation
         return _with_timings(result, total, guard_ms, retrieval_ms, decision_ms)
 
@@ -259,8 +265,6 @@ def _result(
 
 
 def _with_generation(result: AskResult, generation_ms: int) -> AskResult:
-    from dataclasses import replace
-
     timings = replace(result.timings_ms, generation=generation_ms)
     return replace(result, timings_ms=timings)
 
@@ -268,8 +272,6 @@ def _with_generation(result: AskResult, generation_ms: int) -> AskResult:
 def _with_timings(
     result: AskResult, total: int, guard: int, retrieval: int, decision: int
 ) -> AskResult:
-    from dataclasses import replace
-
     timings = StageTimings(
         guard=guard,
         analysis=0,
