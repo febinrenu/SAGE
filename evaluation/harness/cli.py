@@ -216,9 +216,24 @@ def build_parser() -> argparse.ArgumentParser:
 def _make_target(args: argparse.Namespace) -> Target:
     if args.http:
         return HttpTarget.from_env(args.http, args.api_key_env)
+    # The answering provider is chosen by environment variable when the container is built, so
+    # the requested profile must be set before that, or --profile would only label the run.
+    os.environ["SAGE_ANSWER_LLM_PROFILE"] = args.profile
+    os.environ["SAGE_LLM_PROFILE"] = args.profile
     factory = load_factory(args.answerer_factory)
     ablation = configuration(args.ablation) if args.ablation else {}
     return InProcessTarget(factory(ablation))
+
+
+def profile_mismatch(profile: str, models: list[str]) -> str | None:
+    """A warning when a run labelled with a real model profile only saw non-model answers."""
+    non_model = {"extractive-fallback", "rule-based"}
+    if profile == "extractive" or not models or set(models) - non_model:
+        return None
+    return (
+        f"Profile {profile!r} was requested but every response came from "
+        f"{', '.join(sorted(models))}: no language model answered. Check the provider keys."
+    )
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -257,6 +272,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     )
     summary = write_outputs(out_dir, rows, config)
     overall = summary["overall"]
+    warning = profile_mismatch(args.profile, summary["models"])
+    if warning:
+        print(f"WARNING: {warning}", file=sys.stderr)
     print(f"\nWrote {out_dir}")
     print(
         f"status accuracy {overall['status_accuracy']:.1%}, "

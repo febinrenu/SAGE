@@ -2,12 +2,14 @@
 # variable that holds each key. Select a profile with SAGE_LLM_PROFILE
 # (ingestion: SAGE_INGEST_LLM_PROFILE, answering: SAGE_ANSWER_LLM_PROFILE).
 # Model IDs and limits change; confirm with `llm_ping` before a long run.
+# A provider marked `optional` is used when its key is set and skipped when it is not.
 
 providers:
   gemini:
     kind: openai_compatible
     base_url: https://generativelanguage.googleapis.com/v1beta/openai
     api_key_env: GEMINI_API_KEY  # pragma: allowlist secret
+    optional: true
     model: gemini-2.5-flash
     capabilities: {json_schema: true, seed: false, max_context: 1000000}
     retry: {max_attempts: 3, base_delay_s: 1.0}
@@ -27,12 +29,13 @@ providers:
     kind: openai_compatible
     base_url: https://integrate.api.nvidia.com/v1
     api_key_env: NVIDIA_API_KEY  # pragma: allowlist secret
-    # Many catalogue models are retired or not enabled for a free key; this one answered
-    # quickly and honoured a JSON schema when probed. Re-check with `llm_ping` before a long run.
-    model: openai/gpt-oss-20b
+    optional: true  # the runtime fallback when Groq's free-tier quota runs out
+    # Chosen by probing the account on 2026-11-14: most listed models answer 404 for it, and
+    # this one returned valid schema-constrained JSON in about 3 seconds.
+    model: nvidia/nemotron-3-ultra-550b-a55b
     capabilities: {json_schema: true, seed: false, max_context: 128000}
-    retry: {max_attempts: 2, base_delay_s: 1.0}
-    rate_limit: {rpm: 30, tpm: 60000}
+    retry: {max_attempts: 3, base_delay_s: 1.0}
+    rate_limit: {rpm: 20}
     breaker: {failure_threshold: 3, reset_after_s: 30}
   ollama:
     kind: openai_compatible
@@ -44,9 +47,9 @@ providers:
     kind: extractive
 
 profiles:
-  hosted-primary: [gemini, groq, extractive]
-  groq: [groq, extractive]
-  groq-nvidia: [groq, nvidia, extractive]   # NVIDIA only when Groq is unavailable or limited
+  hosted-primary: [gemini, groq, nvidia, extractive]
+  groq: [groq, nvidia, extractive]
+  nvidia: [nvidia, extractive]
   local: [ollama, extractive]
   extractive: [extractive]
   test: []   # built in code with FakeProvider

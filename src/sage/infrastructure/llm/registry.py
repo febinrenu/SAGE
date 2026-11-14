@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import Mapping
 from pathlib import Path
@@ -23,6 +24,8 @@ from .openai_compatible import OpenAICompatibleProvider
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[4] / "config" / "providers.yaml"
 
+
+log = logging.getLogger("sage.llm")
 
 _CAPS_DEFAULT = {"json_schema": False, "seed": False, "max_context": 4096}
 
@@ -59,7 +62,23 @@ def build_profile(
     members = config["profiles"].get(profile)
     if not members:
         raise ConfigError(f"unknown or empty profile {profile!r}")
-    providers = [_build_provider(n, config["providers"], env) for n in members]
+    defs = config["providers"]
+    providers: list[LLMProvider] = []
+    skipped: list[str] = []
+    for name in members:
+        try:
+            providers.append(_build_provider(name, defs, env))
+        except ConfigError:
+            # An optional provider without a key is left out; anything else is a real error.
+            if not defs.get(name, {}).get("optional"):
+                raise
+            skipped.append(name)
+            log.info("optional provider %s skipped: no key configured", name)
+    if skipped and all(isinstance(p, ExtractiveProvider) for p in providers):
+        raise ConfigError(
+            f"profile {profile!r} has no usable language model: "
+            f"no key configured for {', '.join(skipped)}"
+        )
     chain: LLMProvider = providers[0] if len(providers) == 1 else FallbackChain(providers)
     return Instrumented(chain)
 

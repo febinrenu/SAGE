@@ -645,6 +645,7 @@
     - not available
     - isn't supported
     - is not supported
+    - 'no'
   acceptable_citation_docs:
   - sdk-php.md
   required_citation_docs_any:

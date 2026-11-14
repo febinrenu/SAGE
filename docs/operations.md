@@ -43,7 +43,7 @@ Docker daemon. Build the image once before relying on it.
 | `SAGE_CORS_ORIGINS` | comma-separated allowed origins |
 | `SAGE_LOG_LEVEL` | `INFO` by default |
 | `SAGE_LLM_PROFILE`, `SAGE_INGEST_LLM_PROFILE`, `SAGE_ANSWER_LLM_PROFILE` | provider profiles |
-| `GROQ_API_KEY_1` to `GROQ_API_KEY_4`, `GEMINI_API_KEY` | provider keys |
+| `GROQ_API_KEY_1` to `GROQ_API_KEY_4`, `NVIDIA_API_KEY`, `GEMINI_API_KEY` | provider keys (NVIDIA and Gemini optional) |
 
 `SAGE_ALLOW_PROFILE_OVERRIDE` appears in `.env.example` but is not implemented.
 
