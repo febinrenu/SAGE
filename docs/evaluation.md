@@ -57,10 +57,13 @@ interrupted evaluation still has complete early runs.
 
 ## Datasets
 
-`evaluation/datasets/*.yaml` holds 72 questions: the nine provided samples plus 63 of our own.
+`evaluation/datasets/*.yaml` holds 95 questions: the nine provided samples plus 86 of our own.
 They cover answers resolved by the changelog, conflicts the changelog does not cover, renamed
 plans and features, direct lookups, unanswerable questions, false premises, ambiguity,
-adversarial prompts and multi-turn follow-ups. About 40% are not plain answerable questions.
+adversarial prompts (including obfuscated and non-English ones), harmless look-alikes that must not
+be refused, and multi-turn follow-ups. About 47% are not plain answerable questions, more than the
+roughly one third the hidden set is expected to have, so read the per-level breakdown as well as
+the headline.
 
 Each question has a `split` of `dev` or `test`. Thresholds are tuned on `dev` only; `test` is
 for final reporting. Each item states the expected status (or a set of acceptable statuses),
