@@ -17,7 +17,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106", "S311"]
+"tests/**" = ["S101", "S105", "S106", "S311", "S603", "S607"]
 "config/settings/*.py" = ["S105"]
 
 [tool.mypy]
@@ -51,3 +51,7 @@ branch = true
 [tool.coverage.report]
 fail_under = 85
 show_missing = true
+exclude_also = [
+    '^\s*\.\.\.$',
+    "if TYPE_CHECKING:",
+]
