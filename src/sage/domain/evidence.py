@@ -24,6 +24,7 @@ class ResolutionStatus(StrEnum):
     RESOLVED_BY_RECENCY_AND_SUPPORT = "resolved_by_recency_and_support"
     CONSENSUS = "consensus"
     SINGLE_SOURCE = "single_source"
+    PER_ENTITY = "per_entity"
     UNRESOLVED = "unresolved"
     REMOVED = "removed"
     DEPRECATED = "deprecated"

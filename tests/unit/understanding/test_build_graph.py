@@ -277,9 +277,13 @@ def test_a_removal_marks_claims_about_the_removed_item_not_its_whole_area() -> N
         r.src_claim_id for r in graph.relations if r.relation_type is RelationType.SUPERSEDED_BY
     }
     assert superseded == {"about"}
-    removed = [s for s in graph.fact_states if s.status is ResolutionStatus.REMOVED]
-    assert len(removed) == 1
-    assert "removed on 2026-01-15" in removed[0].basis_text
+    removed = {
+        s.canonical_key: s for s in graph.fact_states if s.status is ResolutionStatus.REMOVED
+    }
+    assert set(removed) == {"key-g-x-all", "key-g-rm-all"}  # the guide's key, and the event itself
+    assert "removed on 2026-01-15" in removed["key-g-rm-all"].basis_text
+    assert removed["key-g-x-all"].superseded_claim_ids == ("about",)
+    assert state(graph, "key-g-y-all").status is ResolutionStatus.SINGLE_SOURCE  # untouched
 
 
 def test_deprecation_is_a_status_not_a_supersession() -> None:
@@ -329,3 +333,86 @@ def test_scores_fall_back_from_document_to_type_to_the_prior() -> None:
     graph = build(claims, [], info)
     assert all(u.adjudicated == 0 for u in graph.doc_updates.values())
     assert state(graph, "key-g-n-all").status is ResolutionStatus.UNRESOLVED
+
+
+def test_a_page_the_changelog_outdated_cannot_win_on_recency() -> None:
+    removal = event(
+        "9", "2026-01-15", None, None, kind=ChangeKind.REMOVED, group="g-rm",
+        subject="API", attribute="/v1/charges",
+    )  # fmt: skip
+    claims = [
+        claim("old", "guide.md", "primary way", "2024-01-01", group="g-s", subject="v1 charges",
+              attribute="status"),
+        claim("forum", "forum.txt", "still works fine", "2026-03-01", group="g-s",
+              subject="v1 charges", attribute="status"),
+    ]  # fmt: skip
+    info = docs(("guide.md", REF, "2024-01-01", None), ("forum.txt", FORUM, "2026-03-01", None))
+    graph = build(claims, [removal], info)
+    fact = state(graph, "key-g-s-all")
+    assert fact.status is ResolutionStatus.REMOVED  # the newer forum post does not rescue it
+    assert fact.current_value is None
+    assert set(fact.superseded_claim_ids) == {"old", "forum"}
+    assert "forum.txt" in fact.basis_text
+    assert any(r.relation_type is RelationType.STALE_ASSERTION for r in graph.relations)
+    conflict = next(c for c in graph.conflicts if c.canonical_key == "key-g-s-all")
+    assert conflict.resolved
+    assert conflict.basis == "changelog"
+
+
+def test_one_value_per_page_across_many_pages_is_per_entity_not_a_conflict() -> None:
+    claims = [
+        claim(f"c{i}", f"page{i}.md", str(400 + i), "2026-01-01", group="g-code") for i in range(5)
+    ]
+    info = docs(*[(f"page{i}.md", REF, "2026-01-01", None) for i in range(5)])
+    graph = build(claims, [], info)
+    fact = state(graph, "key-g-code-all")
+    assert fact.status is ResolutionStatus.PER_ENTITY
+    assert fact.current_value is None
+    assert "different entity" in fact.basis_text
+    assert graph.conflicts == ()
+
+
+def test_a_real_three_way_disagreement_is_not_mistaken_for_per_entity() -> None:
+    claims = [
+        claim(f"c{i}", f"p{i}.md", f"{v} days", "2026-01-01") for i, v in enumerate((3, 5, 7))
+    ]
+    info = docs(*[(f"p{i}.md", REF, "2026-01-01", None) for i in range(3)])
+    assert state(build(claims, [], info), "key-g-fee-all").status is not ResolutionStatus.PER_ENTITY
+
+
+def test_a_missed_grouping_is_bridged_only_when_the_claim_states_an_event_value() -> None:
+    moved = event("1", "2026-04-15", "1%", "1.5%", group="g-events", subject="instant payout",
+                  attribute="fee")  # fmt: skip
+    linked = claim("fee-page", "fees.md", "1.5%", "2026-05-01", group="g-claims",
+                   subject="Instant payouts", attribute="percentage fee")  # fmt: skip
+    unrelated_value = claim("other", "x.md", "9%", "2026-05-01", group="g-other",
+                            subject="Instant payouts", attribute="percentage fee")  # fmt: skip
+    different_subject = claim("diff", "y.md", "1.5%", "2026-05-01", group="g-diff",
+                              subject="Card payments", attribute="fee")  # fmt: skip
+    info = docs(("fees.md", REF, "2026-05-01", None), ("x.md", REF, "2026-05-01", None),
+                ("y.md", REF, "2026-05-01", None))  # fmt: skip
+    graph = build([linked, unrelated_value, different_subject], [moved], info)
+    assert state(graph, "key-g-claims-all").status is ResolutionStatus.RESOLVED_BY_CHANGELOG
+    assert state(graph, "key-g-other-all").status is ResolutionStatus.SINGLE_SOURCE  # 9% never held
+    assert state(graph, "key-g-diff-all").status is ResolutionStatus.SINGLE_SOURCE  # other subject
+
+
+def test_a_removed_item_does_not_outdate_claims_that_merely_share_a_word() -> None:
+    removal = event(
+        "9", "2024-03-11", "3 per payment", None, kind=ChangeKind.REMOVED_FEATURE, group="g-rm",
+        subject="partial refunds", attribute="limit per payment",
+    )  # fmt: skip
+    claims = [
+        claim("a", "g.md", "a payment is a charge", "2024-01-01", group="g-p", subject="payments",
+              attribute="definition"),
+        claim("b", "p.md", "10 items", "2024-01-01", group="g-l", subject="limit",
+              attribute="maximum items"),
+        claim("c", "r.md", "up to 3", "2024-01-01", group="g-r", subject="limit per payment",
+              attribute="partial refunds"),
+    ]  # fmt: skip
+    info = docs(("g.md", REF, "2024-01-01", None), ("p.md", REF, "2024-01-01", None),
+                ("r.md", REF, "2024-01-01", None))  # fmt: skip
+    graph = build(claims, [removal], info)
+    assert state(graph, "key-g-p-all").status is ResolutionStatus.SINGLE_SOURCE
+    assert state(graph, "key-g-l-all").status is ResolutionStatus.SINGLE_SOURCE
+    assert state(graph, "key-g-r-all").status is ResolutionStatus.REMOVED  # the same item

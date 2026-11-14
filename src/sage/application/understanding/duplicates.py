@@ -27,6 +27,13 @@ def titles_overlap(a: str, b: str) -> bool:
     return bool(ta) and bool(tb) and (ta <= tb or tb <= ta)
 
 
+def token_overlap_ratio(a: str, b: str) -> float:
+    """Shared words as a fraction of all words in either name (Jaccard on stemmed tokens)."""
+    ta, tb = title_tokens(a), title_tokens(b)
+    union = ta | tb
+    return len(ta & tb) / len(union) if union else 0.0
+
+
 def cluster_duplicates(
     doc_ids: Sequence[str],
     titles: Mapping[str, str],
