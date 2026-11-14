@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+
+
+def env_list(name: str) -> list[str]:
+    """Comma-separated environment variable as a list; empty or unset gives []."""
+    return [item.strip() for item in os.environ.get(name, "").split(",") if item.strip()]
+
 
 # The application code lives in src/ (imported as `sage`).
 _SRC = str(BASE_DIR / "src")
@@ -22,8 +29,20 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "sage.interfaces.api.middleware.RequestIdMiddleware",
+    "sage.interfaces.api.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "sage.interfaces.api.middleware.ApiGuardMiddleware",
+]
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {"context_processors": []},
+    }
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -54,6 +73,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [],
     "UNAUTHENTICATED_USER": None,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "sage.interfaces.api.errors.drf_exception_handler",
 }
 
 SPECTACULAR_SETTINGS = {
@@ -61,9 +81,16 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "A support agent that judges evidence before it answers.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "SWAGGER_UI_DIST": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14",
 }
 
 # Tunable thresholds (versioned in the repository, tuned on the dev split only).
 SAGE_CONFIG_PATH = BASE_DIR / "config" / "sage.yaml"
 SAGE_KB_DIR = BASE_DIR / "data" / "kb"
 SAGE_DERIVED_DIR = BASE_DIR / "data" / "derived"
+
+# API access control and throttling. Keys come from the environment (see dev/prod settings).
+SAGE_API_KEYS: list[str] = []
+SAGE_CORS_ORIGINS: list[str] = []
+SAGE_THROTTLE_ANON_PER_MIN = 60
+SAGE_THROTTLE_KEY_PER_MIN = 300

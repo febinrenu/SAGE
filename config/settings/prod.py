@@ -8,7 +8,7 @@ from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 from .base import *  # noqa: F403
-from .base import BASE_DIR
+from .base import BASE_DIR, env_list
 
 load_dotenv(BASE_DIR / ".env")
 
@@ -24,3 +24,8 @@ if not ALLOWED_HOSTS:
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+SAGE_API_KEYS = env_list("SAGE_API_KEYS")
+if not SAGE_API_KEYS:
+    raise ImproperlyConfigured("SAGE_API_KEYS must be set when running with production settings.")
+SAGE_CORS_ORIGINS = env_list("SAGE_CORS_ORIGINS")

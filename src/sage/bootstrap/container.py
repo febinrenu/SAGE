@@ -19,6 +19,7 @@ from sage.application.ports import (
     ReadinessProbe,
     Retriever,
 )
+from sage.application.read_models import PlatformCatalog, ReadModels
 from sage.bootstrap.config import SageConfig, load_config
 from sage.infrastructure.clock import SystemClock
 
@@ -35,6 +36,8 @@ class Container:
     answer_llm: LLMProvider | None = None
     readiness: ReadinessProbe | None = None
     answerer: QuestionAnswerer | None = None
+    reader: ReadModels | None = None
+    catalog: PlatformCatalog | None = None
 
 
 _container: Container | None = None
@@ -42,7 +45,19 @@ _container: Container | None = None
 
 def build_container(config_path: Path) -> Container:
     """Build the default container. Adapters are added here as their phases land."""
-    return Container(config=load_config(config_path), clock=SystemClock())
+    # Adapters that need Django are imported here, after the app registry is ready.
+    from sage.infrastructure.persistence.read_models import OrmReadModels
+    from sage.infrastructure.platform_catalog import FilePlatformCatalog
+
+    root = config_path.resolve().parent.parent
+    return Container(
+        config=load_config(config_path),
+        clock=SystemClock(),
+        reader=OrmReadModels(),
+        catalog=FilePlatformCatalog(
+            root / "config" / "providers.yaml", root / "evaluation" / "results"
+        ),
+    )
 
 
 def set_container(container: Container | None) -> None:

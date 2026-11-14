@@ -5,16 +5,41 @@ from __future__ import annotations
 from django.conf import settings
 
 from sage.application.ports import QuestionAnswerer
-from sage.bootstrap.container import build_container, get_container, set_container
+from sage.application.read_models import PlatformCatalog, ReadModels
+from sage.bootstrap.container import Container, build_container, get_container, set_container
 from sage.interfaces.api.urls import build_urlpatterns
 
+handler404 = "sage.interfaces.api.errors.not_found_handler"
+handler500 = "sage.interfaces.api.errors.server_error_handler"
 
-def _answerer() -> QuestionAnswerer | None:
+
+def _container() -> Container:
     container = get_container()
     if container is None:
         container = build_container(settings.SAGE_CONFIG_PATH)
         set_container(container)
-    return container.answerer
+    return container
 
 
-urlpatterns = build_urlpatterns(_answerer)
+def _answerer() -> QuestionAnswerer | None:
+    return _container().answerer
+
+
+def _reader() -> ReadModels | None:
+    return _container().reader
+
+
+def _catalog() -> PlatformCatalog | None:
+    return _container().catalog
+
+
+def _ready_reasons() -> tuple[str, ...]:
+    container = _container()
+    if container.readiness is not None:
+        return container.readiness.reasons_not_ready()
+    if container.answerer is None:
+        return ("answering pipeline not configured",)
+    return ()
+
+
+urlpatterns = build_urlpatterns(_answerer, _reader, _catalog, _ready_reasons)
