@@ -47,6 +47,15 @@ Docker daemon. Build the image once before relying on it.
 
 `SAGE_ALLOW_PROFILE_OVERRIDE` appears in `.env.example` but is not implemented.
 
+## Retrieval index
+
+The index is built in process on first use (or by the first call to `/api/v1/ready`) from the
+public passages in the database. BM25 is computed on the fly; passage embeddings come from a
+content-addressed cache under `data/derived/cache/`, so only text not seen before reaches the
+model. The first build on a fresh checkout embeds every passage (a minute or two on CPU);
+later builds reuse the cache. `/api/v1/ready` reports `no public passages are indexed; run
+ingestion first` until ingestion has run, and recovers by itself afterwards.
+
 ## Logs
 
 One JSON object per line on stderr, with `ts`, `level`, `logger`, `message` and, inside a

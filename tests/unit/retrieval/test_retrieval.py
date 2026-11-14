@@ -137,9 +137,14 @@ def test_rrf_empty() -> None:
     assert reciprocal_rank_fusion([]) == []
 
 
-def make_retriever(**kw: bool) -> HybridRetriever:
+def make_retriever(*, use_lexical: bool = True, use_dense: bool = True) -> HybridRetriever:
     retriever = HybridRetriever(
-        Source(CORPUS), HashEmbedder(), Bm25Index(), NumpyVectorIndex(), **kw
+        Source(CORPUS),
+        HashEmbedder(),
+        Bm25Index(),
+        NumpyVectorIndex(),
+        use_lexical=use_lexical,
+        use_dense=use_dense,
     )
     retriever.build()
     return retriever

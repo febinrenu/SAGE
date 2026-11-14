@@ -12,13 +12,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sage.application.ports import QuestionAnswerer
+from sage.application.ports import QuestionAnswerer, Retriever
 
 from . import budget
 from .ablations import AnswererFactory, configuration
 from .gold import load_datasets
 from .metrics import Row, summarise
-from .report import render_report
+from .report import pct, render_report
+from .retrieval_eval import run_probes
+from .retrieval_eval import summarise as summarise_retrieval
 from .runner import build_config, load_rows, run_evaluation
 from .targets import HttpTarget, InProcessTarget, Target
 
@@ -73,6 +75,68 @@ def write_outputs(out_dir: Path, rows: list[Row], config: dict[str, Any]) -> dic
     return summary
 
 
+RETRIEVAL_ABLATIONS = ("hybrid", "bm25-only", "dense-only")
+
+
+def retriever_for(ablation: str) -> Retriever:
+    """The real retrieval service over the stored public passages, for one ablation."""
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
+    import django
+
+    django.setup()
+    from django.conf import settings
+
+    from sage.bootstrap.config import load_config
+    from sage.bootstrap.retrieval import build_retrieval
+    from sage.infrastructure.cache.content_cache import FileContentCache
+    from sage.infrastructure.embeddings.cached import CachedEmbedder
+    from sage.infrastructure.embeddings.fastembed_embedder import FastembedEmbedder
+    from sage.infrastructure.persistence.contextual_source import DjangoContextualPassageSource
+
+    setting = configuration(ablation)
+    config = load_config(settings.SAGE_CONFIG_PATH)
+    cache = FileContentCache(settings.BASE_DIR / "data" / "derived" / "cache")
+    return build_retrieval(
+        DjangoContextualPassageSource(),
+        CachedEmbedder(FastembedEmbedder(), cache),
+        candidate_k=config.retrieval.candidate_k,
+        rrf_k=config.retrieval.rrf_k,
+        use_lexical=setting["use_lexical"],
+        use_dense=setting["use_dense"],
+    )
+
+
+def render_retrieval_report(results: dict[str, dict[str, Any]], note: str) -> str:
+    lines = ["# Retrieval ablation", ""]
+    if note:
+        lines += [f"{note}", ""]
+    lines += [
+        "| Configuration | k | Recall@k | Source coverage | Stale + current both | MRR |",
+        "|---|---|---|---|---|---|",
+    ]
+    for name, r in results.items():
+        mrr = "n/a" if r["mean_reciprocal_rank"] is None else f"{r['mean_reciprocal_rank']:.3f}"
+        lines.append(
+            f"| {name} | {r['k']} | {pct(r['recall_at_k'])} | {pct(r['mean_source_coverage'])} | "
+            f"{pct(r['stale_and_current_both_retrieved'])} | {mrr} |"
+        )
+    lines += ["", "## Misses (no required source in the top k)", ""]
+    for name, r in results.items():
+        lines.append(f"- **{name}**: {', '.join(r['misses']) or 'none'}")
+    lines += ["", "## Questions missing a current or a superseded source", ""]
+    for name, r in results.items():
+        lines.append(f"- **{name}**: {', '.join(r['missing_a_version']) or 'none'}")
+    lines += [
+        "",
+        "Recall is whether any required source document appears among the passages returned. "
+        "Source coverage is the share of all acceptable sources returned. Gold labels are "
+        "drafts subject to review, so a miss can be a labelling problem as well as a "
+        "retrieval one.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="evaluation.harness", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -97,6 +161,16 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--note", default="", help="free text, for example free-tier limits that applied"
     )
+
+    ret = sub.add_parser("retrieval", help="retrieval-only recall for each ablation")
+    ret.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    ret.add_argument("--k", type=int, default=12, help="passages per question (pack size)")
+    ret.add_argument("--ablations", default=",".join(RETRIEVAL_ABLATIONS))
+    ret.add_argument("--datasets", type=Path, default=DATASETS)
+    ret.add_argument(
+        "--out", type=Path, default=None, help="directory for report.md and summary.json"
+    )
+    ret.add_argument("--note", default="")
 
     rep = sub.add_parser("report", help="re-aggregate a run directory")
     rep.add_argument("run_dir", type=Path)
@@ -168,9 +242,36 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_retrieval(args: argparse.Namespace) -> int:
+    items = load_datasets(args.datasets, split=args.split)
+    names = [n.strip() for n in args.ablations.split(",") if n.strip()]
+    results: dict[str, dict[str, Any]] = {}
+    for name in names:
+        retriever = retriever_for(name)
+        results[name] = summarise_retrieval(run_probes(items, retriever, args.k), args.k)
+        print(
+            f"{name}: recall@{args.k} {pct(results[name]['recall_at_k'])}, "
+            f"stale+current {pct(results[name]['stale_and_current_both_retrieved'])}"
+        )
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "retrieval_summary.json").write_text(
+            json.dumps(results, indent=2, sort_keys=True), encoding="utf-8"
+        )
+        (args.out / "retrieval_report.md").write_text(
+            render_retrieval_report(results, args.note), encoding="utf-8"
+        )
+        print(f"Wrote {args.out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return cmd_run(args) if args.command == "run" else cmd_report(args)
+    if args.command == "run":
+        return cmd_run(args)
+    if args.command == "retrieval":
+        return cmd_retrieval(args)
+    return cmd_report(args)
 
 
 if __name__ == "__main__":

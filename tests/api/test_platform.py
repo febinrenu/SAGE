@@ -187,10 +187,17 @@ def test_ready_reports_pipeline_reasons_with_503() -> None:
 
 @pytest.mark.django_db
 def test_ready_is_200_when_everything_is_ready() -> None:
-    set_container(_container(readiness=_Readiness()))
+    set_container(_container(readiness=_Readiness(), answerer=_Boom()))
     response = Client().get("/api/v1/ready")
     assert response.status_code == 200
     assert response.json() == {"status": "ready", "checks": {"database": "ok", "pipeline": "ok"}}
+
+
+@pytest.mark.django_db
+def test_ready_needs_both_the_probe_and_the_answering_pipeline() -> None:
+    set_container(_container(readiness=_Readiness()))
+    reasons = Client().get("/api/v1/ready").json()["error"]["details"]["reasons"]
+    assert reasons == ["answering pipeline not configured"]
 
 
 @pytest.mark.django_db
