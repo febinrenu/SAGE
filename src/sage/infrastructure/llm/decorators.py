@@ -78,7 +78,7 @@ class Retrying(_Wrapper):
             except (ProviderAuthError, ProviderBadResponse):
                 raise
             except (ProviderRateLimited, ProviderTimeout, ProviderUnavailable) as exc:
-                if attempt >= self.max_attempts:
+                if attempt >= self.max_attempts or self._will_not_clear_in_time(exc):
                     raise
                 delay = self._delay(exc, attempt)
                 log.warning(
@@ -89,6 +89,18 @@ class Retrying(_Wrapper):
                     type(exc).__name__,
                 )
                 self._sleep(delay)
+
+    def _will_not_clear_in_time(self, exc: ProviderError) -> bool:
+        """A limit that resets in minutes (a daily quota) cannot be waited out by a short retry.
+
+        Sleeping and trying again only delays the caller, so fail at once and let the next
+        key or the fallback chain take over.
+        """
+        return (
+            isinstance(exc, ProviderRateLimited)
+            and exc.retry_after is not None
+            and exc.retry_after > self.max_delay_s
+        )
 
     def _delay(self, exc: ProviderError, attempt: int) -> float:
         if isinstance(exc, ProviderRateLimited) and exc.retry_after is not None:

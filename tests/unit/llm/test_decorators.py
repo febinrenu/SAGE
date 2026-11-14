@@ -191,3 +191,30 @@ def test_key_rotation_raises_when_every_key_fails_and_ignores_other_errors() -> 
 def test_key_rotation_requires_providers() -> None:
     with pytest.raises(ValueError, match="at least one"):
         KeyRotation([])
+
+
+def test_a_limit_that_resets_in_minutes_fails_at_once_instead_of_waiting() -> None:
+    clock = Clock()
+    fake = FakeProvider([ProviderRateLimited("daily quota", retry_after=600.0), "never reached"])
+    with pytest.raises(ProviderRateLimited):
+        Retrying(fake, max_delay_s=20.0, sleep=clock.sleep).generate(REQ)
+    assert len(fake.requests) == 1
+    assert clock.sleeps == []
+
+
+def test_a_short_limit_is_still_waited_out_and_retried() -> None:
+    clock = Clock()
+    fake = FakeProvider([ProviderRateLimited("per minute", retry_after=5.0), "ok"])
+    assert Retrying(fake, max_delay_s=20.0, sleep=clock.sleep).generate(REQ).text == "ok"
+    assert clock.sleeps == [5.0]
+
+
+def test_an_exhausted_key_hands_over_to_the_next_without_delay() -> None:
+    clock = Clock()
+    exhausted = Retrying(
+        FakeProvider([ProviderRateLimited("daily", retry_after=900.0)], name="k1"),
+        sleep=clock.sleep,
+    )
+    healthy = FakeProvider(["ok"], name="k2")
+    assert KeyRotation([exhausted, healthy]).generate(REQ).text == "ok"
+    assert clock.sleeps == []
