@@ -1,0 +1,41 @@
+# LLM provider profiles. No secrets here: api_key_env names the environment
+# variable that holds each key. Select a profile with SAGE_LLM_PROFILE
+# (ingestion: SAGE_INGEST_LLM_PROFILE, answering: SAGE_ANSWER_LLM_PROFILE).
+# Model IDs and limits change; confirm with `llm_ping` before a long run.
+
+providers:
+  gemini:
+    kind: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    model: gemini-2.5-flash
+    capabilities: {json_schema: true, seed: false, max_context: 1000000}
+    retry: {max_attempts: 3, base_delay_s: 1.0}
+    rate_limit: {rpm: 10, tpm: 250000}
+    breaker: {failure_threshold: 3, reset_after_s: 30}
+  groq:
+    kind: openai_compatible
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-120b
+    capabilities: {json_schema: true, seed: true, max_context: 128000}
+    retry: {max_attempts: 3, base_delay_s: 1.0}
+    rate_limit: {rpm: 25, tpm: 6000}
+    breaker: {failure_threshold: 3, reset_after_s: 30}
+  ollama:
+    kind: openai_compatible
+    base_url: http://localhost:11434/v1
+    model: qwen3:4b
+    capabilities: {json_schema: true, seed: true, max_context: 4096}
+    retry: {max_attempts: 2, base_delay_s: 0.5}
+  extractive:
+    kind: extractive
+
+profiles:
+  hosted-primary: [gemini, groq, extractive]
+  groq: [groq, extractive]
+  local: [ollama, extractive]
+  extractive: [extractive]
+  test: []   # built in code with FakeProvider
+
+default_profile: extractive

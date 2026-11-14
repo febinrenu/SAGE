@@ -28,3 +28,12 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Private working files
+.local/
+CLAUDE.md
+.claude/
+sage-private/
+*.prompt.md
+*PLAN*.md
+*_notes.md
