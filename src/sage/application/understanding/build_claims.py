@@ -21,6 +21,7 @@ from sage.application.understanding.claims import (
 )
 from sage.application.understanding.entities import AliasTable, build_alias_table
 from sage.application.understanding.layer import CanonicalGroup, ClaimLayer
+from sage.application.understanding.scope_inference import infer_scope
 from sage.domain.changes import ChangeEvent, UnparsedEntry
 from sage.domain.claims import Claim, EnumerationClaim, Qualifiers
 from sage.domain.documents import DocType
@@ -68,6 +69,7 @@ class BuildClaims:
         enumerations: list[EnumerationClaim] = []
         rejections: list[Rejection] = []
         entity_kinds: dict[str, str] = {}
+        entry_texts: dict[str, str] = {}
         numbers_total = numbers_covered = 0
 
         inputs = sorted(self._repository.load_extraction_inputs(), key=lambda i: i.document.doc_id)
@@ -76,6 +78,7 @@ class BuildClaims:
             doc_id = item.document.doc_id
             if item.doc_type is DocType.CHANGELOG:
                 log = interpret_changelog(self._generator, item.document, item.texts)
+                entry_texts.update(item.texts)
                 events.extend(log.events)
                 unparsed.extend(log.unparsed)
                 rejections.extend(log.rejections)
@@ -98,6 +101,7 @@ class BuildClaims:
         claims = [self._resolve_claim(c, aliases) for c in claims]
         events = [self._resolve_event(e, aliases) for e in events]
         claims, events, groups = self._assign_keys(claims, events)
+        events, groups = self._scope_events(claims, events, groups, entry_texts)
 
         layer = ClaimLayer(
             claims=tuple(claims),
@@ -171,6 +175,32 @@ class BuildClaims:
         self._model_splits = canonicalizer.model_splits
         self._fallback_splits = canonicalizer.fallback_splits
         return keyed_claims, keyed_events, groups
+
+    @staticmethod
+    def _scope_events(
+        claims: list[Claim],
+        events: list[ChangeEvent],
+        groups: dict[str, CanonicalGroup],
+        entry_texts: dict[str, str],
+    ) -> tuple[list[ChangeEvent], dict[str, CanonicalGroup]]:
+        """Give an event with no scope the audience its entry names, and re-key it accordingly."""
+        by_group: dict[str, list[Qualifiers]] = defaultdict(list)
+        for claim in claims:
+            if claim.group_id:
+                by_group[claim.group_id].append(claim.qualifiers)
+        scoped: list[ChangeEvent] = []
+        for event in events:
+            group = event.group_id or ""
+            scope = infer_scope(
+                event.scope, entry_texts.get(event.passage_id, ""), by_group.get(group, [])
+            )
+            if scope == event.scope or not event.canonical_key:
+                scoped.append(event)
+                continue
+            key = canonical_key(group, scope)
+            groups.setdefault(key, groups[event.canonical_key])
+            scoped.append(replace(event, scope=scope, canonical_key=key))
+        return scoped, groups
 
     @staticmethod
     def _entities(

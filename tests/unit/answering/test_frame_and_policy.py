@@ -196,3 +196,20 @@ def test_without_a_language_signal_unknown_words_are_still_flagged() -> None:
 
     bare = make_kb([], [], [passage("a.md#p001", "a.md", "Widgets are archived.")], {})
     assert "german" in analyse("What about german widgets?", bare).ungrounded
+
+
+def test_a_yes_no_question_over_an_unbound_condition_is_answered_not_clarified(
+    kb: Knowledge,
+) -> None:
+    result, frame = plan(kb, "Is the card fee 2% or 1%?", ["fees.md#p001"])
+    assert frame.polar
+    assert result.decision.status is Status.ANSWERED
+    assert result.primary is not None
+
+
+def test_only_questions_that_open_with_a_verb_are_yes_no_questions(kb: Knowledge) -> None:
+    assert analyse("Does Pro include SSO?", kb).polar
+    assert analyse("Can I issue a partial refund?", kb).polar
+    assert not analyse("What is the card fee?", kb).polar
+    assert not analyse("How long do payouts take?", kb).polar
+    assert not analyse("Isolation settings for webhooks", kb).polar  # 'is' prefix is not a verb

@@ -148,6 +148,14 @@ def select_primary(
         distinct_values = {
             value_signature(m.state.current_value) for m in siblings if m.state.current_value
         }
+        if unbound and len(distinct_values) > 1 and frame.polar:
+            # A yes/no question can be answered for each condition, so it is not worth a round
+            # trip: lead with the settled fact (the changelog's), else the best match.
+            settled = [
+                m for m in siblings if m.state.status is ResolutionStatus.RESOLVED_BY_CHANGELOG
+            ]
+            lead = max(settled, key=lambda m: m.score) if settled else top
+            return lead, None
         if unbound and len(distinct_values) > 1:
             for dimension in unbound:
                 options = sorted(

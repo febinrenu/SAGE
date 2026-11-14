@@ -5,7 +5,7 @@
 - Documents: 150 (144 dated, 6 undated, 2 internal)
 - Passages: 800; verified claims: 472; change events: 32; unparsed changelog entries: 0; aliases: 6
 - Document types: {'announcement': 3, 'changelog': 1, 'data_table': 1, 'exported_document': 2, 'forum_thread': 9, 'internal_note': 2, 'marketing_page': 1, 'reference_article': 116, 'regional_page': 15}
-- Fact states by status: {'consensus': 8, 'deprecated': 1, 'per_entity': 4, 'removed': 5, 'resolved_by_changelog': 41, 'resolved_by_recency_and_support': 12, 'single_source': 322, 'unresolved': 2}
+- Fact states by status: {'consensus': 8, 'deprecated': 1, 'per_entity': 4, 'removed': 5, 'resolved_by_changelog': 39, 'resolved_by_recency_and_support': 12, 'single_source': 323, 'unresolved': 2}
 
 ## Learned reliability by document type
 
@@ -19,13 +19,13 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | exported_document | 3 | 1 | 0.75 | 2 | 0.00 |
 | forum_thread | 3 | 3 | 0.50 | 6 | 1.00 |
 | marketing_page | 1 | 1 | 0.50 | 0 | 0.00 |
-| reference_article | 37 | 10 | 0.79 | 50 | 0.34 |
+| reference_article | 37 | 9 | 0.80 | 49 | 0.35 |
 | regional_page | 1 | 1 | 0.50 | 0 | 0.00 |
 
 ## Is the changelog a sound anchor?
 
 - The changelog is trusted as the timeline's anchor only if it is internally consistent and the newest dated pages agree with it. Timeline inconsistencies found: 0.
-- On 32 keys with a value timeline, the newest dated page states the changelog's current value for 20 (62%).
+- On 31 keys with a value timeline, the newest dated page states the changelog's current value for 20 (65%).
 
 ## Documents
 
@@ -177,7 +177,7 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | team-security.md | reference_article | 2025-06-30 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | test-mode-guide.md | reference_article | 2024-11-20 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | test-mode.md | reference_article | 2024-11-05 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| two-factor-authentication.md | reference_article | 2024-02-09 | labelled_last_updated | public | - | 0.33 | 0.00 | - |
+| two-factor-authentication.md | reference_article | 2024-02-09 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | webhooks-faq.md | reference_article | 2025-08-25 | labelled_last_updated | public | - | 0.33 | 0.00 | - |
 | webhooks-guide.md | reference_article | 2025-08-18 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | webhooks-legacy-signatures.md | reference_article | - | none | public | - | 0.50 | 1.00 | 2024-06-30 |
@@ -206,7 +206,6 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **payouts / fee** (plan=Scale) - `resolved_by_changelog`: The changelog records that fee changed to 1.5% on 2026-04-15 (previously 1%). Pages stating the earlier value are out of date: blog-instant-payouts.html.
 - **signature / algorithm** (no conditions) - `resolved_by_changelog`: The changelog records that signature algorithm changed to HMAC-SHA256 on 2024-06-30 (previously SHA-1). Pages stating the earlier value are out of date: webhooks-legacy-signatures.md.
 - **subscription trial / maximum duration** (no conditions) - `resolved_by_changelog`: The changelog records that maximum trial length changed to 30 days on 2025-11-03 (previously 14).
-- **two-factor authentication / requirement** (role=team_member) - `resolved_by_changelog`: The changelog records that two-factor authentication requirement changed to mandatory on 2025-06-01.
 - **API requests / rate limit** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.
 - **API requests / rate limit** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.75) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.
 - **fee / card payment fee** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 1.9% + €0.20 in fees-pricing.md, plan-limits.csv; 2.2% + €0.25 per card payment in fees-and-plans-2023.md.
@@ -221,7 +220,7 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **support / first response time** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.
 - **refund / API endpoint** (no conditions) - `single_source`: 1 independent source(s) agree. Stated: POST /v2/refunds in refunds-issue.md. Pages the changelog has outdated and which were not counted: api-v1-charges-guide.md.
 - **VAT / calculation basis** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.00). Stated: full new plan price in forum-vat-on-upgrades.txt; prorated net amount in forum-vat-on-upgrades.txt.
-- **verification / duration** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.19). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.
+- **verification / duration** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.20). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.
 
 ## Undated documents
 

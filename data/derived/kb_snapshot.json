@@ -15278,7 +15278,7 @@
       "inferred_date_upper_bound": null,
       "reliability": {
         "alpha": 1.0,
-        "beta": 2.0
+        "beta": 1.0
       },
       "staleness": 0.0,
       "stated_date": "2024-02-09",
@@ -16204,7 +16204,7 @@
     },
     {
       "attribute": "two-factor authentication requirement",
-      "canonical_key": "3040e97fa2824202",
+      "canonical_key": "d9e0ca4d345ecf22",
       "effective_date": "2025-06-01",
       "group_id": "75eb1c9d0b57",
       "kind": "changed",
@@ -16222,7 +16222,12 @@
       "old_value": null,
       "old_value_text": null,
       "passage_id": "changelog.md#p012",
-      "scope": [],
+      "scope": [
+        [
+          "role",
+          "team_admin"
+        ]
+      ],
       "subject": "Security",
       "sunset_date": null
     },
@@ -18137,25 +18142,6 @@
       "subject": "Paperkite plan"
     },
     {
-      "attribute": "two-factor authentication requirement",
-      "basis": "The changelog records that two-factor authentication requirement changed to mandatory on 2025-06-01.",
-      "canonical_key": "3040e97fa2824202",
-      "confidence": 0.9,
-      "current_value": {
-        "boolean": true,
-        "currency": null,
-        "high": null,
-        "kind": "boolean",
-        "low": null,
-        "number": null,
-        "text": "mandatory",
-        "unit": null
-      },
-      "qualifiers": [],
-      "status": "resolved_by_changelog",
-      "subject": "Security"
-    },
-    {
       "attribute": "window",
       "basis": "1 independent source(s) agree. Stated: 60 days in method-achdebit.md.",
       "canonical_key": "30558bac6e6db57b",
@@ -18258,17 +18244,17 @@
     },
     {
       "attribute": "requirement",
-      "basis": "The changelog records that two-factor authentication requirement changed to mandatory on 2025-06-01.",
+      "basis": "1 independent source(s) agree. Stated: optional in two-factor-authentication.md.",
       "canonical_key": "3274377335100bc6",
-      "confidence": 0.85,
+      "confidence": 0.6,
       "current_value": {
-        "boolean": true,
+        "boolean": false,
         "currency": null,
         "high": null,
         "kind": "boolean",
         "low": null,
         "number": null,
-        "text": "mandatory",
+        "text": "optional",
         "unit": null
       },
       "qualifiers": [
@@ -18277,7 +18263,7 @@
           "team_member"
         ]
       ],
-      "status": "resolved_by_changelog",
+      "status": "single_source",
       "subject": "two-factor authentication"
     },
     {
@@ -19136,7 +19122,7 @@
       "attribute": "rate limit",
       "basis": "the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.",
       "canonical_key": "497bf0a05565b6fd",
-      "confidence": 0.8332543483639604,
+      "confidence": 0.8332310611424775,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19275,7 +19261,7 @@
       "attribute": "card payment fee",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 1.9% + €0.20 in fees-pricing.md, plan-limits.csv; 2.2% + €0.25 per card payment in fees-and-plans-2023.md.",
       "canonical_key": "4d77f10453a4fb1a",
-      "confidence": 0.8952717141127109,
+      "confidence": 0.8932380773143114,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -20882,7 +20868,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv, support-sla.md; 72 hours in support-response-times.md.",
       "canonical_key": "7f541be3a9590743",
-      "confidence": 0.8948582638018505,
+      "confidence": 0.894583240307524,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21432,7 +21418,7 @@
       "attribute": "rate limit",
       "basis": "the winning value has the stronger independent support (margin 0.75) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.",
       "canonical_key": "8bfe0d30ca8fad45",
-      "confidence": 0.8770180836734514,
+      "confidence": 0.8763093051658128,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21564,7 +21550,7 @@
     },
     {
       "attribute": "duration",
-      "basis": "sources disagree and the margin is too small (margin 0.19). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.",
+      "basis": "sources disagree and the margin is too small (margin 0.20). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.",
       "canonical_key": "8ecf31ad89d11d0c",
       "confidence": 0.0,
       "current_value": null,
@@ -21916,7 +21902,7 @@
       "attribute": "duration",
       "basis": "the winning value has the stronger independent support (margin 0.80) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
       "canonical_key": "9ad9ed07c4c002b4",
-      "confidence": 0.8980409167437202,
+      "confidence": 0.8999933102085211,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22146,7 +22132,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.",
       "canonical_key": "9f7199dc86fbe302",
-      "confidence": 0.8948582638018505,
+      "confidence": 0.894583240307524,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -24065,7 +24051,7 @@
       "attribute": "card payment fee",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 1.5% + €0.15 in fees-pricing.md, plan-limits.csv; 1.7% + €0.20 per card payment in fees-and-plans-2023.md.",
       "canonical_key": "de24f63ddfc5caa1",
-      "confidence": 0.8952717141127109,
+      "confidence": 0.8932380773143114,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -25407,12 +25393,12 @@
       "staleness": 0.0
     },
     {
-      "adjudicated": 50,
+      "adjudicated": 49,
       "alpha": 37.0,
-      "beta": 10.0,
+      "beta": 9.0,
       "id": "reference_article",
       "scope": "doc_type",
-      "staleness": 0.34
+      "staleness": 0.3469387755102041
     },
     {
       "adjudicated": 0,
@@ -25787,14 +25773,6 @@
       "alpha": 2.0,
       "beta": 1.0,
       "id": "team-security.md",
-      "scope": "document",
-      "staleness": 0.0
-    },
-    {
-      "adjudicated": 1,
-      "alpha": 1.0,
-      "beta": 2.0,
-      "id": "two-factor-authentication.md",
       "scope": "document",
       "staleness": 0.0
     },

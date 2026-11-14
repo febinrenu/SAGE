@@ -253,6 +253,7 @@ class QueryFrame:
     restricted: str | None  # why the request itself is restricted, if it is
     redacted: bool = False
     procedural: bool = False
+    polar: bool = False  # a yes/no question, which can be answered per condition
     extra: dict[str, str] = field(default_factory=dict)
 
 
@@ -260,6 +261,11 @@ def redact_card_numbers(text: str) -> tuple[str, bool]:
     """Card-number-like digit runs never reach a log or a model."""
     cleaned, count = _CARD_NUMBER.subn("[card number removed]", text)
     return cleaned, count > 0
+
+
+_POLAR = re.compile(
+    r"^(?:is|are|was|were|does|do|did|can|could|will|would|must|should|has|have)\s", re.I
+)
 
 
 def sanitise(text: str) -> str:
@@ -327,6 +333,7 @@ def analyse(question: str, kb: Knowledge) -> QueryFrame:
         expansion_terms=tuple(sorted(terms)),
         future=future,
         restricted=restricted,
+        polar=bool(_POLAR.match(clean.strip())),
         redacted=redacted,
         procedural=bool(_PROCEDURAL.search(clean)),
     )
