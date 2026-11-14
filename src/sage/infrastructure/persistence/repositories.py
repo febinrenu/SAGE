@@ -2,14 +2,30 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 
+import numpy as np
 from django.db import transaction
+from numpy.typing import NDArray
 
 from sage.application.ingestion.report import IngestionReport
-from sage.domain.documents import ParsedDocument
-from sage.infrastructure.persistence.models import Document, IngestionRun, Passage
+from sage.application.ports import PublicPassage
+from sage.domain.documents import (
+    DocumentUnderstanding,
+    HiddenLocation,
+    HiddenSpan,
+    ParsedDocument,
+    PassageKind,
+)
+from sage.domain.documents import Passage as Passage_
+from sage.infrastructure.persistence.models import (
+    Document,
+    IngestionRun,
+    Passage,
+    PassageEmbedding,
+    QuarantinedSpan,
+)
 
 
 class DjangoDocumentRepository:
@@ -76,3 +92,125 @@ class DjangoDocumentRepository:
             warnings=[{"doc_id": doc, "message": msg} for doc, msg in report.warnings]
             + [{"doc_id": doc, "message": f"FAILED: {msg}"} for doc, msg in report.failed],
         )
+
+
+class DjangoUnderstandingRepository:
+    """Reads parsed documents back from the store and writes the understanding layer."""
+
+    def load_documents(self) -> list[ParsedDocument]:
+        documents: list[ParsedDocument] = []
+        for row in Document.objects.prefetch_related("passages").order_by("doc_id"):
+            passages = tuple(
+                Passage_(
+                    passage_id=p.passage_id,
+                    doc_id=row.doc_id,
+                    ordinal=p.ordinal,
+                    kind=PassageKind(p.kind),
+                    heading_path=tuple(p.heading_path),
+                    text=p.text,
+                    indexable_text=p.indexable_text,
+                    char_start=p.char_start,
+                    char_end=p.char_end,
+                    content_hash=p.content_hash,
+                    author=p.author,
+                    posted_at=p.posted_at,
+                    entry_date=p.entry_date,
+                )
+                for p in sorted(row.passages.all(), key=lambda x: x.ordinal)
+            )
+            documents.append(
+                ParsedDocument(
+                    doc_id=row.doc_id,
+                    title=row.title,
+                    format=row.format,
+                    canonical_text=row.canonical_text,
+                    passages=passages,
+                    content_hash=row.content_hash,
+                    raw_text=row.raw_text,
+                    hidden_spans=tuple(
+                        HiddenSpan(HiddenLocation(s["location"]), s["text"])
+                        for s in row.hidden_spans
+                    ),
+                    metadata=dict(row.metadata),
+                    warnings=tuple(row.parse_warnings),
+                )
+            )
+        return documents
+
+    def save_understanding(self, results: Sequence[DocumentUnderstanding]) -> None:
+        with transaction.atomic():
+            for result in results:
+                date = result.date
+                Document.objects.filter(doc_id=result.doc_id).update(
+                    doc_type=result.doc_type.value,
+                    doc_type_conf=result.doc_type_confidence,
+                    doc_type_features=dict(result.doc_type_features),
+                    doc_type_rationale=result.doc_type_rationale,
+                    stated_date=date.stated_date,
+                    date_source=date.source.value,
+                    date_conf=date.confidence,
+                    is_dated=date.is_dated,
+                    inferred_date_upper_bound=date.inferred_upper_bound,
+                    audience=result.audience.value,
+                    sensitivity_evidence={
+                        "markers": list(result.sensitivity_evidence),
+                        "effective_dates": [d.isoformat() for d in date.effective_dates],
+                    },
+                    topic_label=result.topic_label,
+                    duplicate_cluster_id=result.duplicate_cluster_id,
+                )
+                QuarantinedSpan.objects.filter(document_id=result.doc_id).delete()
+                QuarantinedSpan.objects.bulk_create(
+                    [
+                        QuarantinedSpan(
+                            document_id=result.doc_id,
+                            passage_id=f.passage_id,
+                            span_text=f.span_text,
+                            location=f.location,
+                            detector=f.detector,
+                            score=f.score,
+                            reason=f.reason,
+                        )
+                        for f in result.findings
+                    ]
+                )
+                for passage in Passage.objects.filter(document_id=result.doc_id):
+                    text = result.indexable_text.get(passage.passage_id, passage.text)
+                    if passage.indexable_text != text:
+                        passage.indexable_text = text
+                        passage.save(update_fields=["indexable_text"])
+
+    def embedded_passages(self) -> dict[str, tuple[str, str]]:
+        return {
+            pid: (model, digest)
+            for pid, model, digest in PassageEmbedding.objects.values_list(
+                "passage_id", "model_id", "content_hash"
+            )
+        }
+
+    def save_embeddings(self, items: Sequence[tuple[str, str, str, NDArray[np.float32]]]) -> None:
+        with transaction.atomic():
+            for passage_id, model_id, digest, vector in items:
+                PassageEmbedding.objects.update_or_create(
+                    passage_id=passage_id,
+                    defaults={
+                        "model_id": model_id,
+                        "dim": int(vector.shape[0]),
+                        "vector": vector.astype(np.float32).tobytes(),
+                        "content_hash": digest,
+                    },
+                )
+
+
+class DjangoPassageSource:
+    """Public, non-empty indexable passages only: internal documents never reach an index."""
+
+    def iter_public_passages(self) -> Iterable[PublicPassage]:
+        rows = (
+            Passage.objects.filter(document__audience="public")
+            .exclude(indexable_text="")
+            .order_by("passage_id")
+            .values_list("passage_id", "document_id", "indexable_text")
+        )
+        for passage_id, doc_id, text in rows:
+            yield PublicPassage(passage_id=passage_id, doc_id=doc_id, indexable_text=text)

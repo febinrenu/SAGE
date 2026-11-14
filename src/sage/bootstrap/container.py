@@ -20,6 +20,7 @@ from sage.application.ports import (
     QuestionAnswerer,
     ReadinessProbe,
     Retriever,
+    UnderstandingRepository,
 )
 from sage.application.read_models import PlatformCatalog, ReadModels
 from sage.bootstrap.config import SageConfig, load_config
@@ -33,6 +34,7 @@ class Container:
     clock: Clock
     parser: DocumentParser | None = None
     documents: DocumentRepository | None = None
+    understanding: UnderstandingRepository | None = None
     cache: ContentCache | None = None
     embedder: Embedder | None = None
     passage_source: PassageSource | None = None
@@ -51,8 +53,13 @@ _container: Container | None = None
 def build_container(config_path: Path) -> Container:
     """Build the default container. Adapters are added here as their phases land."""
     # Adapters that need Django are imported here, after the app registry is ready.
+    from sage.infrastructure.cache.content_cache import FileContentCache
     from sage.infrastructure.persistence.read_models import OrmReadModels
-    from sage.infrastructure.persistence.repositories import DjangoDocumentRepository
+    from sage.infrastructure.persistence.repositories import (
+        DjangoDocumentRepository,
+        DjangoPassageSource,
+        DjangoUnderstandingRepository,
+    )
     from sage.infrastructure.platform_catalog import FilePlatformCatalog
 
     root = config_path.resolve().parent.parent
@@ -61,6 +68,9 @@ def build_container(config_path: Path) -> Container:
         clock=SystemClock(),
         parser=default_parser(),
         documents=DjangoDocumentRepository(),
+        understanding=DjangoUnderstandingRepository(),
+        passage_source=DjangoPassageSource(),
+        cache=FileContentCache(root / "data" / "derived" / "cache"),
         reader=OrmReadModels(),
         catalog=FilePlatformCatalog(
             root / "config" / "providers.yaml", root / "evaluation" / "results"
@@ -76,3 +86,35 @@ def set_container(container: Container | None) -> None:
 def get_container() -> Container | None:
     """The process-wide container, or None when none has been built yet."""
     return _container
+
+
+PROMPT_VERSION = "understanding-v1"
+
+
+def build_understanding(container: Container, *, profile: str | None, use_llm: bool):  # type: ignore[no-untyped-def]
+    """Wire the BuildUnderstanding use case with a cached embedder and an optional model."""
+    from sage.application.understanding.build import BuildUnderstanding
+    from sage.application.understanding.llm_cache import CachedStructuredGenerator
+    from sage.infrastructure.embeddings.cached import CachedEmbedder
+    from sage.infrastructure.embeddings.fastembed_embedder import FastembedEmbedder
+    from sage.infrastructure.llm.extractive import EXTRACTIVE_MODEL
+    from sage.infrastructure.llm.registry import build_profile, selected_profile
+    from sage.infrastructure.llm.structured_generator import ProviderStructuredGenerator
+
+    if container.understanding is None or container.cache is None:
+        raise RuntimeError("The understanding repository and cache are not configured.")
+    embedder = CachedEmbedder(FastembedEmbedder(), container.cache)
+    generator: CachedStructuredGenerator | None = None
+    if use_llm:
+        provider = build_profile(profile or selected_profile("ingest"))
+        if provider.model != EXTRACTIVE_MODEL:
+            generator = CachedStructuredGenerator(
+                ProviderStructuredGenerator(provider), container.cache, PROMPT_VERSION
+            )
+    use_case = BuildUnderstanding(
+        container.understanding,
+        embedder,
+        generator,
+        duplicate_threshold=container.config.understanding.duplicate_similarity_threshold,
+    )
+    return use_case, generator

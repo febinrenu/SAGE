@@ -136,3 +136,37 @@ class DocumentProfile:
     reliability_alpha: float
     reliability_beta: float
     staleness: float
+
+
+@dataclass(frozen=True, slots=True)
+class QuarantineFinding:
+    """A span judged to be an instruction aimed at an AI or an unsafe request.
+
+    `passage_id` is None for non-visible spans (comments, scripts, hidden elements).
+    """
+
+    doc_id: str
+    passage_id: str | None
+    span_text: str
+    location: str
+    detector: str
+    score: float
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentUnderstanding:
+    """Everything Checkpoint 1 learns about one document before claims are extracted."""
+
+    doc_id: str
+    doc_type: DocType
+    doc_type_confidence: float
+    doc_type_rationale: str
+    doc_type_features: Mapping[str, object]
+    audience: Audience
+    sensitivity_evidence: tuple[str, ...]
+    date: DateInfo
+    topic_label: str
+    duplicate_cluster_id: str | None
+    findings: tuple[QuarantineFinding, ...]
+    indexable_text: Mapping[str, str]

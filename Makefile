@@ -8,12 +8,13 @@ BOOT_PYTHON ?= python3.12
 VENV_PY := .venv/bin/python
 endif
 
-.PHONY: help setup migrate ingest serve test lint format typecheck contracts audit verify-kb eval check
+.PHONY: help setup migrate ingest understand serve test lint format typecheck contracts audit verify-kb eval check
 
 help:
 	@echo "setup      create .venv (Python 3.12) and install dependencies"
 	@echo "migrate    apply database migrations"
 	@echo "ingest     parse data/kb into documents and passages"
+	@echo "understand build the source-quality layer for ingested documents"
 	@echo "serve      run the development server"
 	@echo "test       run the test suite with coverage"
 	@echo "lint       ruff lint and format check"
@@ -35,6 +36,9 @@ migrate:
 
 ingest: migrate
 	$(VENV_PY) manage.py ingest_kb
+
+understand: ingest
+	$(VENV_PY) manage.py build_understanding
 
 serve: migrate
 	$(VENV_PY) manage.py runserver
