@@ -53,10 +53,38 @@ def test_no_ignored_or_secret_files_are_tracked(repo_root: Path) -> None:
     assert not offenders, offenders
 
 
-def test_planning_and_tool_files_are_not_tracked(repo_root: Path) -> None:
-    tracked = [f.lower() for f in _git_files(repo_root)]
-    banned_names = ("claude.md", ".claude/", "master_implementation_prompt")
-    assert not [f for f in tracked if any(b in f for b in banned_names)]
+ALLOWED_TOP_LEVEL = {
+    ".env.example",
+    ".gitattributes",
+    ".github",
+    ".gitignore",
+    ".importlinter",
+    ".pre-commit-config.yaml",
+    ".secrets.baseline",
+    "Dockerfile",
+    "Makefile",
+    "README.md",
+    "config",
+    "data",
+    "docker-compose.yml",
+    "docs",
+    "evaluation",
+    "manage.py",
+    "pyproject.toml",
+    "requirements-dev.txt",
+    "requirements.txt",
+    "src",
+    "tests",
+}
+
+
+def test_only_expected_top_level_paths_are_tracked(repo_root: Path) -> None:
+    """Planning notes, assistant folders and scratch files must never be committed.
+
+    An allowlist catches any stray top-level path without having to name it.
+    """
+    top_level = {f.split("/", 1)[0] for f in _git_files(repo_root)}
+    assert top_level <= ALLOWED_TOP_LEVEL, sorted(top_level - ALLOWED_TOP_LEVEL)
 
 
 def test_src_never_imports_the_evaluation_package(repo_root: Path) -> None:
