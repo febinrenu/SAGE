@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import Iterable, Sequence
 from datetime import datetime
 
@@ -9,6 +10,7 @@ import numpy as np
 from django.db import transaction
 from numpy.typing import NDArray
 
+from sage.application.answering.conversation import ConversationState, TurnRecord
 from sage.application.answering.knowledge import KnowledgeData, KnowledgePassage, tokens_of
 from sage.application.ingestion.report import IngestionReport
 from sage.application.ports import PublicPassage
@@ -496,3 +498,53 @@ class DjangoKnowledgeRepository:
         ):
             internal.update(tokens_of(text))
         return KnowledgeData(passages, enumerations, frozenset(internal))
+
+
+class DjangoConversationStore:
+    """Conversation state and a redacted record of every turn, keyed by conversation id."""
+
+    @staticmethod
+    def _uuid(conversation_id: str) -> uuid.UUID | None:
+        try:
+            return uuid.UUID(conversation_id)
+        except ValueError:
+            return None
+
+    def get(self, conversation_id: str) -> ConversationState | None:
+        key = self._uuid(conversation_id)
+        row = m.Conversation.objects.filter(pk=key).first() if key else None
+        if row is None:
+            return None
+        pending = row.pending_clarification or {}
+        return ConversationState(
+            effective_question=row.last_question,
+            bound=dict(row.bound_qualifiers),
+            pending_dimension=pending.get("dimension"),
+            pending_options=tuple(pending.get("options", ())),
+        )
+
+    def save(self, conversation_id: str, state: ConversationState, turn: TurnRecord) -> None:
+        key = self._uuid(conversation_id)
+        if key is None:
+            return
+        pending = (
+            {"dimension": state.pending_dimension, "options": list(state.pending_options)}
+            if state.pending_dimension
+            else None
+        )
+        with transaction.atomic():
+            row, _ = m.Conversation.objects.update_or_create(
+                pk=key,
+                defaults={
+                    "last_question": state.effective_question,
+                    "bound_qualifiers": dict(state.bound),
+                    "pending_clarification": pending,
+                },
+            )
+            m.Turn.objects.create(
+                conversation=row,
+                ordinal=row.turns.count() + 1,
+                question_redacted=turn.question,
+                response={"reason_code": turn.reason_code, "answer": turn.answer},
+                status=turn.status,
+            )

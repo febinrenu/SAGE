@@ -116,7 +116,10 @@ def _build_answerer(
     from sage.infrastructure.llm.extractive import EXTRACTIVE_MODEL
     from sage.infrastructure.llm.registry import ConfigError, build_profile, selected_profile
     from sage.infrastructure.llm.structured_generator import ProviderStructuredGenerator
-    from sage.infrastructure.persistence.repositories import DjangoKnowledgeRepository
+    from sage.infrastructure.persistence.repositories import (
+        DjangoConversationStore,
+        DjangoKnowledgeRepository,
+    )
 
     config = container.config
     graph, retriever = container.graph, container.retriever
@@ -152,6 +155,7 @@ def _build_answerer(
         generator=generator,
         candidate_k=config.retrieval.candidate_k,
         pack_max_passages=config.retrieval.pack_max_passages,
+        conversations=DjangoConversationStore(),
     )
 
 

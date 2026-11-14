@@ -241,6 +241,7 @@ class Conversation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     pending_clarification = models.JSONField(null=True, blank=True)
     bound_qualifiers = models.JSONField(default=dict)
+    last_question = models.TextField(blank=True, default="")
 
 
 class Turn(models.Model):
