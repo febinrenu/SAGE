@@ -1321,10 +1321,10 @@
     {
       "asserted_at": "2025-10-18",
       "attribute": "currency",
-      "canonical_key": "4c50c675d01351e7",
+      "canonical_key": "bd95c7e590155fb9",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "f98b3b73b14a",
+      "group_id": "554c0f2ad49e",
       "passage_id": "country-at.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -1405,10 +1405,10 @@
     {
       "asserted_at": "2025-10-25",
       "attribute": "applicable",
-      "canonical_key": "85b2d4fa6964683d",
+      "canonical_key": "e5d4bd84210158f4",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "8b6df761bc3b",
+      "group_id": "4ddd499fb422",
       "passage_id": "country-au.html#p004",
       "polarity": "negated",
       "qualifiers": [
@@ -1685,10 +1685,10 @@
     {
       "asserted_at": "2025-10-09",
       "attribute": "currency",
-      "canonical_key": "0caadc46e7de65ae",
+      "canonical_key": "f475d2021e538848",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "f98b3b73b14a",
+      "group_id": "554c0f2ad49e",
       "passage_id": "country-de.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -1853,10 +1853,10 @@
     {
       "asserted_at": "2025-10-21",
       "attribute": "currency",
-      "canonical_key": "f876d4eedfaea5ee",
+      "canonical_key": "88a142ef127cbcae",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "f98b3b73b14a",
+      "group_id": "554c0f2ad49e",
       "passage_id": "country-fi.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -1965,10 +1965,10 @@
     {
       "asserted_at": "2025-10-15",
       "attribute": "currency",
-      "canonical_key": "09d619791664bf50",
+      "canonical_key": "f6f32914a669a46a",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "f98b3b73b14a",
+      "group_id": "554c0f2ad49e",
       "passage_id": "country-ie.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -2133,10 +2133,10 @@
     {
       "asserted_at": "2025-10-16",
       "attribute": "currency",
-      "canonical_key": "15f3369d3d78b6e0",
+      "canonical_key": "5dae2a50e977d8e6",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "f98b3b73b14a",
+      "group_id": "554c0f2ad49e",
       "passage_id": "country-pl.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -7127,10 +7127,10 @@
     {
       "asserted_at": "2026-02-08",
       "attribute": "currencies",
-      "canonical_key": "3061c64f7f35a3f8",
+      "canonical_key": "4fc829708ebc3d96",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "8230ec68603c",
+      "group_id": "89d9aa116549",
       "passage_id": "method-applepay.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -7603,10 +7603,10 @@
     {
       "asserted_at": "2026-02-12",
       "attribute": "supported currencies",
-      "canonical_key": "23607753d64d08ba",
+      "canonical_key": "a4ee004ec80a88e4",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "1150628084f0",
+      "group_id": "89d9aa116549",
       "passage_id": "method-ideal.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -7771,10 +7771,10 @@
     {
       "asserted_at": "2026-02-10",
       "attribute": "supported currency",
-      "canonical_key": "272403f90cc97d30",
+      "canonical_key": "0c5829b2f0b7bee4",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "dd722138a9b5",
+      "group_id": "6c3751297db8",
       "passage_id": "method-sepadirectdebit.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -9495,10 +9495,10 @@
     {
       "asserted_at": "2026-04-25",
       "attribute": "rate",
-      "canonical_key": "de24f63ddfc5caa1",
+      "canonical_key": "f884ab86a23fdff8",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "7eb5ef98bd8f",
+      "group_id": "b0f6ea360ecf",
       "passage_id": "pricing-overview.html#p006",
       "polarity": "affirmed",
       "qualifiers": [
@@ -9592,10 +9592,10 @@
     {
       "asserted_at": "2023-11-07",
       "attribute": "refund period",
-      "canonical_key": "400691bbf31252b2",
+      "canonical_key": "694937d9225a3824",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "c8334804129b",
+      "group_id": "3ce6840dd8bc",
       "passage_id": "refund-partial-guide.md#p002",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -11537,10 +11537,10 @@
     {
       "asserted_at": "2025-12-02",
       "attribute": "application base",
-      "canonical_key": "28ce3c05451fcbbd",
+      "canonical_key": "75e8ff13bed15e30",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "3c45aa58e5cc",
+      "group_id": "47911b63baf0",
       "passage_id": "tax-eu-vat.md#p003",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -14317,7 +14317,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -14337,7 +14337,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -14357,7 +14357,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -14377,7 +14377,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -14397,7 +14397,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -14417,7 +14417,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -14457,7 +14457,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -14497,7 +14497,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -14797,10 +14797,10 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
-      "staleness": 0.0,
+      "staleness": 1.0,
       "stated_date": "2023-11-07",
       "title": "How to issue a partial refund",
       "topic": "Payments: How to issue a partial refund"
@@ -14837,7 +14837,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -15807,6 +15807,39 @@
       "sunset_date": null
     },
     {
+      "attribute": "card refund window",
+      "canonical_key": "694937d9225a3824",
+      "effective_date": "2024-03-11",
+      "group_id": "3ce6840dd8bc",
+      "kind": "changed",
+      "new_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "duration",
+        "low": null,
+        "number": "4.32E+3",
+        "text": "180 days",
+        "unit": "hour"
+      },
+      "new_value_text": "180 days",
+      "old_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "duration",
+        "low": null,
+        "number": "2.16E+3",
+        "text": "90 days",
+        "unit": "hour"
+      },
+      "old_value_text": "90 days",
+      "passage_id": "changelog.md#p019",
+      "scope": [],
+      "subject": "refunds",
+      "sunset_date": null
+    },
+    {
       "attribute": "signature algorithm",
       "canonical_key": "39238dbaad68adf1",
       "effective_date": "2024-06-30",
@@ -15862,6 +15895,65 @@
       "scope": [],
       "subject": "webhooks",
       "sunset_date": null
+    },
+    {
+      "attribute": "processing fees",
+      "canonical_key": "1b0ea7d3d7bb2740",
+      "effective_date": "2024-07-01",
+      "group_id": "bebb1e343ed2",
+      "kind": "changed",
+      "new_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "no longer returned",
+        "unit": null
+      },
+      "new_value_text": "no longer returned",
+      "old_value": null,
+      "old_value_text": null,
+      "passage_id": "changelog.md#p017",
+      "scope": [],
+      "subject": "Refunds",
+      "sunset_date": null
+    },
+    {
+      "attribute": null,
+      "canonical_key": "ab439b2086222a92",
+      "effective_date": "2024-10-14",
+      "group_id": "76580802bcaa",
+      "kind": "launched",
+      "new_value": null,
+      "new_value_text": null,
+      "old_value": null,
+      "old_value_text": null,
+      "passage_id": "changelog.md#p016",
+      "scope": [
+        [
+          "plan",
+          "Pro"
+        ]
+      ],
+      "subject": "instant payouts",
+      "sunset_date": null
+    },
+    {
+      "attribute": null,
+      "canonical_key": "b1a42f3e277dbf6d",
+      "effective_date": "2025-01-15",
+      "group_id": "bc6177a2d310",
+      "kind": "deprecated",
+      "new_value": null,
+      "new_value_text": null,
+      "old_value": null,
+      "old_value_text": null,
+      "passage_id": "changelog.md#p015",
+      "scope": [],
+      "subject": "API endpoint `/v1/charges",
+      "sunset_date": "2026-01-15"
     },
     {
       "attribute": null,
@@ -16725,9 +16817,9 @@
     },
     {
       "attribute": "window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in method-applepay.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "0426054c3ec10e47",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -16744,7 +16836,7 @@
           "Apple Pay"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
     },
     {
@@ -16926,9 +17018,9 @@
     },
     {
       "attribute": "refund window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in method-twint.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "095400d46f58068d",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -16945,32 +17037,8 @@
           "TWINT"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
-    },
-    {
-      "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in country-ie.html.",
-      "canonical_key": "09d619791664bf50",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "eur",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Ireland"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "settlement"
     },
     {
       "attribute": "",
@@ -17059,9 +17127,9 @@
       "subject": "card number"
     },
     {
-      "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in country-de.html.",
-      "canonical_key": "0caadc46e7de65ae",
+      "attribute": "supported currency",
+      "basis": "1 independent source(s) agree. Stated: EUR in method-sepadirectdebit.md.",
+      "canonical_key": "0c5829b2f0b7bee4",
       "confidence": 0.6,
       "current_value": {
         "boolean": null,
@@ -17075,12 +17143,12 @@
       },
       "qualifiers": [
         [
-          "country",
-          "Germany"
+          "payment_method",
+          "SEPA Direct Debit"
         ]
       ],
       "status": "single_source",
-      "subject": "settlement"
+      "subject": "currency"
     },
     {
       "attribute": "minimum version",
@@ -17356,30 +17424,6 @@
       "subject": "VAT rate"
     },
     {
-      "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: PLN in country-pl.html.",
-      "canonical_key": "15f3369d3d78b6e0",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "pln",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Poland"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "settlement"
-    },
-    {
       "attribute": "target",
       "basis": "1 independent source(s) agree. Stated: 1 hour in support-sla.md.",
       "canonical_key": "16511230282f99d2",
@@ -17459,6 +17503,25 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "webhook"
+    },
+    {
+      "attribute": "processing fees",
+      "basis": "The changelog records that processing fees changed to no longer returned on 2024-07-01.",
+      "canonical_key": "1b0ea7d3d7bb2740",
+      "confidence": 0.9,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "no longer returned",
+        "unit": null
+      },
+      "qualifiers": [],
+      "status": "resolved_by_changelog",
+      "subject": "Refunds"
     },
     {
       "attribute": "automatic sending",
@@ -17652,30 +17715,6 @@
       "subject": "fees"
     },
     {
-      "attribute": "supported currencies",
-      "basis": "1 independent source(s) agree. Stated: EUR in method-ideal.md.",
-      "canonical_key": "23607753d64d08ba",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "eur",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "payment_method",
-          "iDEAL"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "payment method"
-    },
-    {
       "attribute": "`/v1/charges`",
       "basis": "The changelog records that API was removed_feature on 2026-01-15.",
       "canonical_key": "2365cb1302f6f93f",
@@ -17711,9 +17750,9 @@
     },
     {
       "attribute": "window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in method-googlepay.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "26057921ac9ee1b7",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -17730,7 +17769,7 @@
           "Google Pay"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
     },
     {
@@ -17758,32 +17797,8 @@
       "subject": "subscriptions"
     },
     {
-      "attribute": "supported currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in method-sepadirectdebit.md.",
-      "canonical_key": "272403f90cc97d30",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "eur",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "payment_method",
-          "SEPA Direct Debit"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "currency"
-    },
-    {
       "attribute": "calculation basis",
-      "basis": "sources disagree and the margin is too small (margin 0.20). Stated: full new plan price in forum-vat-on-upgrades.txt; net, prorated amount in tax-eu-vat.md; prorated net amount in forum-vat-on-upgrades.txt.",
+      "basis": "sources disagree and the margin is too small (margin 0.00). Stated: full new plan price in forum-vat-on-upgrades.txt; prorated net amount in forum-vat-on-upgrades.txt.",
       "canonical_key": "28ce3c05451fcbbd",
       "confidence": 0.0,
       "current_value": null,
@@ -18163,30 +18178,6 @@
       ],
       "status": "single_source",
       "subject": "refund"
-    },
-    {
-      "attribute": "currencies",
-      "basis": "1 independent source(s) agree. Stated: card currencies in method-applepay.md.",
-      "canonical_key": "3061c64f7f35a3f8",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "card currencies",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "payment_method",
-          "Apple Pay"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "supported currencies"
     },
     {
       "attribute": "currency",
@@ -18643,25 +18634,6 @@
       ],
       "status": "single_source",
       "subject": "payment method"
-    },
-    {
-      "attribute": "refund period",
-      "basis": "1 independent source(s) agree. Stated: 90 days in refund-partial-guide.md.",
-      "canonical_key": "400691bbf31252b2",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "duration",
-        "low": null,
-        "number": "2.16E+3",
-        "text": "90 days",
-        "unit": "hour"
-      },
-      "qualifiers": [],
-      "status": "single_source",
-      "subject": "card payments"
     },
     {
       "attribute": "prefix",
@@ -19164,7 +19136,7 @@
       "attribute": "rate limit",
       "basis": "the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.",
       "canonical_key": "497bf0a05565b6fd",
-      "confidence": 0.8333380200113581,
+      "confidence": 0.8332543483639604,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19252,30 +19224,6 @@
       "subject": "subscriptions"
     },
     {
-      "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in country-at.html.",
-      "canonical_key": "4c50c675d01351e7",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "eur",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Austria"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "settlement"
-    },
-    {
       "attribute": "minimum version",
       "basis": "1 independent source(s) agree. Stated: 1.4 in integration-pipedrive.md.",
       "canonical_key": "4c9912eac3fe6b79",
@@ -19325,9 +19273,9 @@
     },
     {
       "attribute": "card payment fee",
-      "basis": "the winning value has the stronger independent support (margin 0.80) and is stated by the most recent dated source. Stated: 1.9% + €0.20 in fees-pricing.md, plan-limits.csv; 2.2% + €0.25 per card payment in fees-and-plans-2023.md.",
+      "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 1.9% + €0.20 in fees-pricing.md, plan-limits.csv; 2.2% + €0.25 per card payment in fees-and-plans-2023.md.",
       "canonical_key": "4d77f10453a4fb1a",
-      "confidence": 0.9021733259461349,
+      "confidence": 0.8952717141127109,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19413,6 +19361,30 @@
       "qualifiers": [],
       "status": "resolved_by_changelog",
       "subject": "dispute fee"
+    },
+    {
+      "attribute": "currencies",
+      "basis": "1 independent source(s) agree. Stated: card currencies in method-applepay.md.",
+      "canonical_key": "4fc829708ebc3d96",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "card currencies",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "payment_method",
+          "Apple Pay"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "supported currencies"
     },
     {
       "attribute": "frequency",
@@ -19870,6 +19842,30 @@
       "subject": "live chat"
     },
     {
+      "attribute": "currency",
+      "basis": "1 independent source(s) agree. Stated: PLN in country-pl.html.",
+      "canonical_key": "5dae2a50e977d8e6",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "pln",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Poland"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "settlement"
+    },
+    {
       "attribute": "server touch",
       "basis": "1 independent source(s) agree. Stated: never in compliance.md.",
       "canonical_key": "5e67c3ec0da5be66",
@@ -20096,9 +20092,9 @@
     },
     {
       "attribute": "window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in method-eps.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "655d572dcfed372e",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -20115,7 +20111,7 @@
           "EPS"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
     },
     {
@@ -20246,6 +20242,25 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "payout schedule"
+    },
+    {
+      "attribute": "refund period",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days). Pages stating the earlier value are out of date: refund-partial-guide.md.",
+      "canonical_key": "694937d9225a3824",
+      "confidence": 0.85,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "duration",
+        "low": null,
+        "number": "4.32E+3",
+        "text": "180 days",
+        "unit": "hour"
+      },
+      "qualifiers": [],
+      "status": "resolved_by_changelog",
+      "subject": "card payments"
     },
     {
       "attribute": "determination",
@@ -20539,6 +20554,25 @@
       "subject": "cancellation"
     },
     {
+      "attribute": "application base",
+      "basis": "1 independent source(s) agree. Stated: net, prorated amount in tax-eu-vat.md.",
+      "canonical_key": "75e8ff13bed15e30",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "net, prorated amount",
+        "unit": null
+      },
+      "qualifiers": [],
+      "status": "single_source",
+      "subject": "VAT"
+    },
+    {
       "attribute": "opening condition",
       "basis": "1 independent source(s) agree. Stated: cardholder challenges a payment with their bank in disputes.md.",
       "canonical_key": "76012533e0793b47",
@@ -20822,9 +20856,9 @@
     },
     {
       "attribute": "window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in method-bancontact.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "7d735d05ec9c4e95",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -20841,14 +20875,14 @@
           "Bancontact"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
     },
     {
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv, support-sla.md; 72 hours in support-response-times.md.",
       "canonical_key": "7f541be3a9590743",
-      "confidence": 0.8958644890745733,
+      "confidence": 0.8948582638018505,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21103,30 +21137,6 @@
       "subject": "evidence submission"
     },
     {
-      "attribute": "applicable",
-      "basis": "1 independent source(s) agree. Stated: does not apply in country-au.html.",
-      "canonical_key": "85b2d4fa6964683d",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "does not apply",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Australia"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "VAT"
-    },
-    {
       "attribute": "currency",
       "basis": "1 independent source(s) agree. Stated: EUR in country-it.html.",
       "canonical_key": "85f1740030b34e38",
@@ -21254,6 +21264,30 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "list endpoints"
+    },
+    {
+      "attribute": "currency",
+      "basis": "1 independent source(s) agree. Stated: EUR in country-fi.html.",
+      "canonical_key": "88a142ef127cbcae",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "eur",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Finland"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "settlement"
     },
     {
       "attribute": "error code",
@@ -21396,9 +21430,9 @@
     },
     {
       "attribute": "rate limit",
-      "basis": "the winning value has the stronger independent support (margin 0.76) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.",
+      "basis": "the winning value has the stronger independent support (margin 0.75) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.",
       "canonical_key": "8bfe0d30ca8fad45",
-      "confidence": 0.8795739041978241,
+      "confidence": 0.8770180836734514,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21530,7 +21564,7 @@
     },
     {
       "attribute": "duration",
-      "basis": "sources disagree and the margin is too small (margin 0.15). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.",
+      "basis": "sources disagree and the margin is too small (margin 0.19). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.",
       "canonical_key": "8ecf31ad89d11d0c",
       "confidence": 0.0,
       "current_value": null,
@@ -21880,9 +21914,9 @@
     },
     {
       "attribute": "duration",
-      "basis": "the winning value has the stronger independent support (margin 0.78) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
+      "basis": "the winning value has the stronger independent support (margin 0.80) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
       "canonical_key": "9ad9ed07c4c002b4",
-      "confidence": 0.8908830273225706,
+      "confidence": 0.8980409167437202,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21971,9 +22005,9 @@
     },
     {
       "attribute": "window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in method-multibanco.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "9df3f86130cdd6d3",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21990,7 +22024,7 @@
           "Multibanco"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
     },
     {
@@ -22112,7 +22146,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.",
       "canonical_key": "9f7199dc86fbe302",
-      "confidence": 0.8958644890745733,
+      "confidence": 0.8948582638018505,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22274,6 +22308,30 @@
       ],
       "status": "single_source",
       "subject": "settlement currency"
+    },
+    {
+      "attribute": "supported currencies",
+      "basis": "1 independent source(s) agree. Stated: EUR in method-ideal.md.",
+      "canonical_key": "a4ee004ec80a88e4",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "eur",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "payment_method",
+          "iDEAL"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "payment method"
     },
     {
       "attribute": "wraps",
@@ -22630,6 +22688,16 @@
       "subject": "installation command"
     },
     {
+      "attribute": "",
+      "basis": "The changelog records that API endpoint `/v1/charges was deprecated on 2025-01-15, with sunset on 2026-01-15.",
+      "canonical_key": "b1a42f3e277dbf6d",
+      "confidence": 0.9,
+      "current_value": null,
+      "qualifiers": [],
+      "status": "deprecated",
+      "subject": "API endpoint `/v1/charges"
+    },
+    {
       "attribute": "method",
       "basis": "1 independent source(s) agree. Stated: Add the Maven dependency com.paperkite:sdk in sdk-java.md.",
       "canonical_key": "b1b553f94340a8fb",
@@ -22938,9 +23006,9 @@
     },
     {
       "attribute": "window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in method-cards.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "bb0aaaaea56ae086",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22957,7 +23025,7 @@
           "Cards"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
     },
     {
@@ -23007,6 +23075,30 @@
       ],
       "status": "single_source",
       "subject": "package"
+    },
+    {
+      "attribute": "currency",
+      "basis": "1 independent source(s) agree. Stated: EUR in country-at.html.",
+      "canonical_key": "bd95c7e590155fb9",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "eur",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Austria"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "settlement"
     },
     {
       "attribute": "minimum",
@@ -23971,9 +24063,9 @@
     },
     {
       "attribute": "card payment fee",
-      "basis": "the winning value has the stronger independent support (margin 0.87) and is stated by the most recent dated source. Stated: 1.5% + €0.15 in fees-pricing.md, plan-limits.csv, pricing-overview.html; 1.7% + €0.20 per card payment in fees-and-plans-2023.md.",
+      "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 1.5% + €0.15 in fees-pricing.md, plan-limits.csv; 1.7% + €0.20 per card payment in fees-and-plans-2023.md.",
       "canonical_key": "de24f63ddfc5caa1",
-      "confidence": 0.934394884139448,
+      "confidence": 0.8952717141127109,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -24301,6 +24393,30 @@
       "subject": "data sync"
     },
     {
+      "attribute": "applicable",
+      "basis": "1 independent source(s) agree. Stated: does not apply in country-au.html.",
+      "canonical_key": "e5d4bd84210158f4",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "does not apply",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Australia"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "VAT"
+    },
+    {
       "attribute": "currency",
       "basis": "1 independent source(s) agree. Stated: EUR in country-es.html.",
       "canonical_key": "e64d8dc0f3b0afd5",
@@ -24350,9 +24466,9 @@
     },
     {
       "attribute": "window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in refunds-issue.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "e77a81a98df5024c",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -24369,7 +24485,7 @@
           "Card"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
     },
     {
@@ -24791,9 +24907,9 @@
     },
     {
       "attribute": "window",
-      "basis": "1 independent source(s) agree. Stated: 180 days in method-blik.md.",
+      "basis": "The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days).",
       "canonical_key": "f2c6f835ee5bdb13",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -24810,7 +24926,7 @@
           "BLIK"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "refund"
     },
     {
@@ -24836,6 +24952,30 @@
       ],
       "status": "single_source",
       "subject": "VAT rate"
+    },
+    {
+      "attribute": "currency",
+      "basis": "1 independent source(s) agree. Stated: EUR in country-de.html.",
+      "canonical_key": "f475d2021e538848",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "eur",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Germany"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "settlement"
     },
     {
       "attribute": "deprecation notice",
@@ -24873,8 +25013,8 @@
     },
     {
       "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in country-fi.html.",
-      "canonical_key": "f876d4eedfaea5ee",
+      "basis": "1 independent source(s) agree. Stated: EUR in country-ie.html.",
+      "canonical_key": "f6f32914a669a46a",
       "confidence": 0.6,
       "current_value": {
         "boolean": null,
@@ -24889,11 +25029,35 @@
       "qualifiers": [
         [
           "country",
-          "Finland"
+          "Ireland"
         ]
       ],
       "status": "single_source",
       "subject": "settlement"
+    },
+    {
+      "attribute": "rate",
+      "basis": "1 independent source(s) agree. Stated: 1.5% + €0.15 in pricing-overview.html.",
+      "canonical_key": "f884ab86a23fdff8",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "1.5% + €0.15",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "plan",
+          "Scale"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "card fee"
     },
     {
       "attribute": "availability",
@@ -25243,12 +25407,12 @@
       "staleness": 0.0
     },
     {
-      "adjudicated": 40,
-      "alpha": 27.0,
+      "adjudicated": 50,
+      "alpha": 37.0,
       "beta": 10.0,
       "id": "reference_article",
       "scope": "doc_type",
-      "staleness": 0.4
+      "staleness": 0.34
     },
     {
       "adjudicated": 0,
@@ -25475,6 +25639,70 @@
       "staleness": 0.0
     },
     {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "method-applepay.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "method-bancontact.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "method-blik.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "method-cards.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "method-eps.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "method-googlepay.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "method-multibanco.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "method-twint.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
       "adjudicated": 2,
       "alpha": 3.0,
       "beta": 1.0,
@@ -25511,6 +25739,22 @@
       "alpha": 2.0,
       "beta": 1.0,
       "id": "plans-overview.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "refund-partial-guide.md",
+      "scope": "document",
+      "staleness": 1.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "refunds-issue.md",
       "scope": "document",
       "staleness": 0.0
     },
@@ -25579,22 +25823,6 @@
       "staleness": 1.0
     }
   ],
-  "unparsed": [
-    {
-      "entry_date": "2025-01-15",
-      "passage_id": "changelog.md#p015",
-      "reason": "no verified event"
-    },
-    {
-      "entry_date": "2024-10-14",
-      "passage_id": "changelog.md#p016",
-      "reason": "no verified event"
-    },
-    {
-      "entry_date": "2024-07-01",
-      "passage_id": "changelog.md#p017",
-      "reason": "no verified event"
-    }
-  ],
+  "unparsed": [],
   "version": 1
 }

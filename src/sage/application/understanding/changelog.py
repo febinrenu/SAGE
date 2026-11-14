@@ -8,7 +8,7 @@ unparsed, so nothing is dropped silently.
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal
@@ -87,6 +87,57 @@ def _parse_sunset(text: str | None) -> date | None:
     return parse_text_date(match.group(1), match.group(2), match.group(3)) if match else None
 
 
+def _event_from(item: EventItem, doc_id: str, effective: date) -> ChangeEvent:
+    digest = hashlib.sha256(
+        f"{item.passage_id}|{item.kind}|{item.subject}|{item.attribute}|{item.old_value_text}|"
+        f"{item.new_value_text}".encode()
+    ).hexdigest()[:16]
+    return ChangeEvent(
+        event_id=digest,
+        passage_id=item.passage_id,
+        doc_id=doc_id,
+        effective_date=effective,
+        kind=ChangeKind(item.kind),
+        subject=" ".join(item.subject.split()),
+        attribute=" ".join(item.attribute.split()) if item.attribute else None,
+        scope=tuple(
+            sorted((k.strip().lower(), " ".join(v.split())) for k, v in item.scope.items())
+        ),
+        old_value=normalize_value(item.old_value_text) if item.old_value_text else None,
+        new_value=normalize_value(item.new_value_text) if item.new_value_text else None,
+        old_value_text=item.old_value_text,
+        new_value_text=item.new_value_text,
+        sunset_date=_parse_sunset(item.sunset_text),
+    )
+
+
+_PUNCTUATION = ".,;:()"
+_UNITLESS_FIRST = 4  # a unit written once ("from 90 to 180 days") may sit this many words on
+
+
+def stated_in_entry(value: str, entry: str) -> bool:
+    """Is `value` in the (already normalised) entry, verbatim or with its unit written once?
+
+    "90 days" is a faithful reading of "extended from 90 to 180 days", where the unit follows the
+    second figure only. The number and the unit must both be in the entry, in that order.
+    """
+    wanted = normalise_for_match(value)
+    if wanted in entry:
+        return True
+    parts = wanted.split()
+    if len(parts) != 2:
+        return False
+    number, unit = parts
+    words = [w.strip(_PUNCTUATION) for w in entry.split()]
+    return any(
+        w == number and unit in words[i + 1 : i + 1 + _UNITLESS_FIRST] for i, w in enumerate(words)
+    )
+
+
+# A launch has no old or new value that matters, so a paraphrased one is dropped, not fatal.
+_VALUE_OPTIONAL = frozenset({"launched"})
+
+
 def interpret_changelog(
     generator: StructuredGenerator,
     document: ParsedDocument,
@@ -100,85 +151,79 @@ def interpret_changelog(
     }
     if not entries:
         return outcome
-    # A long single answer can be cut off, so entries go to the model in small batches.
-    items: list[EventItem] = []
     failed: set[str] = set()
-    ids = list(entries)
-    for offset in range(0, len(ids), BATCH_SIZE):
-        batch = ids[offset : offset + BATCH_SIZE]
+    covered: set[str] = set()
+
+    def ask(batch: list[str]) -> list[EventItem]:
         lines = [f"[{pid}] ({entries[pid].entry_date}) {texts[pid]}" for pid in batch]
         request = LLMRequest(
             stage="changelog",
             messages=(
                 Message("system", SYSTEM_PROMPT),
-                Message("user", "<entries>\n" + "\n".join(lines) + "\n</entries>"),
+                Message("user", "\n".join(["<entries>", *lines, "</entries>"])),
             ),
             max_tokens=3000,
         )
         try:
-            items.extend(generator.generate(request, EventList).events)
+            return generator.generate(request, EventList).events
         except ProviderError as exc:
             outcome.error = f"{type(exc).__name__}: {exc}"
             failed.update(batch)
+            return []
 
-    covered: set[str] = set()
-    for raw_item in items:
-        resolved = resolve_passage_id(raw_item.passage_id, document.doc_id, entries)
-        item = raw_item.model_copy(update={"passage_id": resolved or raw_item.passage_id})
-        passage = entries.get(item.passage_id)
-        if passage is None or passage.entry_date is None:
-            outcome.rejections.append(
-                Rejection(document.doc_id, item.passage_id, "unknown_entry", "")
-            )
-            continue
-        entry_text = normalise_for_match(texts[item.passage_id])
-        stated = [item.old_value_text, item.new_value_text]
-        if any(v and normalise_for_match(v) not in entry_text for v in stated):
-            outcome.rejections.append(
-                Rejection(
-                    document.doc_id,
-                    item.passage_id,
-                    "value_not_in_entry",
-                    f"{item.old_value_text!r} -> {item.new_value_text!r}",
+    def verify(items: list[EventItem], asked: Sequence[str]) -> None:
+        for raw_item in items:
+            resolved = resolve_passage_id(raw_item.passage_id, document.doc_id, entries)
+            item = raw_item.model_copy(update={"passage_id": resolved or raw_item.passage_id})
+            if resolved is not None and resolved not in asked:
+                continue  # an answer about an entry that was not asked about in this call
+            passage = entries.get(item.passage_id)
+            if passage is None or passage.entry_date is None:
+                outcome.rejections.append(
+                    Rejection(document.doc_id, item.passage_id, "unknown_entry", "")
                 )
-            )
-            continue
-        if not item.subject.strip():
-            outcome.rejections.append(
-                Rejection(document.doc_id, item.passage_id, "missing_subject", "")
-            )
-            continue
-        if item.kind == "renamed" and not (item.new_value_text and item.subject.strip()):
-            outcome.rejections.append(
-                Rejection(document.doc_id, item.passage_id, "rename_incomplete", "")
-            )
-            continue
-        digest = hashlib.sha256(
-            f"{item.passage_id}|{item.kind}|{item.subject}|{item.attribute}|{item.old_value_text}|"
-            f"{item.new_value_text}".encode()
-        ).hexdigest()[:16]
-        outcome.events.append(
-            ChangeEvent(
-                event_id=digest,
-                passage_id=item.passage_id,
-                doc_id=document.doc_id,
-                effective_date=passage.entry_date,
-                kind=ChangeKind(item.kind),
-                subject=" ".join(item.subject.split()),
-                attribute=" ".join(item.attribute.split()) if item.attribute else None,
-                scope=tuple(
-                    sorted((k.strip().lower(), " ".join(v.split())) for k, v in item.scope.items())
-                ),
-                old_value=normalize_value(item.old_value_text) if item.old_value_text else None,
-                new_value=normalize_value(item.new_value_text) if item.new_value_text else None,
-                old_value_text=item.old_value_text,
-                new_value_text=item.new_value_text,
-                sunset_date=_parse_sunset(item.sunset_text),
-            )
-        )
-        covered.add(item.passage_id)
-        if item.kind == "renamed" and item.entity_kind:
-            outcome.entity_kinds[item.subject.strip().lower()] = item.entity_kind.strip().lower()
+                continue
+            entry_text = normalise_for_match(texts[item.passage_id])
+            stated = [item.old_value_text, item.new_value_text]
+            if any(v and not stated_in_entry(v, entry_text) for v in stated):
+                outcome.rejections.append(
+                    Rejection(
+                        document.doc_id,
+                        item.passage_id,
+                        "value_not_in_entry",
+                        f"{item.old_value_text!r} -> {item.new_value_text!r}",
+                    )
+                )
+                if item.kind not in _VALUE_OPTIONAL:
+                    continue
+                item = item.model_copy(update={"old_value_text": None, "new_value_text": None})
+            if not item.subject.strip():
+                outcome.rejections.append(
+                    Rejection(document.doc_id, item.passage_id, "missing_subject", "")
+                )
+                continue
+            if item.kind == "renamed" and not (item.new_value_text and item.subject.strip()):
+                outcome.rejections.append(
+                    Rejection(document.doc_id, item.passage_id, "rename_incomplete", "")
+                )
+                continue
+            event = _event_from(item, document.doc_id, passage.entry_date)
+            if all(e.event_id != event.event_id for e in outcome.events):
+                outcome.events.append(event)
+            covered.add(item.passage_id)
+            if item.kind == "renamed" and item.entity_kind:
+                outcome.entity_kinds[item.subject.strip().lower()] = (
+                    item.entity_kind.strip().lower()
+                )
+
+    # A long single answer can be cut off, so entries go to the model in small batches.
+    ids = list(entries)
+    for offset in range(0, len(ids), BATCH_SIZE):
+        batch = ids[offset : offset + BATCH_SIZE]
+        verify(ask(batch), batch)
+    # A batch can silently skip an entry; each one it skipped is asked about on its own once.
+    for pid in [i for i in ids if i not in covered and i not in failed]:
+        verify(ask([pid]), [pid])
 
     for pid, passage in entries.items():
         if pid not in covered:

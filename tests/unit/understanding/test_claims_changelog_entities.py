@@ -229,7 +229,7 @@ def test_invented_values_unknown_entries_and_incomplete_renames_are_rejected() -
     }
     outcome = interpret_changelog(Scripted(payload), LOG, texts(LOG))
     assert outcome.events == []
-    assert sorted(r.reason for r in outcome.rejections) == [
+    assert sorted({r.reason for r in outcome.rejections}) == [
         "missing_subject",
         "rename_incomplete",
         "unknown_entry",
@@ -314,9 +314,46 @@ def test_changelog_entries_are_sent_to_the_model_in_small_batches() -> None:
     doc = parse("many.md", many)
     generator = Scripted({"events": []})
     outcome = interpret_changelog(generator, doc, texts(doc))
-    assert len(generator.requests) == -(-12 // BATCH_SIZE)
+    batches = -(-12 // BATCH_SIZE)
+    # The first calls are the batches; every entry they left uncovered is then asked on its own.
+    assert len(generator.requests) == batches + 12
     assert all(r.max_tokens >= 3000 for r in generator.requests)
+    single_prompts = {r.messages[-1].content for r in generator.requests[batches:]}
+    assert len(single_prompts) == 12
     assert len(outcome.unparsed) == 12
+
+
+def test_an_entry_a_batch_skipped_is_asked_again_on_its_own() -> None:
+    lines = ["# Log", "", "## 2026-01-02", "A: the limit rises from 5 to 9.", ""]
+    lines += ["## 2026-01-01", "B: the cap rises from 1 to 2.", ""]
+    doc = parse("many.md", "\n".join(lines))
+    first, second = [p.passage_id for p in doc.passages if p.entry_date]
+
+    class SkipsOne(Scripted):
+        def generate[M: BaseModel](self, request: LLMRequest, model_cls: type[M]) -> M:
+            self.requests.append(request)
+            asked_alone = f"[{second}]" in request.messages[-1].content and (
+                f"[{first}]" not in request.messages[-1].content
+            )
+            ids = [second] if asked_alone else [first]
+            return model_cls.model_validate(
+                {
+                    "events": [
+                        {
+                            "passage_id": pid,
+                            "kind": "changed",
+                            "subject": "S",
+                            "old_value_text": "1" if pid == second else "5",
+                            "new_value_text": "2" if pid == second else "9",
+                        }
+                        for pid in ids
+                    ]
+                }
+            )
+
+    outcome = interpret_changelog(SkipsOne({}), doc, texts(doc))
+    assert {e.passage_id for e in outcome.events} == {first, second}
+    assert outcome.unparsed == []
 
 
 def test_one_failed_batch_does_not_lose_the_others() -> None:
@@ -369,3 +406,33 @@ def test_a_spelled_out_number_is_found_by_its_digit_and_vice_versa() -> None:
     assert normalise_for_match("three") in normalise_for_match("Retried 3 times")
     assert normalise_for_match("2") not in normalise_for_match("One coupon per subscription.")
     assert normalise_for_match("someone") == "someone"  # only whole words are read as numbers
+
+
+def test_a_unit_written_once_is_accepted_and_an_invented_unit_is_not() -> None:
+    from sage.application.understanding.changelog import stated_in_entry
+
+    entry = normalise_for_match("The card refund window is extended from 90 to 180 days.")
+    assert stated_in_entry("90 days", entry)
+    assert stated_in_entry("180 days", entry)
+    assert not stated_in_entry("90 hours", entry)
+    assert not stated_in_entry("45 days", entry)
+
+
+def test_a_launch_keeps_its_event_when_the_model_paraphrases_the_value() -> None:
+    lines = ["# Log", "", "## 2024-10-14", "Payouts: instant payouts launch at 1%.", ""]
+    doc = parse("log.md", "\n".join(lines))
+    (pid,) = [p.passage_id for p in doc.passages if p.entry_date]
+    payload = {
+        "events": [
+            {
+                "passage_id": pid,
+                "kind": "launched",
+                "subject": "Payouts",
+                "new_value_text": "instant payouts at one percent",
+            }
+        ]
+    }
+    outcome = interpret_changelog(Scripted(payload), doc, texts(doc))
+    (launched,) = outcome.events
+    assert launched.new_value_text is None
+    assert next(r.reason for r in outcome.rejections) == "value_not_in_entry"

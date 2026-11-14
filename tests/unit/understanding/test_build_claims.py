@@ -447,3 +447,90 @@ def test_different_pages_or_equal_values_do_not_keep_pairs_apart() -> None:
         [a, b], {a: _witnessed_profile(same), b: _witnessed_profile(same)}
     )
     assert groups[a].group_id == groups[b].group_id
+
+
+def test_composite_text_values_with_digits_also_count_as_agreement() -> None:
+    from sage.application.understanding.canonicalize import PairProfile
+
+    a, b = ("fee", "card payment fee"), ("card fee", "card fee")
+    same = {("plan=pro", "1.9% + 0.20"), ("plan=scale", "1.5% + 0.15")}
+
+    def profile(extra: set[tuple[str, str]]) -> PairProfile:
+        return PairProfile(frozenset({"text"}), "x", frozenset({"plan"}), frozenset(same | extra))
+
+    canonicalizer = Canonicalizer(
+        AngledEmbedder(), StageGenerator({"canonical_group": _split_everything}), 0.95
+    )
+    groups = canonicalizer.group_pairs(
+        [a, b], {a: profile({("plan=pro", "2.2% + 0.25")}), b: profile(set())}
+    )
+    assert groups[a].group_id == groups[b].group_id
+
+
+def test_shared_values_without_digits_do_not_count_as_agreement() -> None:
+    from sage.application.understanding.canonicalize import PairProfile
+
+    a, b = ("sso", "included"), ("webhooks", "included")
+    yes = frozenset({("plan=pro", "yes"), ("plan=scale", "yes")})
+    profile = PairProfile(frozenset({"boolean"}), "x", frozenset({"plan"}), yes)
+    canonicalizer = Canonicalizer(
+        AngledEmbedder(), StageGenerator({"canonical_group": _split_everything}), 0.95
+    )
+    groups = canonicalizer.group_pairs([a, b], {a: profile, b: profile})
+    assert groups[a].group_id != groups[b].group_id
+
+
+def test_near_identical_wording_over_nested_conditions_merges_even_when_values_differ() -> None:
+    from sage.application.understanding.canonicalize import PairProfile
+
+    class Close(AngledEmbedder):
+        def embed(self, texts: Sequence[str]) -> NDArray[np.float32]:
+            vectors = np.zeros((len(texts), self.dimension), dtype=np.float32)
+            for i in range(len(texts)):
+                vectors[i, 0] = 1.0 if i == 0 else 0.95
+                vectors[i, 1] = 0.0 if i == 0 else (1 - 0.95**2) ** 0.5
+            return vectors
+
+    a, b = ("fee", "card payment fee"), ("card fee", "card fee")
+
+    def profile(pro: str, *, starter: bool) -> PairProfile:
+        found = {("plan=pro", pro), ("plan=scale", "1.5%")} | (
+            {("plan=starter", "2.4%")} if starter else set()
+        )
+        return PairProfile(frozenset({"text"}), "x", frozenset({"plan"}), frozenset(found))
+
+    canonicalizer = Canonicalizer(
+        Close(), StageGenerator({"canonical_group": _split_everything}), 0.99
+    )
+    older, current = profile("2.2%", starter=False), profile("1.9%", starter=True)
+    groups = canonicalizer.group_pairs([a, b], {a: older, b: current})
+    assert groups[a].group_id == groups[b].group_id
+
+
+def test_one_shared_condition_or_a_different_scope_does_not_merge_by_wording() -> None:
+    from sage.application.understanding.canonicalize import PairProfile
+
+    class Close(AngledEmbedder):
+        def embed(self, texts: Sequence[str]) -> NDArray[np.float32]:
+            vectors = np.zeros((len(texts), self.dimension), dtype=np.float32)
+            for i in range(len(texts)):
+                vectors[i, 0] = 1.0 if i == 0 else 0.95
+                vectors[i, 1] = 0.0 if i == 0 else (1 - 0.95**2) ** 0.5
+            return vectors
+
+    a, b = ("fee", "card payment fee"), ("card fee", "card fee")
+    one = PairProfile(
+        frozenset({"text"}), "x", frozenset({"plan"}), frozenset({("plan=pro", "1%")})
+    )
+    other = PairProfile(
+        frozenset({"text"}),
+        "x",
+        frozenset({"plan"}),
+        frozenset({("plan=starter", "1%"), ("plan=scale", "2%")}),
+    )
+    for first, second in ((one, one), (one, other)):
+        canonicalizer = Canonicalizer(
+            Close(), StageGenerator({"canonical_group": _split_everything}), 0.99
+        )
+        groups = canonicalizer.group_pairs([a, b], {a: first, b: second})
+        assert groups[a].group_id != groups[b].group_id

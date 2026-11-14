@@ -121,10 +121,14 @@ class Canonicalizer:
                     b = norms[j]
                     if kinds[a] and kinds[b] and not (kinds[a] & kinds[b]):
                         similarity[i, j] = similarity[j, i] = 0.0
-                    elif _is_certain(
-                        similarity[i, j], kinds[a], kinds[b], dims[a], dims[b]
-                    ) or _agree_on_values(
-                        similarity[i, j], kinds[a], kinds[b], stated[a], stated[b]
+                    elif (
+                        _is_certain(similarity[i, j], kinds[a], kinds[b], dims[a], dims[b])
+                        or _agree_on_values(
+                            similarity[i, j], kinds[a], kinds[b], stated[a], stated[b]
+                        )
+                        or _same_scope_and_wording(
+                            similarity[i, j], kinds[a], kinds[b], stated[a], stated[b]
+                        )
                     ):
                         must_link.append((a, b))
             limit = MAX_GROUP_FOR_MODEL if self._generator else len(norms)
@@ -199,6 +203,7 @@ NUMERIC_KINDS = frozenset({"money", "percent", "duration", "number", "range"})
 CERTAIN_SIMILARITY = 0.84
 AGREEMENT_SIMILARITY = 0.70  # lower floor when the pages also state the same values
 AGREEMENT_MIN_CONDITIONS = 2  # conditions under which two pairs must state an equal value
+SAME_SCOPE_SIMILARITY = 0.92  # wording this close plus an identical set of conditions
 
 
 def _is_certain(
@@ -234,15 +239,46 @@ def _agree_on_values(
     Wording alone cannot tell "first-response target" from "first response time" apart from
     "retention of payment records" versus "retention of test data". Stating the same value for
     each of two or more distinct conditions (say, per plan) can: unrelated properties rarely
-    coincide that often. Unconditioned values are ignored because a bare number matches too easily.
+    coincide that often. Unconditioned values and values with no digit are ignored, because
+    they match too easily.
     """
-    shared = {condition for condition, _ in stated_a & stated_b if condition}
+    shared = {
+        condition
+        for condition, value in stated_a & stated_b
+        if condition and any(ch.isdigit() for ch in value)
+    }
     return (
         similarity >= AGREEMENT_SIMILARITY
         and bool(kinds_a)
         and kinds_a == kinds_b
-        and kinds_a <= NUMERIC_KINDS
         and len(shared) >= AGREEMENT_MIN_CONDITIONS
+    )
+
+
+def _same_scope_and_wording(
+    similarity: float,
+    kinds_a: frozenset[str],
+    kinds_b: frozenset[str],
+    stated_a: frozenset[tuple[str, str]],
+    stated_b: frozenset[tuple[str, str]],
+) -> bool:
+    """Near-identical wording over the same, or a nested, set of conditions is one property.
+
+    Pages that disagree cannot be linked by equal values, but a page listing a fee for each of
+    Starter, Pro and Scale and another listing a similarly named fee for the same three plans are
+    describing one thing, even if the older page omits a plan. Values must be quantities (they
+    contain a digit) and at least two conditions must be shared, so one condition is never enough.
+    """
+    scope_a = {condition for condition, _ in stated_a if condition}
+    scope_b = {condition for condition, _ in stated_b if condition}
+    quantities = all(any(ch.isdigit() for ch in value) for _, value in (*stated_a, *stated_b))
+    return (
+        similarity >= SAME_SCOPE_SIMILARITY
+        and bool(kinds_a)
+        and kinds_a == kinds_b
+        and (scope_a <= scope_b or scope_b <= scope_a)
+        and len(scope_a & scope_b) >= AGREEMENT_MIN_CONDITIONS
+        and quantities
     )
 
 

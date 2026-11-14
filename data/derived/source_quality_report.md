@@ -3,9 +3,9 @@
 ## Summary
 
 - Documents: 150 (144 dated, 6 undated, 2 internal)
-- Passages: 800; verified claims: 472; change events: 28; unparsed changelog entries: 3; aliases: 6
+- Passages: 800; verified claims: 472; change events: 32; unparsed changelog entries: 0; aliases: 6
 - Document types: {'announcement': 3, 'changelog': 1, 'data_table': 1, 'exported_document': 2, 'forum_thread': 9, 'internal_note': 2, 'marketing_page': 1, 'reference_article': 116, 'regional_page': 15}
-- Fact states by status: {'consensus': 8, 'per_entity': 4, 'removed': 5, 'resolved_by_changelog': 30, 'resolved_by_recency_and_support': 12, 'single_source': 330, 'unresolved': 2}
+- Fact states by status: {'consensus': 8, 'deprecated': 1, 'per_entity': 4, 'removed': 5, 'resolved_by_changelog': 41, 'resolved_by_recency_and_support': 12, 'single_source': 322, 'unresolved': 2}
 
 ## Learned reliability by document type
 
@@ -19,13 +19,13 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | exported_document | 3 | 1 | 0.75 | 2 | 0.00 |
 | forum_thread | 3 | 3 | 0.50 | 6 | 1.00 |
 | marketing_page | 1 | 1 | 0.50 | 0 | 0.00 |
-| reference_article | 27 | 10 | 0.73 | 40 | 0.40 |
+| reference_article | 37 | 10 | 0.79 | 50 | 0.34 |
 | regional_page | 1 | 1 | 0.50 | 0 | 0.00 |
 
 ## Is the changelog a sound anchor?
 
 - The changelog is trusted as the timeline's anchor only if it is internally consistent and the newest dated pages agree with it. Timeline inconsistencies found: 0.
-- On 22 keys with a value timeline, the newest dated page states the changelog's current value for 11 (50%).
+- On 32 keys with a value timeline, the newest dated page states the changelog's current value for 20 (62%).
 
 ## Documents
 
@@ -129,16 +129,16 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | invoices-basics.md | reference_article | 2026-01-12 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | logs-and-retention.md | reference_article | 2023-09-04 | labelled_last_updated | public | - | 0.33 | 0.00 | - |
 | method-achdebit.md | reference_article | 2026-02-11 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| method-applepay.md | reference_article | 2026-02-08 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| method-bancontact.md | reference_article | 2026-02-13 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| method-blik.md | reference_article | 2026-02-14 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| method-cards.md | reference_article | 2026-02-07 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| method-eps.md | reference_article | 2026-02-15 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| method-googlepay.md | reference_article | 2026-02-09 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
+| method-applepay.md | reference_article | 2026-02-08 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
+| method-bancontact.md | reference_article | 2026-02-13 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
+| method-blik.md | reference_article | 2026-02-14 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
+| method-cards.md | reference_article | 2026-02-07 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
+| method-eps.md | reference_article | 2026-02-15 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
+| method-googlepay.md | reference_article | 2026-02-09 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | method-ideal.md | reference_article | 2026-02-12 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| method-multibanco.md | reference_article | 2026-02-16 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
+| method-multibanco.md | reference_article | 2026-02-16 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | method-sepadirectdebit.md | reference_article | 2026-02-10 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| method-twint.md | reference_article | 2026-02-17 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
+| method-twint.md | reference_article | 2026-02-17 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | mobile-app.md | reference_article | 2025-11-25 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | multi-currency-invoices.md | reference_article | 2025-12-03 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | onboarding-guide.pdf | exported_document | 2025-05-19 | title_suffix | public | - | 0.50 | 0.00 | - |
@@ -153,9 +153,9 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | plans-overview.md | reference_article | 2025-03-04 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | pricing-overview.html | marketing_page | 2026-04-25 | html_meta | public | - | 0.50 | 0.00 | - |
 | receipts.md | reference_article | 2025-09-18 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| refund-partial-guide.md | reference_article | 2023-11-07 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
+| refund-partial-guide.md | reference_article | 2023-11-07 | labelled_last_updated | public | - | 0.67 | 1.00 | - |
 | refund-policy.md | reference_article | 2023-02-15 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| refunds-issue.md | reference_article | 2026-03-04 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
+| refunds-issue.md | reference_article | 2026-03-04 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | saved-cards.md | reference_article | 2025-12-23 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | sca-3ds.md | reference_article | 2025-08-04 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | sdk-go.md | reference_article | 2026-01-06 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
@@ -195,6 +195,7 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **Smart Retries / retry count** (no conditions) - `resolved_by_changelog`: The changelog records that retry count changed to 4 on 2025-06-17 (previously 3). Pages stating the earlier value are out of date: auto-recovery.md, forum-webhook-retries.txt.
 - **Smart Retries / retry period** (no conditions) - `resolved_by_changelog`: The changelog records that retry period changed to 14 days on 2025-06-17 (previously 7 days). Pages stating the earlier value are out of date: auto-recovery.md.
 - **attachment / size limit** (no conditions) - `resolved_by_changelog`: The changelog records that attachment size limit changed to 10 MB on 2025-09-08 (previously 5). Pages stating the earlier value are out of date: forum-invoice-attachment-limit.txt, invoice-attachments-2024.md, invoice-attachments.md.
+- **card payments / refund period** (no conditions) - `resolved_by_changelog`: The changelog records that card refund window changed to 180 days on 2024-03-11 (previously 90 days). Pages stating the earlier value are out of date: refund-partial-guide.md.
 - **coupons / maximum per subscription** (no conditions) - `resolved_by_changelog`: The changelog records that coupon per subscription changed to 1 on 2025-05-06.
 - **currency conversion / cost** (no conditions) - `resolved_by_changelog`: The changelog records that conversion fee changed to 1.0% on 2025-07-01 (previously 1.5%). Pages stating the earlier value are out of date: currency-conversion-2023.md.
 - **dispute fee / fee amount** (no conditions) - `resolved_by_changelog`: The changelog records that dispute fee changed to €15 on 2025-08-01 (previously €20). Pages stating the earlier value are out of date: chargebacks-guide.md.
@@ -207,20 +208,20 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **subscription trial / maximum duration** (no conditions) - `resolved_by_changelog`: The changelog records that maximum trial length changed to 30 days on 2025-11-03 (previously 14).
 - **two-factor authentication / requirement** (role=team_member) - `resolved_by_changelog`: The changelog records that two-factor authentication requirement changed to mandatory on 2025-06-01.
 - **API requests / rate limit** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.
-- **API requests / rate limit** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.76) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.
-- **fee / card payment fee** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.80) and is stated by the most recent dated source. Stated: 1.9% + €0.20 in fees-pricing.md, plan-limits.csv; 2.2% + €0.25 per card payment in fees-and-plans-2023.md.
-- **fee / card payment fee** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.87) and is stated by the most recent dated source. Stated: 1.5% + €0.15 in fees-pricing.md, plan-limits.csv, pricing-overview.html; 1.7% + €0.20 per card payment in fees-and-plans-2023.md.
+- **API requests / rate limit** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.75) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.
+- **fee / card payment fee** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 1.9% + €0.20 in fees-pricing.md, plan-limits.csv; 2.2% + €0.25 per card payment in fees-and-plans-2023.md.
+- **fee / card payment fee** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 1.5% + €0.15 in fees-pricing.md, plan-limits.csv; 1.7% + €0.20 per card payment in fees-and-plans-2023.md.
 - **fee / monthly cost** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €249 per month in fees-and-plans-2023.md; €299 per month in fees-pricing.md, pricing-overview.html; 299 in plan-limits.csv.
 - **fee / monthly cost** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €0 per month in fees-pricing.md, pricing-overview.html; 0 in plan-limits.csv; free in fees-and-plans-2023.md.
 - **payout / time** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: 5 business days in payouts-faq.md, payouts-schedule.md; 7 business days in payouts-2023.md.
-- **payouts / duration** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.78) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.
+- **payouts / duration** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.80) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.
 - **price / monthly price** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €49 per month in fees-pricing.md, pricing-overview.html; 49 in plan-limits.csv.
 - **request / max age** (no conditions) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.60) and is stated by the most recent dated source. Stated: 5 minutes in webhooks-guide.md; 10 minutes in webhooks-legacy-signatures.md.
 - **support / first response time** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv, support-sla.md; 72 hours in support-response-times.md.
 - **support / first response time** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.
 - **refund / API endpoint** (no conditions) - `single_source`: 1 independent source(s) agree. Stated: POST /v2/refunds in refunds-issue.md. Pages the changelog has outdated and which were not counted: api-v1-charges-guide.md.
-- **VAT / calculation basis** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.20). Stated: full new plan price in forum-vat-on-upgrades.txt; net, prorated amount in tax-eu-vat.md; prorated net amount in forum-vat-on-upgrades.txt.
-- **verification / duration** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.15). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.
+- **VAT / calculation basis** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.00). Stated: full new plan price in forum-vat-on-upgrades.txt; prorated net amount in forum-vat-on-upgrades.txt.
+- **verification / duration** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.19). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.
 
 ## Undated documents
 
