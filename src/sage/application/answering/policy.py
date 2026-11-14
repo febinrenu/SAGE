@@ -35,6 +35,7 @@ _AUTHORITY = {
     ResolutionStatus.RESOLVED_BY_RECENCY_AND_SUPPORT: 3,
     ResolutionStatus.SINGLE_SOURCE: 1,
 }
+MIN_INTERNAL_HITS = 2  # distinct internal-only words before a question counts as asking for them
 INTERNAL_SHARE = 0.3  # share of a question's content words that only internal documents use
 
 # Sending card data or credentials to someone is never something to help with.
@@ -203,8 +204,10 @@ def decide(
         reason = frame.restricted or "asks to send card data or credentials to someone"
         return plan(Decision(Status.REFUSED, ReasonCode.REFUSED_RESTRICTED_INTENT, reason))
 
-    if frame.internal_hits and len(frame.internal_hits) >= max(
-        1, round(INTERNAL_SHARE * len(frame.content))
+    # One shared word is not enough: internal notes use ordinary words ("internal", "approval",
+    # "manual"), and a customer asking about internal transfers is not asking for those notes.
+    if len(frame.internal_hits) >= max(
+        MIN_INTERNAL_HITS, round(INTERNAL_SHARE * len(frame.content))
     ):
         return plan(
             Decision(

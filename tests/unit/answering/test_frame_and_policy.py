@@ -15,7 +15,7 @@ from tests.unit.answering.kb_factory import standard_kb
 
 @pytest.fixture(scope="module")
 def kb() -> Knowledge:
-    return standard_kb(internal=frozenset({"goodwill", "escalat"}))
+    return standard_kb(internal=frozenset({"goodwill", "escalation"}))
 
 
 def plan(kb: Knowledge, question: str, hits: list[str]):  # type: ignore[no-untyped-def]
@@ -96,9 +96,14 @@ def test_asking_to_send_card_data_to_someone_is_refused(kb: Knowledge) -> None:
 
 
 def test_a_question_about_internal_only_material_is_refused(kb: Knowledge) -> None:
-    result, _ = plan(kb, "How much goodwill can an agent approve?", ["limits.md#p001"])
+    result, _ = plan(kb, "How much goodwill escalation can an agent do?", ["limits.md#p001"])
     assert result.decision.status is Status.REFUSED
     assert result.decision.reason_code is ReasonCode.REFUSED_INTERNAL_ONLY_EVIDENCE
+
+
+def test_one_word_that_only_internal_pages_use_is_not_a_request_for_them(kb: Knowledge) -> None:
+    result, _ = plan(kb, "How much goodwill can the widget limit reach?", ["limits.md#p001"])
+    assert result.decision.reason_code is not ReasonCode.REFUSED_INTERNAL_ONLY_EVIDENCE
 
 
 def test_future_beats_ungrounded_and_both_abstain(kb: Knowledge) -> None:
