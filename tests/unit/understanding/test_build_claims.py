@@ -361,3 +361,46 @@ def test_different_kinds_of_value_never_become_candidates() -> None:
     )
     assert groups[a].group_id != groups[b].group_id
     assert generator.stages == []  # never even asked
+
+
+class AngledEmbedder(BagOfWordsEmbedder):
+    """Two texts at a fixed cosine similarity of 0.78: close, but below the 'certain' floor."""
+
+    def embed(self, texts: Sequence[str]) -> NDArray[np.float32]:
+        vectors = np.zeros((len(texts), self.dimension), dtype=np.float32)
+        for i in range(len(texts)):
+            vectors[i, 0] = 1.0 if i == 0 else 0.78
+            vectors[i, 1] = 0.0 if i == 0 else (1 - 0.78**2) ** 0.5
+        return vectors
+
+
+def _stated_profile(pairs: set[tuple[str, str]]):  # type: ignore[no-untyped-def]
+    from sage.application.understanding.canonicalize import PairProfile
+
+    return PairProfile(frozenset({"duration"}), "x", frozenset({"plan"}), frozenset(pairs))
+
+
+def test_equal_values_under_several_conditions_merge_similarly_worded_pairs() -> None:
+    a, b = ("support", "first response time"), ("first-response", "target")
+    same = {("plan=pro", "24h"), ("plan=scale", "4h"), ("plan=starter", "48h")}
+    canonicalizer = Canonicalizer(
+        AngledEmbedder(), StageGenerator({"canonical_group": _split_everything}), 0.95
+    )
+    groups = canonicalizer.group_pairs(
+        [a, b], {a: _stated_profile(same), b: _stated_profile(same | {("plan=pro", "24h")})}
+    )
+    assert groups[a].group_id == groups[b].group_id
+
+
+def test_a_single_matching_condition_or_unconditioned_values_do_not_merge() -> None:
+    a, b = ("test data", "retention period"), ("payment records", "retention period")
+    one = {("plan=pro", "30d")}
+    bare = {("", "30d"), ("", "7d")}
+    for first, second in ((one, one), (bare, bare)):
+        canonicalizer = Canonicalizer(
+            AngledEmbedder(), StageGenerator({"canonical_group": _split_everything}), 0.95
+        )
+        groups = canonicalizer.group_pairs(
+            [a, b], {a: _stated_profile(first), b: _stated_profile(second)}
+        )
+        assert groups[a].group_id != groups[b].group_id

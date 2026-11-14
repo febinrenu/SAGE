@@ -8632,10 +8632,10 @@
     {
       "asserted_at": null,
       "attribute": "first response time",
-      "canonical_key": "45811415ee1f0da8",
+      "canonical_key": "7f541be3a9590743",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "85186ddefae4",
+      "group_id": "50c693aea05b",
       "passage_id": "plan-limits.csv#p000",
       "polarity": "affirmed",
       "qualifiers": [
@@ -8800,10 +8800,10 @@
     {
       "asserted_at": null,
       "attribute": "first response time",
-      "canonical_key": "f9a23292fc11f2cd",
+      "canonical_key": "54846dff388b0350",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "85186ddefae4",
+      "group_id": "50c693aea05b",
       "passage_id": "plan-limits.csv#p001",
       "polarity": "affirmed",
       "qualifiers": [
@@ -8968,10 +8968,10 @@
     {
       "asserted_at": null,
       "attribute": "first response time",
-      "canonical_key": "0b053ac6d18516b8",
+      "canonical_key": "9f7199dc86fbe302",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "85186ddefae4",
+      "group_id": "50c693aea05b",
       "passage_id": "plan-limits.csv#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -11295,10 +11295,10 @@
     {
       "asserted_at": "2023-04-11",
       "attribute": "response time",
-      "canonical_key": "45811415ee1f0da8",
+      "canonical_key": "7f541be3a9590743",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "85186ddefae4",
+      "group_id": "50c693aea05b",
       "passage_id": "support-response-times.md#p001",
       "polarity": "affirmed",
       "qualifiers": [
@@ -11323,10 +11323,10 @@
     {
       "asserted_at": "2023-04-11",
       "attribute": "response time",
-      "canonical_key": "f9a23292fc11f2cd",
+      "canonical_key": "54846dff388b0350",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "85186ddefae4",
+      "group_id": "50c693aea05b",
       "passage_id": "support-response-times.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -11351,10 +11351,10 @@
     {
       "asserted_at": "2023-04-11",
       "attribute": "response time",
-      "canonical_key": "0b053ac6d18516b8",
+      "canonical_key": "9f7199dc86fbe302",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "85186ddefae4",
+      "group_id": "50c693aea05b",
       "passage_id": "support-response-times.md#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -16960,30 +16960,6 @@
       "subject": "VAT rate"
     },
     {
-      "attribute": "first response time",
-      "basis": "the winning value has the stronger independent support (margin 0.71) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv; 8 hours in support-response-times.md.",
-      "canonical_key": "0b053ac6d18516b8",
-      "confidence": 0.8549618320610687,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "duration",
-        "low": null,
-        "number": "8",
-        "text": "8 hours",
-        "unit": "hour"
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Scale"
-        ]
-      ],
-      "status": "resolved_by_recency_and_support",
-      "subject": "support"
-    },
-    {
       "attribute": "example",
       "basis": "1 independent source(s) agree. Stated: 4242 4242 4242 4242 in test-mode.md.",
       "canonical_key": "0b439da460d37f9d",
@@ -18785,30 +18761,6 @@
       "subject": "plugin version"
     },
     {
-      "attribute": "first response time",
-      "basis": "the winning value has the stronger independent support (margin 0.71) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv; 72 hours in support-response-times.md.",
-      "canonical_key": "45811415ee1f0da8",
-      "confidence": 0.8549618320610687,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "duration",
-        "low": null,
-        "number": "72",
-        "text": "72 hours",
-        "unit": "hour"
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Starter"
-        ]
-      ],
-      "status": "resolved_by_recency_and_support",
-      "subject": "support"
-    },
-    {
       "attribute": "minimum",
       "basis": "1 independent source(s) agree. Stated: Starter in integration-wix.md.",
       "canonical_key": "462a52aaccbb9865",
@@ -19460,10 +19412,10 @@
       "subject": "payouts"
     },
     {
-      "attribute": "target",
-      "basis": "1 independent source(s) agree. Stated: 24 hours in support-sla.md.",
+      "attribute": "first response time",
+      "basis": "2 independent source(s) agree. Stated: 24 hours in plan-limits.csv, support-response-times.md, support-sla.md.",
       "canonical_key": "54846dff388b0350",
-      "confidence": 0.6,
+      "confidence": 0.7,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19480,8 +19432,8 @@
           "Pro"
         ]
       ],
-      "status": "single_source",
-      "subject": "first-response"
+      "status": "consensus",
+      "subject": "support"
     },
     {
       "attribute": "notification days",
@@ -20766,10 +20718,10 @@
       "subject": "refund"
     },
     {
-      "attribute": "target",
-      "basis": "1 independent source(s) agree. Stated: 48 hours in support-sla.md.",
+      "attribute": "first response time",
+      "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv, support-sla.md; 72 hours in support-response-times.md.",
       "canonical_key": "7f541be3a9590743",
-      "confidence": 0.6,
+      "confidence": 0.895732629341736,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -20786,8 +20738,8 @@
           "Starter"
         ]
       ],
-      "status": "single_source",
-      "subject": "first-response"
+      "status": "resolved_by_recency_and_support",
+      "subject": "support"
     },
     {
       "attribute": "subscription method",
@@ -22054,10 +22006,10 @@
       "subject": "subscriptions"
     },
     {
-      "attribute": "target",
-      "basis": "1 independent source(s) agree. Stated: 4 hours in support-sla.md.",
+      "attribute": "first response time",
+      "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.",
       "canonical_key": "9f7199dc86fbe302",
-      "confidence": 0.6,
+      "confidence": 0.895732629341736,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22074,8 +22026,8 @@
           "Scale"
         ]
       ],
-      "status": "single_source",
-      "subject": "first-response"
+      "status": "resolved_by_recency_and_support",
+      "subject": "support"
     },
     {
       "attribute": "availability",
@@ -25027,30 +24979,6 @@
       "qualifiers": [],
       "status": "resolved_by_changelog",
       "subject": "Customer Portal"
-    },
-    {
-      "attribute": "first response time",
-      "basis": "2 independent source(s) agree. Stated: 24 hours in plan-limits.csv, support-response-times.md.",
-      "canonical_key": "f9a23292fc11f2cd",
-      "confidence": 0.7,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "duration",
-        "low": null,
-        "number": "24",
-        "text": "24 hours",
-        "unit": "hour"
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Pro"
-        ]
-      ],
-      "status": "consensus",
-      "subject": "support"
     },
     {
       "attribute": "standard rate",

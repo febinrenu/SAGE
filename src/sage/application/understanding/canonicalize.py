@@ -58,6 +58,7 @@ class PairProfile:
     kinds: frozenset[str]  # kinds of value stated (percent, duration, money, ...)
     sample: str  # a few "condition: value" examples, shown to the model
     dims: frozenset[str] = frozenset()  # condition dimensions the claims carry (plan, ...)
+    stated: frozenset[tuple[str, str]] = frozenset()  # (condition, value) pairs the claims state
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,12 +102,14 @@ class Canonicalizer:
         norms = sorted(by_norm)
         kinds: dict[tuple[str, str], frozenset[str]] = {}
         dims: dict[tuple[str, str], frozenset[str]] = {}
+        stated: dict[tuple[str, str], frozenset[tuple[str, str]]] = {}
         must_link: list[tuple[tuple[str, str], tuple[str, str]]] = []
         self._samples = {}
         for norm in norms:
             found = [profiles[p] for p in by_norm[norm] if profiles and p in profiles]
             kinds[norm] = frozenset().union(*(f.kinds for f in found)) if found else frozenset()
             dims[norm] = frozenset().union(*(f.dims for f in found)) if found else frozenset()
+            stated[norm] = frozenset().union(*(f.stated for f in found)) if found else frozenset()
             self._samples[norm] = found[0].sample if found else ""
 
         if len(norms) > 1:
@@ -117,7 +120,11 @@ class Canonicalizer:
                     b = norms[j]
                     if kinds[a] and kinds[b] and not (kinds[a] & kinds[b]):
                         similarity[i, j] = similarity[j, i] = 0.0
-                    elif _is_certain(similarity[i, j], kinds[a], kinds[b], dims[a], dims[b]):
+                    elif _is_certain(
+                        similarity[i, j], kinds[a], kinds[b], dims[a], dims[b]
+                    ) or _agree_on_values(
+                        similarity[i, j], kinds[a], kinds[b], stated[a], stated[b]
+                    ):
                         must_link.append((a, b))
             limit = MAX_GROUP_FOR_MODEL if self._generator else len(norms)
             clusters = _capped_clusters(similarity, self._threshold, limit)
@@ -182,6 +189,8 @@ class Canonicalizer:
 
 NUMERIC_KINDS = frozenset({"money", "percent", "duration", "number", "range"})
 CERTAIN_SIMILARITY = 0.84
+AGREEMENT_SIMILARITY = 0.70  # lower floor when the pages also state the same values
+AGREEMENT_MIN_CONDITIONS = 2  # conditions under which two pairs must state an equal value
 
 
 def _is_certain(
@@ -202,6 +211,30 @@ def _is_certain(
         and kinds_a == kinds_b
         and kinds_a <= NUMERIC_KINDS
         and dims_a == dims_b
+    )
+
+
+def _agree_on_values(
+    similarity: float,
+    kinds_a: frozenset[str],
+    kinds_b: frozenset[str],
+    stated_a: frozenset[tuple[str, str]],
+    stated_b: frozenset[tuple[str, str]],
+) -> bool:
+    """Two similarly worded pairs that state equal values under several conditions are one property.
+
+    Wording alone cannot tell "first-response target" from "first response time" apart from
+    "retention of payment records" versus "retention of test data". Stating the same value for
+    each of two or more distinct conditions (say, per plan) can: unrelated properties rarely
+    coincide that often. Unconditioned values are ignored because a bare number matches too easily.
+    """
+    shared = {condition for condition, _ in stated_a & stated_b if condition}
+    return (
+        similarity >= AGREEMENT_SIMILARITY
+        and bool(kinds_a)
+        and kinds_a == kinds_b
+        and kinds_a <= NUMERIC_KINDS
+        and len(shared) >= AGREEMENT_MIN_CONDITIONS
     )
 
 

@@ -5,7 +5,7 @@
 - Documents: 150 (144 dated, 6 undated, 2 internal)
 - Passages: 800; verified claims: 471; change events: 27; unparsed changelog entries: 4; aliases: 6
 - Document types: {'announcement': 3, 'changelog': 1, 'data_table': 1, 'exported_document': 2, 'forum_thread': 9, 'internal_note': 2, 'marketing_page': 1, 'reference_article': 116, 'regional_page': 15}
-- Fact states by status: {'consensus': 6, 'per_entity': 7, 'removed': 5, 'resolved_by_changelog': 29, 'resolved_by_recency_and_support': 11, 'single_source': 336, 'unresolved': 2}
+- Fact states by status: {'consensus': 6, 'per_entity': 7, 'removed': 5, 'resolved_by_changelog': 29, 'resolved_by_recency_and_support': 11, 'single_source': 333, 'unresolved': 2}
 
 ## Learned reliability by document type
 
@@ -214,8 +214,8 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **price / monthly price** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €49 per month in fees-pricing.md, pricing-overview.html; 49 in plan-limits.csv.
 - **price / monthly price** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €0 per month in fees-pricing.md, pricing-overview.html; 0 in plan-limits.csv.
 - **request / max age** (no conditions) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.60) and is stated by the most recent dated source. Stated: 5 minutes in webhooks-guide.md; 10 minutes in webhooks-legacy-signatures.md.
-- **support / first response time** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.71) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv; 8 hours in support-response-times.md.
-- **support / first response time** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.71) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv; 72 hours in support-response-times.md.
+- **support / first response time** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv, support-sla.md; 72 hours in support-response-times.md.
+- **support / first response time** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.
 - **refund / API endpoint** (no conditions) - `single_source`: 1 independent source(s) agree. Stated: POST /v2/refunds in refunds-issue.md. Pages the changelog has outdated and which were not counted: api-v1-charges-guide.md.
 - **VAT / calculation basis** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.00). Stated: full new plan price in forum-vat-on-upgrades.txt; prorated net amount in forum-vat-on-upgrades.txt.
 - **verification / duration** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.15). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.
