@@ -29,3 +29,4 @@ SAGE_API_KEYS = env_list("SAGE_API_KEYS")
 if not SAGE_API_KEYS:
     raise ImproperlyConfigured("SAGE_API_KEYS must be set when running with production settings.")
 SAGE_CORS_ORIGINS = env_list("SAGE_CORS_ORIGINS")
+SAGE_ALLOW_PROFILE_OVERRIDE = os.environ.get("SAGE_ALLOW_PROFILE_OVERRIDE", "").lower() == "true"

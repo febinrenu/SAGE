@@ -56,8 +56,8 @@ this in its `postgres` job, which has not yet run on GitHub.
 | `SAGE_LOG_LEVEL` | `INFO` by default |
 | `SAGE_LLM_PROFILE`, `SAGE_INGEST_LLM_PROFILE`, `SAGE_ANSWER_LLM_PROFILE` | provider profiles |
 | `GROQ_API_KEY_1` to `GROQ_API_KEY_4`, `NVIDIA_API_KEY`, `GEMINI_API_KEY` | provider keys (NVIDIA and Gemini optional) |
-
-`SAGE_ALLOW_PROFILE_OVERRIDE` appears in `.env.example` but is not implemented.
+| `SAGE_ALLOW_PROFILE_OVERRIDE` | lets a request choose its model profile (`options.profile`); on by default in development, off in production |
+| `SAGE_BUILD_SHA` | optional build identifier (for example the git commit) shown by the overview route |
 
 ## Retrieval index
 

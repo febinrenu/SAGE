@@ -34,7 +34,7 @@ from sage.application.answering.policy import MatchedFact, Plan, decide, match_f
 from sage.application.ports import AskRequest, Retriever, ScoredId, StructuredGenerator
 from sage.domain.answers import AnswerSegment, AskResult, Citation, StageTimings
 from sage.domain.decision import Decision, ReasonCode, Status
-from sage.domain.errors import ConversationNotFoundError
+from sage.domain.errors import ConversationNotFoundError, UnknownProfileError
 from sage.domain.evidence import Conflict, ResolutionStatus
 
 RULES_MODEL = "rule-based"
@@ -65,7 +65,13 @@ class AnswerQuestion:
         candidate_k: int,
         pack_max_passages: int,
         conversations: ConversationStore | None = None,
+        generator_for: Callable[[str], StructuredGenerator | None] | None = None,
+        profiles: tuple[str, ...] = (),
+        allow_profile_override: bool = False,
     ) -> None:
+        self._generator_for = generator_for
+        self._profiles = profiles
+        self._allow_override = allow_profile_override
         self._load_knowledge = knowledge
         self._retriever = retriever
         self._generator = generator
@@ -91,6 +97,7 @@ class AnswerQuestion:
             elapsed, started = int((now - started) * 1000), now
             return elapsed
 
+        generator, notes = self._generator_and_notes(request)
         conversation_id = request.conversation_id or str(uuid.uuid4())
         state = None
         if request.conversation_id:
@@ -114,8 +121,10 @@ class AnswerQuestion:
         plan = decide(kb, frame, matched, retrieved)
         decision_ms = lap()
 
-        result = self._finish(kb, frame, plan, retrieved, request)
-        result = replace(result, conversation_id=conversation_id)
+        result = self._finish(kb, frame, plan, retrieved, request, generator)
+        result = replace(
+            result, conversation_id=conversation_id, warnings=(*result.warnings, *notes)
+        )
         pack = build_pack(kb, plan.matched, plan.primary, retrieved, self._pack_max)
         result = replace(
             result, confidence=confidence.score(kb, plan, result, _coverage(frame, pack))
@@ -124,6 +133,25 @@ class AnswerQuestion:
         result = _with_timings(result, total, guard_ms, retrieval_ms, decision_ms)
         self._remember(conversation_id, resolved.effective_question, alone, frame, result)
         return result
+
+    def _generator_and_notes(
+        self, request: AskRequest
+    ) -> tuple[StructuredGenerator | None, tuple[str, ...]]:
+        """The model that phrases this answer. A requested profile changes only the wording.
+
+        The decision (answer, abstain, clarify or refuse) is made before any model is called, so
+        choosing another profile can never change the status or the reason.
+        """
+        wanted = request.profile
+        if not wanted:
+            return self._generator, ()
+        if not self._allow_override or self._generator_for is None:
+            return self._generator, (
+                "Choosing a model per request is disabled here; the default profile was used.",
+            )
+        if wanted not in self._profiles:
+            raise UnknownProfileError(wanted, self._profiles)
+        return self._generator_for(wanted), ()
 
     def _remember(
         self,
@@ -163,6 +191,7 @@ class AnswerQuestion:
         plan: Plan,
         retrieved: Sequence[ScoredId],
         request: AskRequest,
+        generator: StructuredGenerator | None,
     ) -> AskResult:
         decision = plan.decision
         if decision.status is Status.REFUSED:
@@ -182,9 +211,9 @@ class AnswerQuestion:
         generation_ms = 0
         sentences: tuple[tuple[str, tuple[str, ...]], ...] = ()
         model, reason = RULES_MODEL, decision.reason_code
-        if self._generator is not None:
+        if generator is not None:
             began = time.perf_counter()
-            out, _, model_id = generate_answer(self._generator, pack, frame.question, decision)
+            out, _, model_id = generate_answer(generator, pack, frame.question, decision)
             generation_ms = int((time.perf_counter() - began) * 1000)
             if out is not None and not out.answerable and not _settled(plan):
                 return _with_generation(self._insufficient(request, plan), generation_ms)

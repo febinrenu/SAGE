@@ -7,7 +7,7 @@ from collections.abc import Callable
 from django.urls import URLPattern, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from sage.application.ports import QuestionAnswerer
+from sage.application.ports import AskTraceSink, QuestionAnswerer
 from sage.application.read_models import PlatformCatalog, ReadModels
 from sage.interfaces.api import inspection
 from sage.interfaces.api.views import AskView
@@ -18,8 +18,9 @@ def build_urlpatterns(
     reader_provider: Callable[[], ReadModels | None] | None = None,
     catalog_provider: Callable[[], PlatformCatalog | None] | None = None,
     ready_reasons: Callable[[], tuple[str, ...]] | None = None,
+    trace_provider: Callable[[], AskTraceSink | None] | None = None,
 ) -> list[URLPattern]:
-    ask = AskView.as_view(answerer_provider=answerer_provider)
+    ask = AskView.as_view(answerer_provider=answerer_provider, trace_provider=trace_provider)
     reader = {"reader_provider": reader_provider}
     catalog = {"catalog_provider": catalog_provider}
     return [

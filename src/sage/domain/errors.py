@@ -31,6 +31,15 @@ class ConversationNotFoundError(SageError):
     """The conversation id does not exist (surfaced as 404)."""
 
 
+class UnknownProfileError(SageError):
+    """A request asked for a model profile that is not configured."""
+
+    def __init__(self, profile: str, allowed: tuple[str, ...]) -> None:
+        super().__init__(f"unknown profile {profile!r}")
+        self.profile = profile
+        self.allowed = allowed
+
+
 class ProviderError(SageError):
     """Base class for every error raised by an LLM provider adapter."""
 

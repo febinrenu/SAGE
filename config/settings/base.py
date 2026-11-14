@@ -96,6 +96,13 @@ SAGE_CORS_ORIGINS: list[str] = []
 SAGE_THROTTLE_ANON_PER_MIN = 60
 SAGE_THROTTLE_KEY_PER_MIN = 300
 
+# Per-request model profile (`options.profile` on /ask). Off unless a settings module enables it.
+SAGE_ALLOW_PROFILE_OVERRIDE = False
+# Request traces (timings, outcome, model) feed the activity and model-status views.
+SAGE_TRACE_RETENTION_DAYS = 30
+# Shown by the overview endpoint when the deployment sets it (for example the git commit).
+SAGE_BUILD_SHA = os.environ.get("SAGE_BUILD_SHA", "")
+
 # Imported here because `src/` is only on sys.path after the block above has run.
 from sage.infrastructure.observability.logging import logging_config  # noqa: E402
 

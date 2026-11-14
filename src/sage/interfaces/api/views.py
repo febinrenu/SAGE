@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from typing import Any
 
@@ -12,8 +13,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from sage.application.ports import AskRequest, QuestionAnswerer
-from sage.domain.errors import ConversationNotFoundError, NotReadyError
+from sage.application.ports import AskRequest, AskTraceSink, QuestionAnswerer
+from sage.domain.errors import ConversationNotFoundError, NotReadyError, UnknownProfileError
 from sage.interfaces.api.errors import REQUEST_ID_HEADER, error_response, resolve_request_id
 from sage.interfaces.api.serializers import (
     AskRequestSerializer,
@@ -23,6 +24,7 @@ from sage.interfaces.api.serializers import (
 )
 
 DEFAULT_MAX_BODY_BYTES = 16 * 1024
+logger = logging.getLogger("sage.api")
 
 
 class AskView(APIView):
@@ -33,6 +35,7 @@ class AskView(APIView):
     """
 
     answerer_provider: Callable[[], QuestionAnswerer | None] | None = None
+    trace_provider: Callable[[], AskTraceSink | None] | None = None
 
     @extend_schema(
         request=AskRequestSerializer,
@@ -121,7 +124,27 @@ class AskView(APIView):
                 message="Unknown conversation_id.",
                 request_id=request_id,
             )
+        except UnknownProfileError as exc:
+            return error_response(
+                status=status.HTTP_400_BAD_REQUEST,
+                code="validation_error",
+                message="The requested model profile is not configured.",
+                request_id=request_id,
+                details={"options": {"profile": list(exc.allowed)}},
+            )
 
+        self._trace(ask_request, result)
         response = Response(AskResponseSerializer(ask_result_to_payload(result)).data)
         response[REQUEST_ID_HEADER] = request_id
         return response
+
+    def _trace(self, ask_request: AskRequest, result: Any) -> None:
+        """Record the outcome for the activity and model-status views; never fail the request."""
+        provider = self.trace_provider
+        sink = provider() if provider is not None else None
+        if sink is None:
+            return
+        try:
+            sink.record(ask_request, result)
+        except Exception:  # a trace is diagnostic; losing one must not cost the customer an answer
+            logger.warning("could not record the request trace", exc_info=True)

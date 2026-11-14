@@ -200,3 +200,29 @@ def test_both_paths_route_to_the_same_handler(path: str) -> None:
     )
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "not_ready"
+
+
+def test_an_unknown_profile_is_a_400_that_lists_the_configured_ones() -> None:
+    from sage.domain.errors import UnknownProfileError
+
+    response = _post(
+        StubAnswerer(error=UnknownProfileError("nope", ("extractive", "groq"))),
+        {"question": "q", "options": {"profile": "nope"}},
+    )
+    assert response.status_code == 400
+    assert response.data["error"]["code"] == "validation_error"
+    assert response.data["error"]["details"]["options"]["profile"] == ["extractive", "groq"]
+
+
+def test_a_trace_that_cannot_be_written_never_costs_the_answer(answered_result: AskResult) -> None:
+    class BrokenSink:
+        def record(self, request: AskRequest, result: AskResult) -> None:
+            raise RuntimeError("disk full")
+
+    request = APIRequestFactory().post(
+        "/ask", data=json.dumps({"question": "q"}), content_type="application/json"
+    )
+    view = AskView.as_view(
+        answerer_provider=lambda: StubAnswerer(answered_result), trace_provider=BrokenSink
+    )
+    assert view(request).status_code == 200

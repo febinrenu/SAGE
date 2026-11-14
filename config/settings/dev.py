@@ -17,3 +17,6 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "testserver"]
 
 SAGE_API_KEYS = env_list("SAGE_API_KEYS")
 SAGE_CORS_ORIGINS = env_list("SAGE_CORS_ORIGINS")
+SAGE_ALLOW_PROFILE_OVERRIDE = (
+    os.environ.get("SAGE_ALLOW_PROFILE_OVERRIDE") or "true"
+).lower() == "true"

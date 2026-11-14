@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import uuid
 from collections.abc import Iterable, Sequence
 from datetime import datetime
@@ -13,9 +14,10 @@ from numpy.typing import NDArray
 from sage.application.answering.conversation import ConversationState, TurnRecord
 from sage.application.answering.knowledge import KnowledgeData, KnowledgePassage, tokens_of
 from sage.application.ingestion.report import IngestionReport
-from sage.application.ports import PublicPassage
+from sage.application.ports import AskRequest, PublicPassage
 from sage.application.understanding.graph_types import DocInfo, EvidenceGraph, GraphInputs
 from sage.application.understanding.layer import ClaimLayer, ExtractionInput
+from sage.domain.answers import AskResult
 from sage.domain.changes import ChangeEvent, ChangeKind
 from sage.domain.claims import Claim, EnumerationClaim, ExtractionMethod, Polarity
 from sage.domain.documents import (
@@ -549,3 +551,51 @@ class DjangoConversationStore:
                 or {"reason_code": turn.reason_code, "answer": turn.answer},
                 status=turn.status,
             )
+
+
+class DjangoAskTraceSink:
+    """Implements `AskTraceSink`: one row per answered request, pruned after a retention window.
+
+    The question is stored redacted and hashed; the activity and model-status views read only
+    aggregates and never return question text.
+    """
+
+    def record(self, request: AskRequest, result: AskResult) -> None:
+        from datetime import timedelta
+
+        from django.conf import settings
+        from django.utils import timezone
+
+        from sage.application.answering.frame import redact_card_numbers, sanitise
+
+        question, _ = redact_card_numbers(sanitise(request.question))
+        timings = result.timings_ms
+        provider, _, model = result.model.partition("/")
+        m.AskTrace.objects.update_or_create(
+            request_id=request.request_id[:64],
+            defaults={
+                "question_hash": hashlib.sha256(question.encode("utf-8")).hexdigest(),
+                "redacted_question": question,
+                "stage_timings": {
+                    "guard": timings.guard,
+                    "analysis": timings.analysis,
+                    "retrieval": timings.retrieval,
+                    "decision": timings.decision,
+                    "generation": timings.generation,
+                    "validation": timings.validation,
+                    "total": result.latency_ms,
+                },
+                "decision": {
+                    "status": result.status.value,
+                    "reason_code": result.reason_code.value,
+                    "citations": len(result.citations),
+                    "conflicts": len(result.conflicts),
+                    "confidence": result.confidence.label.value if result.confidence else None,
+                    "profile": request.profile,
+                },
+                "provider": provider if model else "",
+                "model": result.model,
+            },
+        )
+        days = int(getattr(settings, "SAGE_TRACE_RETENTION_DAYS", 30))
+        m.AskTrace.objects.filter(created_at__lt=timezone.now() - timedelta(days=days)).delete()

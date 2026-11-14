@@ -30,8 +30,16 @@ Additive fields worth knowing:
   text with no index.
 - `conversation_id` is always returned; send it back to ask a follow-up in the same conversation.
 
-`options.profile` is accepted by the request schema, but choosing a provider profile per request
-is not implemented. Profiles are selected with environment variables (see `docs/providers.md`).
+`options.profile` picks the model profile for one request (a name from `config/providers.yaml`,
+except `test`) when `SAGE_ALLOW_PROFILE_OVERRIDE` is true. Development settings enable it;
+production settings keep it off unless the environment turns it on. An unknown profile is a `400`
+whose `details.options.profile` lists the configured ones. When the override is off, the default
+profile answers and `warnings` says so. The profile only changes how an answer is worded: the
+decision (answer, abstain, clarify or refuse) is made before any model is called.
+
+Each answered request also writes a trace (timings, outcome, model; the question only redacted
+and hashed). Traces older than `SAGE_TRACE_RETENTION_DAYS` (30) are deleted. They feed the
+aggregate activity and model-status routes, which never return question text.
 
 ## Inspection routes (read-only, public data only)
 

@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from sage.application.ports import (
+    AskTraceSink,
     ClaimLayerRepository,
     Clock,
     ContentCache,
@@ -50,6 +51,7 @@ class Container:
     answerer: QuestionAnswerer | None = None
     reader: ReadModels | None = None
     catalog: PlatformCatalog | None = None
+    traces: AskTraceSink | None = None
 
 
 _container: Container | None = None
@@ -65,6 +67,7 @@ def build_container(config_path: Path) -> Container:
     from sage.infrastructure.persistence.contextual_source import DjangoContextualPassageSource
     from sage.infrastructure.persistence.read_models import OrmReadModels
     from sage.infrastructure.persistence.repositories import (
+        DjangoAskTraceSink,
         DjangoClaimLayerRepository,
         DjangoDocumentRepository,
         DjangoEvidenceGraphRepository,
@@ -103,6 +106,7 @@ def build_container(config_path: Path) -> Container:
         ),
     )
     container.answerer = _build_answerer(container, inner_embedder.common_words)
+    container.traces = DjangoAskTraceSink()
     return container
 
 
@@ -114,7 +118,12 @@ def _build_answerer(
     from sage.application.answering.orchestrator import AnswerQuestion
     from sage.domain.errors import NotReadyError, ProviderError
     from sage.infrastructure.llm.extractive import EXTRACTIVE_MODEL
-    from sage.infrastructure.llm.registry import ConfigError, build_profile, selected_profile
+    from sage.infrastructure.llm.registry import (
+        ConfigError,
+        build_profile,
+        load_config,
+        selected_profile,
+    )
     from sage.infrastructure.llm.structured_generator import ProviderStructuredGenerator
     from sage.infrastructure.persistence.repositories import (
         DjangoConversationStore,
@@ -142,20 +151,39 @@ def _build_answerer(
             half_life_days=config.resolution.recency_half_life_days,
         )
 
-    generator: ProviderStructuredGenerator | None = None
+    built: dict[str, ProviderStructuredGenerator | None] = {}
+
+    def generator_for(profile: str | None) -> ProviderStructuredGenerator | None:
+        """The generator for a profile, built once. Extractive or misconfigured means none."""
+        key = profile or ""
+        if key not in built:
+            try:
+                provider = build_profile(profile)
+                built[key] = (
+                    ProviderStructuredGenerator(provider)
+                    if provider.model != EXTRACTIVE_MODEL
+                    else None
+                )
+            except (ConfigError, ProviderError, ValueError):
+                built[key] = None  # the extractive composer answers rather than fail to start
+        return built[key]
+
     try:
-        provider = build_profile(selected_profile("answer"))
-        if provider.model != EXTRACTIVE_MODEL:
-            generator = ProviderStructuredGenerator(provider)
-    except (ConfigError, ProviderError, ValueError):
-        generator = None  # fall back to the extractive composer rather than fail to start
+        profiles = tuple(sorted(p for p in load_config()["profiles"] if p != "test"))
+    except (ConfigError, OSError):
+        profiles = ()
+    from django.conf import settings
+
     return AnswerQuestion(
         knowledge=load,
         retriever=retriever,
-        generator=generator,
+        generator=generator_for(selected_profile("answer")),
         candidate_k=config.retrieval.candidate_k,
         pack_max_passages=config.retrieval.pack_max_passages,
         conversations=DjangoConversationStore(),
+        generator_for=generator_for,
+        profiles=profiles,
+        allow_profile_override=bool(getattr(settings, "SAGE_ALLOW_PROFILE_OVERRIDE", False)),
     )
 
 

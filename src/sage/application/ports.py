@@ -226,6 +226,12 @@ class AskRequest:
     profile: str | None = None
 
 
+class AskTraceSink(Protocol):
+    """Records how a request was answered (timings, outcome, model). Must never raise."""
+
+    def record(self, request: AskRequest, result: AskResult) -> None: ...
+
+
 @runtime_checkable
 class QuestionAnswerer(Protocol):
     """The single entry point behind POST /ask. Raises `NotReadyError` when the KB is not loaded."""
