@@ -289,3 +289,67 @@ def test_non_rename_events_and_identity_renames_create_no_aliases() -> None:
 def test_rename_cycles_are_an_error() -> None:
     with pytest.raises(AliasCycleError):
         build_alias_table([rename("A", "B"), rename("B", "A", "2025-04-01")])
+
+
+def test_a_short_passage_id_is_resolved_only_inside_the_same_document() -> None:
+    short = P_ARCHIVE.split("#", 1)[1]
+    outcome = run({"claims": [claim(short, "90 days")]})
+    assert [c.passage_id for c in outcome.claims] == [P_ARCHIVE]
+    assert outcome.rejections == []
+    other_doc = run({"claims": [claim("other.md#" + short, "90 days")]})
+    assert [r.reason for r in other_doc.rejections] == ["unknown_passage"]
+
+
+def test_a_resolved_short_id_still_faces_the_verbatim_value_gate() -> None:
+    short = P_ARCHIVE.split("#", 1)[1]
+    outcome = run({"claims": [claim(short, "365 days")]})
+    assert outcome.claims == []
+    assert [r.reason for r in outcome.rejections] == ["value_not_in_passage"]
+
+
+def test_changelog_entries_are_sent_to_the_model_in_small_batches() -> None:
+    from sage.application.understanding.changelog import BATCH_SIZE
+
+    many = "# Log\n\n" + "".join(f"## 2026-01-{day:02d}\nChange {day}.\n\n" for day in range(1, 13))
+    doc = parse("many.md", many)
+    generator = Scripted({"events": []})
+    outcome = interpret_changelog(generator, doc, texts(doc))
+    assert len(generator.requests) == -(-12 // BATCH_SIZE)
+    assert all(r.max_tokens >= 3000 for r in generator.requests)
+    assert len(outcome.unparsed) == 12
+
+
+def test_one_failed_batch_does_not_lose_the_others() -> None:
+    class FailsFirst(Scripted):
+        def generate[M: BaseModel](self, request: LLMRequest, model_cls: type[M]) -> M:
+            if not self.requests:
+                self.requests.append(request)
+                raise ProviderUnavailable("down")
+            return super().generate(request, model_cls)
+
+    many = "# Log\n\n" + "".join(f"## 2026-01-{day:02d}\nChange {day}.\n\n" for day in range(1, 8))
+    doc = parse("many.md", many)
+    first_ids = [p.passage_id for p in doc.passages if p.entry_date][:5]
+    good = {
+        "events": [{"passage_id": doc.passages[-1].passage_id, "kind": "launched", "subject": "X"}]
+    }
+    outcome = interpret_changelog(FailsFirst(good), doc, texts(doc))
+    reasons = {u.passage_id: u.reason for u in outcome.unparsed}
+    assert all(reasons[pid] == "model call failed" for pid in first_ids)
+    assert len(outcome.events) == 1
+    assert outcome.error is not None
+
+
+def test_the_stated_old_value_names_the_alias_not_a_category_subject() -> None:
+    event = replace(rename("Plans", "Starter"), old_value_text="Basic")
+    table = build_alias_table([event])
+    assert table.resolve("Basic") == "Starter"
+    assert table.resolve("Plans") == "Plans"  # a category word is not an alias
+
+
+def test_alias_names_are_stripped_of_markup() -> None:
+    table = build_alias_table(
+        [replace(rename("`X-Old-Header`", "New-Header"), old_value_text="`X-Old-Header`")]
+    )
+    assert table.resolve("x-old-header") == "New-Header"
+    assert table.resolve("`X-OLD-HEADER`") == "New-Header"
