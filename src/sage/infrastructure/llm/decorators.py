@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import random
+import threading
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
@@ -253,3 +254,52 @@ class Instrumented(_Wrapper):
             response.fell_back_from or "-",
         )
         return replace(response, latency_ms=latency_ms)
+
+
+class KeyRotation:
+    """Spreads calls round-robin over equivalent providers, one per API key.
+
+    A key that is rate limited or rejected is skipped for that call and the next one is
+    tried, so several free-tier keys behave as one provider with a larger allowance. The
+    error is raised only when every key has failed.
+    """
+
+    def __init__(self, providers: Sequence[LLMProvider]) -> None:
+        if not providers:
+            raise ValueError("KeyRotation needs at least one provider")
+        self.providers = tuple(providers)
+        self._next = 0
+        self._lock = threading.Lock()
+
+    @property
+    def name(self) -> str:
+        return self.providers[0].name
+
+    @property
+    def model(self) -> str:
+        return self.providers[0].model
+
+    @property
+    def capabilities(self) -> Capabilities:
+        return self.providers[0].capabilities
+
+    def generate(self, request: LLMRequest) -> LLMResponse:
+        with self._lock:
+            start = self._next
+            self._next = (start + 1) % len(self.providers)
+        last_error: ProviderError | None = None
+        for offset in range(len(self.providers)):
+            index = (start + offset) % len(self.providers)
+            try:
+                return self.providers[index].generate(request)
+            except (ProviderRateLimited, ProviderAuthError) as exc:
+                log.warning(
+                    "llm key %d of %d skipped: %s",
+                    index + 1,
+                    len(self.providers),
+                    type(exc).__name__,
+                )
+                last_error = exc
+        if last_error is None:  # unreachable: providers is non-empty
+            raise ProviderUnavailable("no providers configured")
+        raise last_error

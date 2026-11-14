@@ -10,7 +10,14 @@ from typing import Any
 import yaml
 
 from .base import Capabilities, LLMProvider
-from .decorators import CircuitBreaker, FallbackChain, Instrumented, RateLimited, Retrying
+from .decorators import (
+    CircuitBreaker,
+    FallbackChain,
+    Instrumented,
+    KeyRotation,
+    RateLimited,
+    Retrying,
+)
 from .extractive import ExtractiveProvider
 from .openai_compatible import OpenAICompatibleProvider
 
@@ -67,21 +74,36 @@ def _build_provider(name: str, defs: Mapping[str, Any], env: Mapping[str, str]) 
         return ExtractiveProvider()
     if kind != "openai_compatible":
         raise ConfigError(f"provider {name!r} has unsupported kind {kind!r}")
-    key_env = spec.get("api_key_env")
-    api_key = env.get(key_env) if key_env else None
-    if key_env and not api_key:
-        raise ConfigError(f"provider {name!r} needs environment variable {key_env}")
-    provider: LLMProvider = OpenAICompatibleProvider(
-        name=name,
-        base_url=spec["base_url"],
-        model=spec["model"],
-        api_key=api_key,
-        capabilities=Capabilities(**{**_CAPS_DEFAULT, **spec.get("capabilities", {})}),
-    )
-    if "rate_limit" in spec:
-        provider = RateLimited(provider, **spec["rate_limit"])
+    keys = _api_keys(name, spec, env)
+    capabilities = Capabilities(**{**_CAPS_DEFAULT, **spec.get("capabilities", {})})
+
+    def one(api_key: str | None) -> LLMProvider:
+        provider: LLMProvider = OpenAICompatibleProvider(
+            name=name,
+            base_url=spec["base_url"],
+            model=spec["model"],
+            api_key=api_key,
+            capabilities=capabilities,
+        )
+        # Each key gets its own rate-limit bucket, since limits are per key.
+        return RateLimited(provider, **spec["rate_limit"]) if "rate_limit" in spec else provider
+
+    provider = one(keys[0]) if len(keys) == 1 else KeyRotation([one(k) for k in keys])
     if "retry" in spec:
         provider = Retrying(provider, **spec["retry"])
     if "breaker" in spec:
         provider = CircuitBreaker(provider, **spec["breaker"])
     return provider
+
+
+def _api_keys(name: str, spec: Mapping[str, Any], env: Mapping[str, str]) -> list[str | None]:
+    """Keys to use: every configured variable that is set. No variable named means no key."""
+    names: list[str] = list(spec.get("api_key_envs") or [])
+    if spec.get("api_key_env"):
+        names.append(spec["api_key_env"])
+    if not names:
+        return [None]
+    keys = [env[n] for n in names if env.get(n)]
+    if not keys:
+        raise ConfigError(f"provider {name!r} needs at least one of: {', '.join(names)}")
+    return list(dict.fromkeys(keys))
