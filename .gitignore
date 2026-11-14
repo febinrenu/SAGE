@@ -35,3 +35,14 @@ sage-private/
 *.prompt.md
 *PLAN*.md
 *_notes.md
+
+# Frontend (Node) build output, dependencies and test artefacts
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/
+frontend/coverage/
+frontend/blob-report/
+.lighthouseci/

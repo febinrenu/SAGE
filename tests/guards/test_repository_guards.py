@@ -42,15 +42,34 @@ def test_kb_matches_its_hash_manifest(repo_root: Path) -> None:
     assert {p.name for p in kb.iterdir()} == {ln.split(maxsplit=1)[1].lstrip("*") for ln in lines}
 
 
+def _is_env_example(path: str) -> bool:
+    return path.rsplit("/", 1)[-1] == ".env.example"
+
+
 def test_no_ignored_or_secret_files_are_tracked(repo_root: Path) -> None:
     tracked = _git_files(repo_root)
-    allowed = {".env.example"}
     offenders = [
         f
         for f in tracked
-        if f not in allowed and any(fragment in f for fragment in TRACKED_FORBIDDEN_FRAGMENTS)
+        if not _is_env_example(f) and any(fragment in f for fragment in TRACKED_FORBIDDEN_FRAGMENTS)
     ]
     assert not offenders, offenders
+
+
+def test_env_example_files_name_variables_but_hold_no_values(repo_root: Path) -> None:
+    """An example file documents settings; a value in it is a secret waiting to leak."""
+    for path in (f for f in _git_files(repo_root) if _is_env_example(f)):
+        for line in (repo_root / path).read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            name, value = stripped.split("=", 1)
+            assert not _looks_secret(name, value.strip()), f"{path}: {name} has a value"
+
+
+def _looks_secret(name: str, value: str) -> bool:
+    secretive = any(word in name.upper() for word in ("KEY", "SECRET", "TOKEN", "PASSWORD"))
+    return secretive and bool(value)
 
 
 ALLOWED_TOP_LEVEL = {
@@ -70,6 +89,7 @@ ALLOWED_TOP_LEVEL = {
     "docker-compose.yml",
     "docs",
     "evaluation",
+    "frontend",
     "manage.py",
     "pyproject.toml",
     "requirements-dev.txt",

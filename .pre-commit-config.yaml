@@ -22,4 +22,6 @@ repos:
     hooks:
       - id: detect-secrets
         args: ["--baseline", ".secrets.baseline"]
-        exclude: ^data/
+        # Data, published evaluation output (content hashes) and the pnpm lockfile (integrity
+        # hashes) are high-entropy by nature and hold no credentials.
+        exclude: ^(data/|evaluation/results/|frontend/pnpm-lock\.yaml$)

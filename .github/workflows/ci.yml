@@ -29,7 +29,7 @@ jobs:
       - run: make verify-kb
       - run: make audit
       - name: Scan tracked files for secrets
-        run: git ls-files -z -- . ':!data' | xargs -0 .venv/bin/detect-secrets-hook --baseline .secrets.baseline
+        run: git ls-files -z -- . ':!data' ':!evaluation/results' ':!frontend/pnpm-lock.yaml' | xargs -0 .venv/bin/detect-secrets-hook --baseline .secrets.baseline
 
   postgres:
     # Proves the DATABASE_URL switch: the same migrations and database-backed tests, on PostgreSQL.

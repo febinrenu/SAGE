@@ -18,3 +18,7 @@ htmlcov
 data/derived/cache
 evaluation/results/_scratch
 tests
+frontend/node_modules
+frontend/.next
+node_modules
+.next
