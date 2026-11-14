@@ -13594,10 +13594,10 @@
       "format": "text",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
-      "staleness": 0.0,
+      "staleness": 1.0,
       "stated_date": "2025-01-22",
       "title": "SSO on Pro?",
       "topic": "SSO on Pro?"
@@ -15014,7 +15014,7 @@
       "format": "pdf",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 2.0,
+        "alpha": 3.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -15034,10 +15034,10 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
-      "staleness": 0.0,
+      "staleness": 1.0,
       "stated_date": "2024-08-06",
       "title": "Single sign-on",
       "topic": "Security: Single sign-on"
@@ -16963,7 +16963,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.71) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv; 8 hours in support-response-times.md.",
       "canonical_key": "0b053ac6d18516b8",
-      "confidence": 0.8537549407114624,
+      "confidence": 0.8549618320610687,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -18683,7 +18683,7 @@
       "attribute": "minimum fee",
       "basis": "the winning value has the stronger independent support (margin 0.37) and is stated by the most recent dated source. Stated: €0.50 in fees-pricing.md, instant-payouts.md; €25,000 in instant-payouts.md.",
       "canonical_key": "43dc4aebb4908457",
-      "confidence": 0.6864785861847439,
+      "confidence": 0.6853458397960959,
       "current_value": {
         "boolean": null,
         "currency": "EUR",
@@ -18788,7 +18788,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.71) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv; 72 hours in support-response-times.md.",
       "canonical_key": "45811415ee1f0da8",
-      "confidence": 0.8537549407114624,
+      "confidence": 0.8549618320610687,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19025,9 +19025,9 @@
     },
     {
       "attribute": "rate limit",
-      "basis": "the winning value has the stronger independent support (margin 0.68) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.",
+      "basis": "the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.",
       "canonical_key": "497bf0a05565b6fd",
-      "confidence": 0.842192193730296,
+      "confidence": 0.8333271898827492,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21343,7 +21343,7 @@
       "attribute": "rate limit",
       "basis": "the winning value has the stronger independent support (margin 0.76) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.",
       "canonical_key": "8bfe0d30ca8fad45",
-      "confidence": 0.8795739041978241,
+      "confidence": 0.8792422788650468,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21825,9 +21825,9 @@
     },
     {
       "attribute": "duration",
-      "basis": "the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
+      "basis": "the winning value has the stronger independent support (margin 0.78) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
       "canonical_key": "9ad9ed07c4c002b4",
-      "confidence": 0.9081653312412041,
+      "confidence": 0.891822341551105,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22821,17 +22821,17 @@
     },
     {
       "attribute": "availability",
-      "basis": "1 independent source(s) agree. Stated: available in security-whitepaper.pdf.",
+      "basis": "The changelog records that SSO availability changed to Scale and Enterprise on 2025-06-01 (previously Pro and above).",
       "canonical_key": "b839e9106dc89b3c",
-      "confidence": 0.6,
+      "confidence": 0.95,
       "current_value": {
-        "boolean": true,
+        "boolean": null,
         "currency": null,
         "high": null,
-        "kind": "boolean",
+        "kind": "text",
         "low": null,
         "number": null,
-        "text": "available",
+        "text": "scale and enterprise",
         "unit": null
       },
       "qualifiers": [
@@ -22840,7 +22840,7 @@
           "Scale, Enterprise"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "SAML SSO"
     },
     {
@@ -24041,17 +24041,17 @@
     },
     {
       "attribute": "included",
-      "basis": "1 independent source(s) agree. Stated: yes in forum-sso-on-pro.txt.",
+      "basis": "The changelog records that SSO availability changed to Scale and Enterprise on 2025-06-01 (previously Pro and above). Pages stating the earlier value are out of date: forum-sso-on-pro.txt.",
       "canonical_key": "df32612bae143616",
-      "confidence": 0.6,
+      "confidence": 0.85,
       "current_value": {
-        "boolean": true,
+        "boolean": null,
         "currency": null,
         "high": null,
-        "kind": "boolean",
+        "kind": "text",
         "low": null,
         "number": null,
-        "text": "yes",
+        "text": "scale and enterprise",
         "unit": null
       },
       "qualifiers": [
@@ -24060,7 +24060,7 @@
           "Pro"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "SSO"
     },
     {
@@ -24963,17 +24963,17 @@
     },
     {
       "attribute": "availability",
-      "basis": "1 independent source(s) agree. Stated: available in sso-setup.md.",
+      "basis": "The changelog records that SSO availability changed to Scale and Enterprise on 2025-06-01 (previously Pro and above). Pages stating the earlier value are out of date: sso-setup.md.",
       "canonical_key": "f89094cccd691bdd",
-      "confidence": 0.6,
+      "confidence": 0.85,
       "current_value": {
-        "boolean": true,
+        "boolean": null,
         "currency": null,
         "high": null,
-        "kind": "boolean",
+        "kind": "text",
         "low": null,
         "number": null,
-        "text": "available",
+        "text": "scale and enterprise",
         "unit": null
       },
       "qualifiers": [
@@ -24982,7 +24982,7 @@
           "Pro and above"
         ]
       ],
-      "status": "single_source",
+      "status": "resolved_by_changelog",
       "subject": "SAML single sign-on"
     },
     {
@@ -25290,16 +25290,16 @@
       "staleness": 0.0
     },
     {
-      "adjudicated": 1,
-      "alpha": 2.0,
+      "adjudicated": 2,
+      "alpha": 3.0,
       "beta": 1.0,
       "id": "exported_document",
       "scope": "doc_type",
       "staleness": 0.0
     },
     {
-      "adjudicated": 5,
-      "alpha": 2.0,
+      "adjudicated": 6,
+      "alpha": 3.0,
       "beta": 3.0,
       "id": "forum_thread",
       "scope": "doc_type",
@@ -25314,12 +25314,12 @@
       "staleness": 0.0
     },
     {
-      "adjudicated": 40,
-      "alpha": 27.0,
+      "adjudicated": 41,
+      "alpha": 28.0,
       "beta": 10.0,
       "id": "reference_article",
       "scope": "doc_type",
-      "staleness": 0.375
+      "staleness": 0.3902439024390244
     },
     {
       "adjudicated": 0,
@@ -25466,6 +25466,14 @@
       "staleness": 1.0
     },
     {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "forum-sso-on-pro.txt",
+      "scope": "document",
+      "staleness": 1.0
+    },
+    {
       "adjudicated": 2,
       "alpha": 1.0,
       "beta": 1.0,
@@ -25562,12 +25570,20 @@
       "staleness": 0.0
     },
     {
-      "adjudicated": 1,
-      "alpha": 2.0,
+      "adjudicated": 2,
+      "alpha": 3.0,
       "beta": 1.0,
       "id": "security-whitepaper.pdf",
       "scope": "document",
       "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "sso-setup.md",
+      "scope": "document",
+      "staleness": 1.0
     },
     {
       "adjudicated": 2,

@@ -5,7 +5,7 @@
 - Documents: 150 (144 dated, 6 undated, 2 internal)
 - Passages: 800; verified claims: 471; change events: 27; unparsed changelog entries: 4; aliases: 6
 - Document types: {'announcement': 3, 'changelog': 1, 'data_table': 1, 'exported_document': 2, 'forum_thread': 9, 'internal_note': 2, 'marketing_page': 1, 'reference_article': 116, 'regional_page': 15}
-- Fact states by status: {'consensus': 6, 'per_entity': 7, 'removed': 5, 'resolved_by_changelog': 26, 'resolved_by_recency_and_support': 11, 'single_source': 339, 'unresolved': 2}
+- Fact states by status: {'consensus': 6, 'per_entity': 7, 'removed': 5, 'resolved_by_changelog': 29, 'resolved_by_recency_and_support': 11, 'single_source': 336, 'unresolved': 2}
 
 ## Learned reliability by document type
 
@@ -16,16 +16,16 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | announcement | 4 | 1 | 0.80 | 3 | 0.67 |
 | changelog | 1 | 1 | 0.50 | 0 | 0.00 |
 | data_table | 2 | 1 | 0.67 | 1 | 0.00 |
-| exported_document | 2 | 1 | 0.67 | 1 | 0.00 |
-| forum_thread | 2 | 3 | 0.40 | 5 | 1.00 |
+| exported_document | 3 | 1 | 0.75 | 2 | 0.00 |
+| forum_thread | 3 | 3 | 0.50 | 6 | 1.00 |
 | marketing_page | 1 | 1 | 0.50 | 0 | 0.00 |
-| reference_article | 27 | 10 | 0.73 | 40 | 0.38 |
+| reference_article | 28 | 10 | 0.74 | 41 | 0.39 |
 | regional_page | 1 | 1 | 0.50 | 0 | 0.00 |
 
 ## Is the changelog a sound anchor?
 
 - The changelog is trusted as the timeline's anchor only if it is internally consistent and the newest dated pages agree with it. Timeline inconsistencies found: 0.
-- On 18 keys with a value timeline, the newest dated page states the changelog's current value for 9 (50%).
+- On 21 keys with a value timeline, the newest dated page states the changelog's current value for 10 (48%).
 
 ## Documents
 
@@ -94,7 +94,7 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | forum-payout-times.txt | forum_thread | 2024-08-15 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | forum-pro-rate-limit.txt | forum_thread | 2023-11-02 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | forum-refund-window-question.txt | forum_thread | 2025-10-30 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| forum-sso-on-pro.txt | forum_thread | 2025-01-22 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
+| forum-sso-on-pro.txt | forum_thread | 2025-01-22 | labelled_last_updated | public | - | 0.67 | 1.00 | - |
 | forum-v1-charges-still-working.txt | forum_thread | 2025-02-20 | labelled_last_updated | public | - | 0.50 | 1.00 | - |
 | forum-vat-on-upgrades.txt | forum_thread | 2025-11-18 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | forum-webhook-retries.txt | forum_thread | 2025-09-12 | labelled_last_updated | public | - | 0.33 | 1.00 | - |
@@ -165,8 +165,8 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | sdk-php.md | reference_article | 2026-01-03 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | sdk-python.md | reference_article | 2026-01-27 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | sdk-ruby.md | reference_article | 2026-01-02 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| security-whitepaper.pdf | exported_document | 2026-05-11 | title_suffix | public | - | 0.67 | 0.00 | - |
-| sso-setup.md | reference_article | 2024-08-06 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
+| security-whitepaper.pdf | exported_document | 2026-05-11 | title_suffix | public | - | 0.75 | 0.00 | - |
+| sso-setup.md | reference_article | 2024-08-06 | labelled_last_updated | public | - | 0.67 | 1.00 | - |
 | status-page.md | reference_article | 2025-12-15 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | subscription-proration.md | reference_article | 2025-10-14 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
 | subscriptions-trials-pauses.md | reference_article | 2026-01-20 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
@@ -190,6 +190,8 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **API key / old key retention period** (no conditions) - `resolved_by_changelog`: The changelog records that API request log retention changed to 90 days on 2026-02-02 (previously 30).
 - **API requests / rate limit** (plan=Starter) - `resolved_by_changelog`: The changelog records that requests per minute changed to 100 on 2025-03-01 (previously 60). Pages stating the earlier value are out of date: api-overview.md.
 - **Instant payouts / percentage fee** (no conditions) - `resolved_by_changelog`: The changelog records that fee changed to 1.5% on 2026-04-15 (previously 1%). Pages stating the earlier value are out of date: forum-instant-payout-fee.txt, instant-payouts.md.
+- **SAML single sign-on / availability** (plan=Pro and above) - `resolved_by_changelog`: The changelog records that SSO availability changed to Scale and Enterprise on 2025-06-01 (previously Pro and above). Pages stating the earlier value are out of date: sso-setup.md.
+- **SSO / included** (plan=Pro) - `resolved_by_changelog`: The changelog records that SSO availability changed to Scale and Enterprise on 2025-06-01 (previously Pro and above). Pages stating the earlier value are out of date: forum-sso-on-pro.txt.
 - **Smart Retries / retry count** (no conditions) - `resolved_by_changelog`: The changelog records that retry count changed to 4 on 2025-06-17 (previously 3). Pages stating the earlier value are out of date: auto-recovery.md, forum-webhook-retries.txt.
 - **Smart Retries / retry period** (no conditions) - `resolved_by_changelog`: The changelog records that retry period changed to 14 days on 2025-06-17 (previously 7 days). Pages stating the earlier value are out of date: auto-recovery.md.
 - **attachment / size limit** (no conditions) - `resolved_by_changelog`: The changelog records that attachment size limit changed to 10 MB on 2025-09-08 (previously 5). Pages stating the earlier value are out of date: forum-invoice-attachment-limit.txt, invoice-attachments-2024.md, invoice-attachments.md.
@@ -203,11 +205,11 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **signature / algorithm** (no conditions) - `resolved_by_changelog`: The changelog records that signature algorithm changed to HMAC-SHA256 on 2024-06-30 (previously SHA-1). Pages stating the earlier value are out of date: webhooks-legacy-signatures.md.
 - **subscription trial / maximum duration** (no conditions) - `resolved_by_changelog`: The changelog records that maximum trial length changed to 30 days on 2025-11-03 (previously 14).
 - **two-factor authentication / requirement** (role=team_member) - `resolved_by_changelog`: The changelog records that two-factor authentication requirement changed to mandatory on 2025-06-01.
-- **API requests / rate limit** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.68) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.
+- **API requests / rate limit** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.
 - **API requests / rate limit** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.76) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.
 - **Instant payouts / minimum fee** (no conditions) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.37) and is stated by the most recent dated source. Stated: €0.50 in fees-pricing.md, instant-payouts.md; €25,000 in instant-payouts.md.
 - **payout / time** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: 5 business days in payouts-faq.md, payouts-schedule.md; 7 business days in payouts-2023.md.
-- **payouts / duration** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.
+- **payouts / duration** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.78) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.
 - **price / monthly price** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €299 per month in fees-pricing.md, pricing-overview.html; 299 in plan-limits.csv.
 - **price / monthly price** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €49 per month in fees-pricing.md, pricing-overview.html; 49 in plan-limits.csv.
 - **price / monthly price** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €0 per month in fees-pricing.md, pricing-overview.html; 0 in plan-limits.csv.

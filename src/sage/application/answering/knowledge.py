@@ -137,6 +137,16 @@ def build_knowledge(
                 kb.group_of_key.setdefault(event.canonical_key, event.group_id)
         for dimension, value in event.scope:
             qualifier_values[dimension].add(aliases.resolve(value))
+    # A change can settle a key it is not filed under (a claim linked by what it states rather
+    # than by its group), so index each event under the keys of the claims it judged as well.
+    event_lookup = {e.event_id: e for e in inputs.events}
+    for relation in graph.relations:
+        linked = kb.claims_by_id.get(relation.src_claim_id)
+        changed = event_lookup.get(relation.dst_event_id or "")
+        if linked and linked.canonical_key and changed:
+            known = events_by_key[linked.canonical_key]
+            if all(e.event_id != changed.event_id for e in known):
+                known.append(changed)
     kb.claims_by_key, kb.claims_by_passage = dict(by_key), dict(by_passage)
     kb.events_by_id = {e.event_id: e for e in inputs.events}
     kb.event_keys_by_passage, kb.events_by_key = dict(events_by_passage), dict(events_by_key)

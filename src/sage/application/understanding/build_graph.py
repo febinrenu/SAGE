@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from sage.application.ports import EvidenceGraphRepository
+from sage.application.understanding.canonicalize import normalise_phrase
 from sage.application.understanding.duplicates import titles_overlap, token_overlap_ratio
 from sage.application.understanding.graph_types import (
     DocInfo,
@@ -76,6 +77,30 @@ def _states_event_value(claim: Claim, event: ChangeEvent) -> bool:
     )
 
 
+def _scope_value(claim: Claim, event: ChangeEvent, *, vouched: bool = False) -> Value | None:
+    """The side of a change that a claim's condition names, when the change moves a set of scopes.
+
+    "Available, on Pro and above" states a plan list as a condition, while the changelog records
+    the same fact as a list moving from "Pro and above" to "Scale and Enterprise". The two are
+    comparable when the claim is a positive statement about the same thing and its condition
+    belongs to exactly one side of the change; the claim then asserts that side's value. Wording
+    must overlap too, unless a claim in the same canonical group already did (`vouched`).
+    """
+    if claim.value.boolean is not True or event.old_value is None or event.new_value is None:
+        return None
+    ours = f"{claim.subject} {claim.attribute}"
+    names = f"{event.subject} {event.attribute or ''}"
+    if not vouched and token_overlap_ratio(ours, names) < ANCHOR_RATIO:
+        return None
+    old = set(normalise_phrase(event.old_value.text).split())
+    new = set(normalise_phrase(event.new_value.text).split())
+    for _, condition in claim.qualifiers:
+        words = set(normalise_phrase(condition).split())
+        if words and (words <= old) != (words <= new):
+            return event.old_value if words <= old else event.new_value
+    return None
+
+
 def _scope_matches(scope: Qualifiers, qualifiers: Qualifiers) -> bool:
     have = {(k.lower(), v.lower()) for k, v in qualifiers}
     return all((k.lower(), v.lower()) in have for k, v in scope)
@@ -125,6 +150,22 @@ class BuildEvidenceGraph:
         value_events = [e for e in inputs.events if e.kind in _VALUE_KINDS and e.attribute]
         events_by_id = {e.event_id: e for e in inputs.events}
 
+        group_scope_events: dict[str, set[str]] = defaultdict(set)
+        for claim in inputs.claims:
+            if claim.group_id:
+                group_scope_events[claim.group_id].update(
+                    e.event_id for e in value_events if _scope_value(claim, e) is not None
+                )
+
+        def scoped(claim: Claim) -> list[ChangeEvent]:
+            """Events moving a set of scopes that the claim's own condition belongs to."""
+            vouching = group_scope_events.get(claim.group_id or "", set())
+            return [
+                e
+                for e in value_events
+                if _scope_value(claim, e, vouched=e.event_id in vouching) is not None
+            ]
+
         def matching(claim: Claim) -> list[ChangeEvent]:
             linked = [
                 e
@@ -149,7 +190,7 @@ class BuildEvidenceGraph:
             # When the wording differs entirely, an event that names specific conditions, states
             # a value the claim also states, and shares some words is still the same fact.
             claim_words = f"{claim.subject} {claim.attribute}"
-            return [
+            by_anchor = [
                 e
                 for e in value_events
                 if e.scope
@@ -157,6 +198,9 @@ class BuildEvidenceGraph:
                 and _states_event_value(claim, e)
                 and token_overlap_ratio(claim_words, f"{e.subject} {e.attribute}") >= ANCHOR_RATIO
             ]
+            if by_anchor:
+                return by_anchor
+            return scoped(claim)
 
         claim_events = {c.claim_id: matching(c) for c in inputs.claims}
         judgements: dict[str, ClaimJudgement] = {}
@@ -164,7 +208,16 @@ class BuildEvidenceGraph:
         for claim in inputs.claims:
             events = claim_events[claim.claim_id]
             points = [p for e in events if (p := _point(e))]
-            judgement = judge_claim(claim.value, claim.asserted_at, points)
+            vouching = group_scope_events.get(claim.group_id or "", set())
+            asserted = next(
+                (
+                    v
+                    for e in events
+                    if (v := _scope_value(claim, e, vouched=e.event_id in vouching))
+                ),
+                claim.value,
+            )
+            judgement = judge_claim(asserted, claim.asserted_at, points)
             removal = self._removal_for(claim, inputs.events)
             if removal is not None and judgement.statuses == (TimelineStatus.UNADJUDICATED,):
                 judgement = self._removal_judgement(claim, removal)
