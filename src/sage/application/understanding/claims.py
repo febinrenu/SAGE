@@ -89,8 +89,45 @@ _TYPOGRAPHY = {
 }
 
 
+_NUMBER_WORDS = {
+    word: str(number)
+    for number, word in enumerate(
+        [
+            "zero",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+            "twenty",
+        ]
+    )
+}
+_NUMBER_WORD = re.compile(r"\b(" + "|".join(_NUMBER_WORDS) + r")\b")
+
+
 def normalise_for_match(text: str) -> str:
-    return " ".join(text.translate(_TYPOGRAPHY).lower().split()).strip(" .;,:")
+    """Lower-case, tidy typography and read spelled-out small numbers as digits.
+
+    Applied to both the stated value and the source text, so "1" is found in "One coupon per
+    subscription" while a value the text does not contain still is not.
+    """
+    folded = " ".join(text.translate(_TYPOGRAPHY).lower().split()).strip(" .;,:")
+    return _NUMBER_WORD.sub(lambda m: _NUMBER_WORDS[m.group(1)], folded)
 
 
 @dataclass(frozen=True, slots=True)

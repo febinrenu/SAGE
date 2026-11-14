@@ -1321,10 +1321,10 @@
     {
       "asserted_at": "2025-10-18",
       "attribute": "currency",
-      "canonical_key": "bd95c7e590155fb9",
+      "canonical_key": "4c50c675d01351e7",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "554c0f2ad49e",
+      "group_id": "f98b3b73b14a",
       "passage_id": "country-at.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -1685,10 +1685,10 @@
     {
       "asserted_at": "2025-10-09",
       "attribute": "currency",
-      "canonical_key": "f475d2021e538848",
+      "canonical_key": "0caadc46e7de65ae",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "554c0f2ad49e",
+      "group_id": "f98b3b73b14a",
       "passage_id": "country-de.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -1853,10 +1853,10 @@
     {
       "asserted_at": "2025-10-21",
       "attribute": "currency",
-      "canonical_key": "88a142ef127cbcae",
+      "canonical_key": "f876d4eedfaea5ee",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "554c0f2ad49e",
+      "group_id": "f98b3b73b14a",
       "passage_id": "country-fi.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -1965,10 +1965,10 @@
     {
       "asserted_at": "2025-10-15",
       "attribute": "currency",
-      "canonical_key": "f6f32914a669a46a",
+      "canonical_key": "09d619791664bf50",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "554c0f2ad49e",
+      "group_id": "f98b3b73b14a",
       "passage_id": "country-ie.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -2133,10 +2133,10 @@
     {
       "asserted_at": "2025-10-16",
       "attribute": "currency",
-      "canonical_key": "5dae2a50e977d8e6",
+      "canonical_key": "15f3369d3d78b6e0",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "554c0f2ad49e",
+      "group_id": "f98b3b73b14a",
       "passage_id": "country-pl.html#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -2441,10 +2441,10 @@
     {
       "asserted_at": "2024-06-14",
       "attribute": "maximum per subscription",
-      "canonical_key": "526598b36e9fcdcb",
+      "canonical_key": "fb61dd6394f8d825",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "8e16e9844b02",
+      "group_id": "6e50710d19c2",
       "passage_id": "coupons-guide.md#p002",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -2460,6 +2460,29 @@
         "unit": ""
       },
       "value_text": "2"
+    },
+    {
+      "asserted_at": "2025-08-27",
+      "attribute": "max per subscription",
+      "canonical_key": "fb61dd6394f8d825",
+      "extraction_confidence": 0.7,
+      "extraction_method": "llm",
+      "group_id": "6e50710d19c2",
+      "passage_id": "coupons.md#p004",
+      "polarity": "affirmed",
+      "qualifiers": [],
+      "subject": "coupon",
+      "value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "number",
+        "low": null,
+        "number": "1",
+        "text": "1",
+        "unit": ""
+      },
+      "value_text": "1"
     },
     {
       "asserted_at": "2025-07-08",
@@ -3527,10 +3550,10 @@
     {
       "asserted_at": "2023-06-12",
       "attribute": "monthly cost",
-      "canonical_key": "62f7ee85571a6f61",
+      "canonical_key": "701753b7d1f91713",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "65c1bfc24883",
+      "group_id": "b039bd9db834",
       "passage_id": "fees-and-plans-2023.md#p001",
       "polarity": "affirmed",
       "qualifiers": [
@@ -3555,10 +3578,10 @@
     {
       "asserted_at": "2023-06-12",
       "attribute": "monthly cost",
-      "canonical_key": "bd8ce0a31e7f472b",
+      "canonical_key": "1d6dea4539f672e1",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "65c1bfc24883",
+      "group_id": "b039bd9db834",
       "passage_id": "fees-and-plans-2023.md#p001",
       "polarity": "affirmed",
       "qualifiers": [
@@ -3583,10 +3606,10 @@
     {
       "asserted_at": "2023-06-12",
       "attribute": "card payment fee",
-      "canonical_key": "36ce5197c88ffd36",
+      "canonical_key": "4d77f10453a4fb1a",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "d1c877f46261",
+      "group_id": "7eb5ef98bd8f",
       "passage_id": "fees-and-plans-2023.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -3611,10 +3634,10 @@
     {
       "asserted_at": "2023-06-12",
       "attribute": "card payment fee",
-      "canonical_key": "c745828b1b73123f",
+      "canonical_key": "de24f63ddfc5caa1",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "d1c877f46261",
+      "group_id": "7eb5ef98bd8f",
       "passage_id": "fees-and-plans-2023.md#p003",
       "polarity": "affirmed",
       "qualifiers": [
@@ -3751,10 +3774,10 @@
     {
       "asserted_at": "2026-04-22",
       "attribute": "transaction fee",
-      "canonical_key": "8711c0c2124eca36",
+      "canonical_key": "fbf8e6e77239a972",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "0048dda6a0dd",
+      "group_id": "7eb5ef98bd8f",
       "passage_id": "fees-pricing.md#p005",
       "polarity": "affirmed",
       "qualifiers": [
@@ -3779,10 +3802,10 @@
     {
       "asserted_at": "2026-04-22",
       "attribute": "transaction fee",
-      "canonical_key": "36e781cca2dd054b",
+      "canonical_key": "4d77f10453a4fb1a",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "0048dda6a0dd",
+      "group_id": "7eb5ef98bd8f",
       "passage_id": "fees-pricing.md#p006",
       "polarity": "affirmed",
       "qualifiers": [
@@ -3807,10 +3830,10 @@
     {
       "asserted_at": "2026-04-22",
       "attribute": "transaction fee",
-      "canonical_key": "ec499d8d6461ae35",
+      "canonical_key": "de24f63ddfc5caa1",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "0048dda6a0dd",
+      "group_id": "7eb5ef98bd8f",
       "passage_id": "fees-pricing.md#p007",
       "polarity": "affirmed",
       "qualifiers": [
@@ -7104,10 +7127,10 @@
     {
       "asserted_at": "2026-02-08",
       "attribute": "currencies",
-      "canonical_key": "4fc829708ebc3d96",
+      "canonical_key": "3061c64f7f35a3f8",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "89d9aa116549",
+      "group_id": "8230ec68603c",
       "passage_id": "method-applepay.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -7580,10 +7603,10 @@
     {
       "asserted_at": "2026-02-12",
       "attribute": "supported currencies",
-      "canonical_key": "a4ee004ec80a88e4",
+      "canonical_key": "23607753d64d08ba",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "89d9aa116549",
+      "group_id": "1150628084f0",
       "passage_id": "method-ideal.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -7748,10 +7771,10 @@
     {
       "asserted_at": "2026-02-10",
       "attribute": "supported currency",
-      "canonical_key": "0c5829b2f0b7bee4",
+      "canonical_key": "272403f90cc97d30",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "6c3751297db8",
+      "group_id": "dd722138a9b5",
       "passage_id": "method-sepadirectdebit.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -9472,10 +9495,10 @@
     {
       "asserted_at": "2026-04-25",
       "attribute": "rate",
-      "canonical_key": "f884ab86a23fdff8",
+      "canonical_key": "de24f63ddfc5caa1",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "b0f6ea360ecf",
+      "group_id": "7eb5ef98bd8f",
       "passage_id": "pricing-overview.html#p006",
       "polarity": "affirmed",
       "qualifiers": [
@@ -13095,7 +13118,7 @@
       "inferred_date_upper_bound": null,
       "reliability": {
         "alpha": 1.0,
-        "beta": 1.0
+        "beta": 2.0
       },
       "staleness": 0.0,
       "stated_date": "2024-06-14",
@@ -13114,7 +13137,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 1.0,
+        "alpha": 2.0,
         "beta": 1.0
       },
       "staleness": 0.0,
@@ -16064,6 +16087,30 @@
       "sunset_date": null
     },
     {
+      "attribute": "coupon per subscription",
+      "canonical_key": "fb61dd6394f8d825",
+      "effective_date": "2025-05-06",
+      "group_id": "6e50710d19c2",
+      "kind": "added_limit",
+      "new_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "number",
+        "low": null,
+        "number": "1",
+        "text": "1",
+        "unit": ""
+      },
+      "new_value_text": "1",
+      "old_value": null,
+      "old_value_text": null,
+      "passage_id": "changelog.md#p013",
+      "scope": [],
+      "subject": "Coupons",
+      "sunset_date": null
+    },
+    {
       "attribute": "two-factor authentication requirement",
       "canonical_key": "3040e97fa2824202",
       "effective_date": "2025-06-01",
@@ -16902,6 +16949,30 @@
       "subject": "refund"
     },
     {
+      "attribute": "currency",
+      "basis": "1 independent source(s) agree. Stated: EUR in country-ie.html.",
+      "canonical_key": "09d619791664bf50",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "eur",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Ireland"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "settlement"
+    },
+    {
       "attribute": "",
       "basis": "The changelog records that Payments API changed to Payments API on 2025-03-01.",
       "canonical_key": "0a5a3037a6fd32c6",
@@ -16988,9 +17059,9 @@
       "subject": "card number"
     },
     {
-      "attribute": "supported currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in method-sepadirectdebit.md.",
-      "canonical_key": "0c5829b2f0b7bee4",
+      "attribute": "currency",
+      "basis": "1 independent source(s) agree. Stated: EUR in country-de.html.",
+      "canonical_key": "0caadc46e7de65ae",
       "confidence": 0.6,
       "current_value": {
         "boolean": null,
@@ -17004,12 +17075,12 @@
       },
       "qualifiers": [
         [
-          "payment_method",
-          "SEPA Direct Debit"
+          "country",
+          "Germany"
         ]
       ],
       "status": "single_source",
-      "subject": "currency"
+      "subject": "settlement"
     },
     {
       "attribute": "minimum version",
@@ -17285,6 +17356,30 @@
       "subject": "VAT rate"
     },
     {
+      "attribute": "currency",
+      "basis": "1 independent source(s) agree. Stated: PLN in country-pl.html.",
+      "canonical_key": "15f3369d3d78b6e0",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "pln",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Poland"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "settlement"
+    },
+    {
       "attribute": "target",
       "basis": "1 independent source(s) agree. Stated: 1 hour in support-sla.md.",
       "canonical_key": "16511230282f99d2",
@@ -17452,8 +17547,8 @@
       "subject": "plain text storage"
     },
     {
-      "attribute": "monthly price",
-      "basis": "the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €299 per month in fees-pricing.md, pricing-overview.html; 299 in plan-limits.csv.",
+      "attribute": "monthly cost",
+      "basis": "the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €249 per month in fees-and-plans-2023.md; €299 per month in fees-pricing.md, pricing-overview.html; 299 in plan-limits.csv.",
       "canonical_key": "1d6dea4539f672e1",
       "confidence": 0.9120000453868995,
       "current_value": {
@@ -17473,7 +17568,7 @@
         ]
       ],
       "status": "resolved_by_recency_and_support",
-      "subject": "price"
+      "subject": "fee"
     },
     {
       "attribute": "published",
@@ -17555,6 +17650,30 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "fees"
+    },
+    {
+      "attribute": "supported currencies",
+      "basis": "1 independent source(s) agree. Stated: EUR in method-ideal.md.",
+      "canonical_key": "23607753d64d08ba",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "eur",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "payment_method",
+          "iDEAL"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "payment method"
     },
     {
       "attribute": "`/v1/charges`",
@@ -17639,8 +17758,32 @@
       "subject": "subscriptions"
     },
     {
+      "attribute": "supported currency",
+      "basis": "1 independent source(s) agree. Stated: EUR in method-sepadirectdebit.md.",
+      "canonical_key": "272403f90cc97d30",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "eur",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "payment_method",
+          "SEPA Direct Debit"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "currency"
+    },
+    {
       "attribute": "calculation basis",
-      "basis": "sources disagree and the margin is too small (margin 0.21). Stated: full new plan price in forum-vat-on-upgrades.txt; net, prorated amount in tax-eu-vat.md; prorated net amount in forum-vat-on-upgrades.txt.",
+      "basis": "sources disagree and the margin is too small (margin 0.20). Stated: full new plan price in forum-vat-on-upgrades.txt; net, prorated amount in tax-eu-vat.md; prorated net amount in forum-vat-on-upgrades.txt.",
       "canonical_key": "28ce3c05451fcbbd",
       "confidence": 0.0,
       "current_value": null,
@@ -18022,6 +18165,30 @@
       "subject": "refund"
     },
     {
+      "attribute": "currencies",
+      "basis": "1 independent source(s) agree. Stated: card currencies in method-applepay.md.",
+      "canonical_key": "3061c64f7f35a3f8",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "card currencies",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "payment_method",
+          "Apple Pay"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "supported currencies"
+    },
+    {
       "attribute": "currency",
       "basis": "1 independent source(s) agree. Stated: GBP in country-uk.html.",
       "canonical_key": "3088252f75a248c3",
@@ -18236,54 +18403,6 @@
       ],
       "status": "single_source",
       "subject": "plugin version"
-    },
-    {
-      "attribute": "card payment fee",
-      "basis": "1 independent source(s) agree. Stated: 2.2% + €0.25 per card payment in fees-and-plans-2023.md.",
-      "canonical_key": "36ce5197c88ffd36",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "2.2% + €0.25 per card payment",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Pro"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "fee"
-    },
-    {
-      "attribute": "transaction fee",
-      "basis": "1 independent source(s) agree. Stated: 1.9% + €0.20 in fees-pricing.md.",
-      "canonical_key": "36e781cca2dd054b",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "1.9% + €0.20",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Pro"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "payment processing"
     },
     {
       "attribute": "max retries",
@@ -19045,7 +19164,7 @@
       "attribute": "rate limit",
       "basis": "the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.",
       "canonical_key": "497bf0a05565b6fd",
-      "confidence": 0.8333181410363389,
+      "confidence": 0.8333380200113581,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19133,6 +19252,30 @@
       "subject": "subscriptions"
     },
     {
+      "attribute": "currency",
+      "basis": "1 independent source(s) agree. Stated: EUR in country-at.html.",
+      "canonical_key": "4c50c675d01351e7",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "eur",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Austria"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "settlement"
+    },
+    {
       "attribute": "minimum version",
       "basis": "1 independent source(s) agree. Stated: 1.4 in integration-pipedrive.md.",
       "canonical_key": "4c9912eac3fe6b79",
@@ -19181,10 +19324,10 @@
       "subject": "plan"
     },
     {
-      "attribute": "card fee",
-      "basis": "1 independent source(s) agree. Stated: 1.9% + €0.20 in plan-limits.csv.",
+      "attribute": "card payment fee",
+      "basis": "the winning value has the stronger independent support (margin 0.80) and is stated by the most recent dated source. Stated: 1.9% + €0.20 in fees-pricing.md, plan-limits.csv; 2.2% + €0.25 per card payment in fees-and-plans-2023.md.",
       "canonical_key": "4d77f10453a4fb1a",
-      "confidence": 0.6,
+      "confidence": 0.9021733259461349,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19201,8 +19344,8 @@
           "Pro"
         ]
       ],
-      "status": "single_source",
-      "subject": "card fee"
+      "status": "resolved_by_recency_and_support",
+      "subject": "fee"
     },
     {
       "attribute": "name",
@@ -19270,30 +19413,6 @@
       "qualifiers": [],
       "status": "resolved_by_changelog",
       "subject": "dispute fee"
-    },
-    {
-      "attribute": "currencies",
-      "basis": "1 independent source(s) agree. Stated: card currencies in method-applepay.md.",
-      "canonical_key": "4fc829708ebc3d96",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "card currencies",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "payment_method",
-          "Apple Pay"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "supported currencies"
     },
     {
       "attribute": "frequency",
@@ -19433,25 +19552,6 @@
       ],
       "status": "single_source",
       "subject": "email"
-    },
-    {
-      "attribute": "maximum per subscription",
-      "basis": "1 independent source(s) agree. Stated: 2 in coupons-guide.md.",
-      "canonical_key": "526598b36e9fcdcb",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "number",
-        "low": null,
-        "number": "2",
-        "text": "2",
-        "unit": ""
-      },
-      "qualifiers": [],
-      "status": "single_source",
-      "subject": "coupons"
     },
     {
       "attribute": "type",
@@ -19770,30 +19870,6 @@
       "subject": "live chat"
     },
     {
-      "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: PLN in country-pl.html.",
-      "canonical_key": "5dae2a50e977d8e6",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "pln",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Poland"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "settlement"
-    },
-    {
       "attribute": "server touch",
       "basis": "1 independent source(s) agree. Stated: never in compliance.md.",
       "canonical_key": "5e67c3ec0da5be66",
@@ -19926,30 +20002,6 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "country pages"
-    },
-    {
-      "attribute": "monthly cost",
-      "basis": "1 independent source(s) agree. Stated: free in fees-and-plans-2023.md.",
-      "canonical_key": "62f7ee85571a6f61",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "free",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Starter"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "fee"
     },
     {
       "attribute": "availability",
@@ -20277,8 +20329,8 @@
       "subject": "payout bank account"
     },
     {
-      "attribute": "monthly price",
-      "basis": "the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €0 per month in fees-pricing.md, pricing-overview.html; 0 in plan-limits.csv.",
+      "attribute": "monthly cost",
+      "basis": "the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €0 per month in fees-pricing.md, pricing-overview.html; 0 in plan-limits.csv; free in fees-and-plans-2023.md.",
       "canonical_key": "701753b7d1f91713",
       "confidence": 0.9120000453868995,
       "current_value": {
@@ -20298,7 +20350,7 @@
         ]
       ],
       "status": "resolved_by_recency_and_support",
-      "subject": "price"
+      "subject": "fee"
     },
     {
       "attribute": "window",
@@ -20796,7 +20848,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv, support-sla.md; 72 hours in support-response-times.md.",
       "canonical_key": "7f541be3a9590743",
-      "confidence": 0.8956228301205741,
+      "confidence": 0.8958644890745733,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21137,30 +21189,6 @@
       "subject": "limit"
     },
     {
-      "attribute": "transaction fee",
-      "basis": "1 independent source(s) agree. Stated: 2.4% + €0.25 in fees-pricing.md.",
-      "canonical_key": "8711c0c2124eca36",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "2.4% + €0.25",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Starter"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "payment processing"
-    },
-    {
       "attribute": "command",
       "basis": "1 independent source(s) agree. Stated: pip install paperkite in sdk-python.md.",
       "canonical_key": "8725e273c012f611",
@@ -21226,30 +21254,6 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "list endpoints"
-    },
-    {
-      "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in country-fi.html.",
-      "canonical_key": "88a142ef127cbcae",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "eur",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Finland"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "settlement"
     },
     {
       "attribute": "error code",
@@ -21394,7 +21398,7 @@
       "attribute": "rate limit",
       "basis": "the winning value has the stronger independent support (margin 0.76) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.",
       "canonical_key": "8bfe0d30ca8fad45",
-      "confidence": 0.878965382600574,
+      "confidence": 0.8795739041978241,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21526,7 +21530,7 @@
     },
     {
       "attribute": "duration",
-      "basis": "sources disagree and the margin is too small (margin 0.16). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.",
+      "basis": "sources disagree and the margin is too small (margin 0.15). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.",
       "canonical_key": "8ecf31ad89d11d0c",
       "confidence": 0.0,
       "current_value": null,
@@ -21701,7 +21705,7 @@
       "attribute": "time",
       "basis": "the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: 5 business days in payouts-faq.md, payouts-schedule.md; 7 business days in payouts-2023.md.",
       "canonical_key": "94569691cb6aca6b",
-      "confidence": 0.9081653312412042,
+      "confidence": 0.9081653312412041,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21876,9 +21880,9 @@
     },
     {
       "attribute": "duration",
-      "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
+      "basis": "the winning value has the stronger independent support (margin 0.78) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
       "canonical_key": "9ad9ed07c4c002b4",
-      "confidence": 0.8926042025434353,
+      "confidence": 0.8908830273225706,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22108,7 +22112,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.",
       "canonical_key": "9f7199dc86fbe302",
-      "confidence": 0.8956228301205741,
+      "confidence": 0.8958644890745733,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22270,30 +22274,6 @@
       ],
       "status": "single_source",
       "subject": "settlement currency"
-    },
-    {
-      "attribute": "supported currencies",
-      "basis": "1 independent source(s) agree. Stated: EUR in method-ideal.md.",
-      "canonical_key": "a4ee004ec80a88e4",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "eur",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "payment_method",
-          "iDEAL"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "payment method"
     },
     {
       "attribute": "wraps",
@@ -23029,54 +23009,6 @@
       "subject": "package"
     },
     {
-      "attribute": "monthly cost",
-      "basis": "1 independent source(s) agree. Stated: €249 per month in fees-and-plans-2023.md.",
-      "canonical_key": "bd8ce0a31e7f472b",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": "EUR",
-        "high": null,
-        "kind": "money",
-        "low": null,
-        "number": "249",
-        "text": "€249 per month",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Scale"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "fee"
-    },
-    {
-      "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in country-at.html.",
-      "canonical_key": "bd95c7e590155fb9",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "eur",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Austria"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "settlement"
-    },
-    {
       "attribute": "minimum",
       "basis": "1 independent source(s) agree. Stated: Pro in integration-zendesk.md.",
       "canonical_key": "bdb5ec4ec03539db",
@@ -23433,30 +23365,6 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "cause"
-    },
-    {
-      "attribute": "card payment fee",
-      "basis": "1 independent source(s) agree. Stated: 1.7% + €0.20 per card payment in fees-and-plans-2023.md.",
-      "canonical_key": "c745828b1b73123f",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "1.7% + €0.20 per card payment",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Scale"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "fee"
     },
     {
       "attribute": "location",
@@ -24062,10 +23970,10 @@
       "subject": "response"
     },
     {
-      "attribute": "card fee",
-      "basis": "1 independent source(s) agree. Stated: 1.5% + €0.15 in plan-limits.csv.",
+      "attribute": "card payment fee",
+      "basis": "the winning value has the stronger independent support (margin 0.87) and is stated by the most recent dated source. Stated: 1.5% + €0.15 in fees-pricing.md, plan-limits.csv, pricing-overview.html; 1.7% + €0.20 per card payment in fees-and-plans-2023.md.",
       "canonical_key": "de24f63ddfc5caa1",
-      "confidence": 0.6,
+      "confidence": 0.934394884139448,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -24082,8 +23990,8 @@
           "Scale"
         ]
       ],
-      "status": "single_source",
-      "subject": "card fee"
+      "status": "resolved_by_recency_and_support",
+      "subject": "fee"
     },
     {
       "attribute": "currency",
@@ -24676,30 +24584,6 @@
       "subject": "webhooks"
     },
     {
-      "attribute": "transaction fee",
-      "basis": "1 independent source(s) agree. Stated: 1.5% + €0.15 in fees-pricing.md.",
-      "canonical_key": "ec499d8d6461ae35",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "1.5% + €0.15",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Scale"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "payment processing"
-    },
-    {
       "attribute": "operational status",
       "basis": "The changelog records that this was removed on 2026-01-15, so what these pages say is out of date: forum-v1-charges-still-working.txt.",
       "canonical_key": "ec8bcc5d162d1f41",
@@ -24954,30 +24838,6 @@
       "subject": "VAT rate"
     },
     {
-      "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in country-de.html.",
-      "canonical_key": "f475d2021e538848",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "eur",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Germany"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "settlement"
-    },
-    {
       "attribute": "deprecation notice",
       "basis": "The changelog records that this was removed on 2026-01-15, so what these pages say is out of date: forum-v1-charges-still-working.txt.",
       "canonical_key": "f54c9e17c56d3a14",
@@ -25013,8 +24873,8 @@
     },
     {
       "attribute": "currency",
-      "basis": "1 independent source(s) agree. Stated: EUR in country-ie.html.",
-      "canonical_key": "f6f32914a669a46a",
+      "basis": "1 independent source(s) agree. Stated: EUR in country-fi.html.",
+      "canonical_key": "f876d4eedfaea5ee",
       "confidence": 0.6,
       "current_value": {
         "boolean": null,
@@ -25029,35 +24889,11 @@
       "qualifiers": [
         [
           "country",
-          "Ireland"
+          "Finland"
         ]
       ],
       "status": "single_source",
       "subject": "settlement"
-    },
-    {
-      "attribute": "rate",
-      "basis": "1 independent source(s) agree. Stated: 1.5% + €0.15 in pricing-overview.html.",
-      "canonical_key": "f884ab86a23fdff8",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "1.5% + €0.15",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "plan",
-          "Scale"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "card fee"
     },
     {
       "attribute": "availability",
@@ -25151,10 +24987,29 @@
       "subject": "VAT rate"
     },
     {
-      "attribute": "card fee",
-      "basis": "1 independent source(s) agree. Stated: 2.4% + €0.25 in plan-limits.csv.",
+      "attribute": "maximum per subscription",
+      "basis": "The changelog records that coupon per subscription changed to 1 on 2025-05-06.",
+      "canonical_key": "fb61dd6394f8d825",
+      "confidence": 0.95,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "number",
+        "low": null,
+        "number": "1",
+        "text": "1",
+        "unit": ""
+      },
+      "qualifiers": [],
+      "status": "resolved_by_changelog",
+      "subject": "coupons"
+    },
+    {
+      "attribute": "transaction fee",
+      "basis": "2 independent source(s) agree. Stated: 2.4% + €0.25 in fees-pricing.md, plan-limits.csv.",
       "canonical_key": "fbf8e6e77239a972",
-      "confidence": 0.6,
+      "confidence": 0.7,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -25171,8 +25026,8 @@
           "Starter"
         ]
       ],
-      "status": "single_source",
-      "subject": "card fee"
+      "status": "consensus",
+      "subject": "payment processing"
     },
     {
       "attribute": "minimum",
@@ -25388,12 +25243,12 @@
       "staleness": 0.0
     },
     {
-      "adjudicated": 38,
-      "alpha": 26.0,
-      "beta": 9.0,
+      "adjudicated": 40,
+      "alpha": 27.0,
+      "beta": 10.0,
       "id": "reference_article",
       "scope": "doc_type",
-      "staleness": 0.42105263157894735
+      "staleness": 0.4
     },
     {
       "adjudicated": 0,
@@ -25474,6 +25329,22 @@
       "id": "chargebacks-guide.md",
       "scope": "document",
       "staleness": 0.5
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 1.0,
+      "beta": 2.0,
+      "id": "coupons-guide.md",
+      "scope": "document",
+      "staleness": 0.0
+    },
+    {
+      "adjudicated": 1,
+      "alpha": 2.0,
+      "beta": 1.0,
+      "id": "coupons.md",
+      "scope": "document",
+      "staleness": 0.0
     },
     {
       "adjudicated": 1,
@@ -25709,11 +25580,6 @@
     }
   ],
   "unparsed": [
-    {
-      "entry_date": "2025-05-06",
-      "passage_id": "changelog.md#p013",
-      "reason": "no verified event"
-    },
     {
       "entry_date": "2025-01-15",
       "passage_id": "changelog.md#p015",

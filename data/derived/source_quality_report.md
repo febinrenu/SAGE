@@ -3,9 +3,9 @@
 ## Summary
 
 - Documents: 150 (144 dated, 6 undated, 2 internal)
-- Passages: 800; verified claims: 471; change events: 27; unparsed changelog entries: 4; aliases: 6
+- Passages: 800; verified claims: 472; change events: 28; unparsed changelog entries: 3; aliases: 6
 - Document types: {'announcement': 3, 'changelog': 1, 'data_table': 1, 'exported_document': 2, 'forum_thread': 9, 'internal_note': 2, 'marketing_page': 1, 'reference_article': 116, 'regional_page': 15}
-- Fact states by status: {'consensus': 7, 'per_entity': 4, 'removed': 5, 'resolved_by_changelog': 29, 'resolved_by_recency_and_support': 10, 'single_source': 342, 'unresolved': 2}
+- Fact states by status: {'consensus': 8, 'per_entity': 4, 'removed': 5, 'resolved_by_changelog': 30, 'resolved_by_recency_and_support': 12, 'single_source': 330, 'unresolved': 2}
 
 ## Learned reliability by document type
 
@@ -19,13 +19,13 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | exported_document | 3 | 1 | 0.75 | 2 | 0.00 |
 | forum_thread | 3 | 3 | 0.50 | 6 | 1.00 |
 | marketing_page | 1 | 1 | 0.50 | 0 | 0.00 |
-| reference_article | 26 | 9 | 0.74 | 38 | 0.42 |
+| reference_article | 27 | 10 | 0.73 | 40 | 0.40 |
 | regional_page | 1 | 1 | 0.50 | 0 | 0.00 |
 
 ## Is the changelog a sound anchor?
 
 - The changelog is trusted as the timeline's anchor only if it is internally consistent and the newest dated pages agree with it. Timeline inconsistencies found: 0.
-- On 21 keys with a value timeline, the newest dated page states the changelog's current value for 10 (48%).
+- On 22 keys with a value timeline, the newest dated page states the changelog's current value for 11 (50%).
 
 ## Documents
 
@@ -69,8 +69,8 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 | country-se.html | regional_page | 2025-10-17 | html_meta | public | - | 0.50 | 0.00 | - |
 | country-uk.html | regional_page | 2025-10-22 | html_meta | public | - | 0.50 | 0.00 | - |
 | country-us.html | reference_article | 2025-10-23 | html_meta | public | - | 0.50 | 0.00 | - |
-| coupons-guide.md | reference_article | 2024-06-14 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
-| coupons.md | reference_article | 2025-08-27 | labelled_last_updated | public | - | 0.50 | 0.00 | - |
+| coupons-guide.md | reference_article | 2024-06-14 | labelled_last_updated | public | - | 0.33 | 0.00 | - |
+| coupons.md | reference_article | 2025-08-27 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | currencies.md | reference_article | 2025-07-08 | labelled_last_updated | public | - | 0.67 | 0.00 | - |
 | currency-conversion-2023.md | reference_article | 2023-07-19 | labelled_last_updated | public | - | 0.67 | 1.00 | - |
 | customer-portal-faq.md | reference_article | 2025-06-02 | labelled_last_updated | public | dup-745af60794 | 0.50 | 0.00 | - |
@@ -195,6 +195,7 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **Smart Retries / retry count** (no conditions) - `resolved_by_changelog`: The changelog records that retry count changed to 4 on 2025-06-17 (previously 3). Pages stating the earlier value are out of date: auto-recovery.md, forum-webhook-retries.txt.
 - **Smart Retries / retry period** (no conditions) - `resolved_by_changelog`: The changelog records that retry period changed to 14 days on 2025-06-17 (previously 7 days). Pages stating the earlier value are out of date: auto-recovery.md.
 - **attachment / size limit** (no conditions) - `resolved_by_changelog`: The changelog records that attachment size limit changed to 10 MB on 2025-09-08 (previously 5). Pages stating the earlier value are out of date: forum-invoice-attachment-limit.txt, invoice-attachments-2024.md, invoice-attachments.md.
+- **coupons / maximum per subscription** (no conditions) - `resolved_by_changelog`: The changelog records that coupon per subscription changed to 1 on 2025-05-06.
 - **currency conversion / cost** (no conditions) - `resolved_by_changelog`: The changelog records that conversion fee changed to 1.0% on 2025-07-01 (previously 1.5%). Pages stating the earlier value are out of date: currency-conversion-2023.md.
 - **dispute fee / fee amount** (no conditions) - `resolved_by_changelog`: The changelog records that dispute fee changed to €15 on 2025-08-01 (previously €20). Pages stating the earlier value are out of date: chargebacks-guide.md.
 - **evidence submission / time limit** (no conditions) - `resolved_by_changelog`: The changelog records that evidence deadline changed to 7 days on 2025-08-01 (previously 10).
@@ -207,17 +208,19 @@ Reliability is the mean of a Beta posterior over the claims the changelog timeli
 - **two-factor authentication / requirement** (role=team_member) - `resolved_by_changelog`: The changelog records that two-factor authentication requirement changed to mandatory on 2025-06-01.
 - **API requests / rate limit** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.
 - **API requests / rate limit** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.76) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.
+- **fee / card payment fee** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.80) and is stated by the most recent dated source. Stated: 1.9% + €0.20 in fees-pricing.md, plan-limits.csv; 2.2% + €0.25 per card payment in fees-and-plans-2023.md.
+- **fee / card payment fee** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.87) and is stated by the most recent dated source. Stated: 1.5% + €0.15 in fees-pricing.md, plan-limits.csv, pricing-overview.html; 1.7% + €0.20 per card payment in fees-and-plans-2023.md.
+- **fee / monthly cost** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €249 per month in fees-and-plans-2023.md; €299 per month in fees-pricing.md, pricing-overview.html; 299 in plan-limits.csv.
+- **fee / monthly cost** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €0 per month in fees-pricing.md, pricing-overview.html; 0 in plan-limits.csv; free in fees-and-plans-2023.md.
 - **payout / time** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: 5 business days in payouts-faq.md, payouts-schedule.md; 7 business days in payouts-2023.md.
-- **payouts / duration** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.
-- **price / monthly price** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €299 per month in fees-pricing.md, pricing-overview.html; 299 in plan-limits.csv.
+- **payouts / duration** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.78) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.
 - **price / monthly price** (plan=Pro) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €49 per month in fees-pricing.md, pricing-overview.html; 49 in plan-limits.csv.
-- **price / monthly price** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: €0 per month in fees-pricing.md, pricing-overview.html; 0 in plan-limits.csv.
 - **request / max age** (no conditions) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.60) and is stated by the most recent dated source. Stated: 5 minutes in webhooks-guide.md; 10 minutes in webhooks-legacy-signatures.md.
 - **support / first response time** (plan=Starter) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv, support-sla.md; 72 hours in support-response-times.md.
 - **support / first response time** (plan=Scale) - `resolved_by_recency_and_support`: the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.
 - **refund / API endpoint** (no conditions) - `single_source`: 1 independent source(s) agree. Stated: POST /v2/refunds in refunds-issue.md. Pages the changelog has outdated and which were not counted: api-v1-charges-guide.md.
-- **VAT / calculation basis** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.21). Stated: full new plan price in forum-vat-on-upgrades.txt; net, prorated amount in tax-eu-vat.md; prorated net amount in forum-vat-on-upgrades.txt.
-- **verification / duration** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.16). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.
+- **VAT / calculation basis** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.20). Stated: full new plan price in forum-vat-on-upgrades.txt; net, prorated amount in tax-eu-vat.md; prorated net amount in forum-vat-on-upgrades.txt.
+- **verification / duration** (no conditions) - `unresolved`: sources disagree and the margin is too small (margin 0.15). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.
 
 ## Undated documents
 

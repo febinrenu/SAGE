@@ -362,3 +362,10 @@ def test_a_passage_id_copied_with_its_brackets_is_still_resolved() -> None:
     assert [c.passage_id for c in run({"claims": [claim(f"[{short}]", "90 days")]}).claims] == [
         P_ARCHIVE
     ]
+
+
+def test_a_spelled_out_number_is_found_by_its_digit_and_vice_versa() -> None:
+    assert normalise_for_match("1") in normalise_for_match("One coupon per subscription.")
+    assert normalise_for_match("three") in normalise_for_match("Retried 3 times")
+    assert normalise_for_match("2") not in normalise_for_match("One coupon per subscription.")
+    assert normalise_for_match("someone") == "someone"  # only whole words are read as numbers
