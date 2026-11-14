@@ -16,6 +16,8 @@ from sage.application.ports import QuestionAnswerer, Retriever
 
 from . import budget
 from .ablations import AnswererFactory, configuration
+from .fact_audit import audit, load_snapshot
+from .fact_audit import render as render_audit
 from .gold import load_datasets
 from .metrics import Row, summarise
 from .report import pct, render_report
@@ -172,6 +174,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ret.add_argument("--note", default="")
 
+    aud = sub.add_parser(
+        "audit-facts", help="check the understanding snapshot against the gold set"
+    )
+    aud.add_argument(
+        "--snapshot", type=Path, default=REPO / "data" / "derived" / "kb_snapshot.json"
+    )
+    aud.add_argument("--datasets", type=Path, default=DATASETS)
+    aud.add_argument("--min-rate", type=float, default=None, help="exit 1 below this rate")
+
     rep = sub.add_parser("report", help="re-aggregate a run directory")
     rep.add_argument("run_dir", type=Path)
     return parser
@@ -265,8 +276,19 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_audit(args: argparse.Namespace) -> int:
+    result = audit(load_snapshot(args.snapshot), load_datasets(args.datasets))
+    print(render_audit(result))
+    rate = result["recognition_rate"]
+    if args.min_rate is not None and (rate is None or rate < args.min_rate):
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "audit-facts":
+        return cmd_audit(args)
     if args.command == "run":
         return cmd_run(args)
     if args.command == "retrieval":
