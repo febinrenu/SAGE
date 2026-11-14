@@ -41,6 +41,7 @@ class Pack:
     passages: tuple[KnowledgePassage, ...]
     facts: tuple[FactState, ...]
     stale_values: tuple[str, ...] = ()  # values of pages the facts call out of date
+    stale_passages: frozenset[str] = frozenset()  # passages that only state an outdated value
 
 
 class SentenceOut(BaseModel):
@@ -110,6 +111,8 @@ def build_pack(
         and s.status not in {ResolutionStatus.UNRESOLVED, ResolutionStatus.PER_ENTITY}
     ]
     stale: list[str] = []
+    stale_ids: set[str] = set()
+    current_ids: set[str] = set()
     for state in facts[:5]:
         if state.status in {
             ResolutionStatus.RESOLVED_BY_CHANGELOG,
@@ -120,10 +123,17 @@ def build_pack(
             stale.extend(
                 kb.claims_by_id[cid].value_text for cid in losers if cid in kb.claims_by_id
             )
+            stale_ids.update(kb.claims_by_id[c].passage_id for c in losers if c in kb.claims_by_id)
+            current_ids.update(
+                kb.claims_by_id[c].passage_id
+                for c in state.winning_claim_ids
+                if c in kb.claims_by_id
+            )
     return Pack(
         passages=tuple(kb.passages[pid] for pid in ordered[:max_passages]),
         facts=tuple(facts[:5]),
         stale_values=tuple(stale),
+        stale_passages=frozenset(stale_ids - current_ids),
     )
 
 

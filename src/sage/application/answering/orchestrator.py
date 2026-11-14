@@ -186,7 +186,9 @@ class AnswerQuestion:
         if not sentences:
             return self._insufficient(request, plan)
 
-        ids = tuple(dict.fromkeys(pid for _, pids in sentences for pid in pids))
+        ids = _prefer_current(
+            tuple(dict.fromkeys(pid for _, pids in sentences for pid in pids)), pack
+        )
         answer = " ".join(text for text, _ in sentences)
         result = _result(
             request,
@@ -266,6 +268,16 @@ def _settled(plan: Plan) -> bool:
     A fact stated by a single page does not count, so the model may still decline there.
     """
     return plan.primary is not None and plan.primary.state.status in _SETTLED
+
+
+def _prefer_current(ids: tuple[str, ...], pack: Pack) -> tuple[str, ...]:
+    """Cite the evidence for the current value; outdated pages stay disclosed as conflicts.
+
+    A page that only states a value the facts call out of date is not support for the answer.
+    At least one citation is always kept.
+    """
+    current = tuple(pid for pid in ids if pid not in pack.stale_passages)
+    return current or ids
 
 
 def _coverage(frame: QueryFrame, pack: Pack) -> float:

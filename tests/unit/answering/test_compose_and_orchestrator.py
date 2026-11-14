@@ -383,3 +383,20 @@ def test_a_sum_or_difference_of_two_cited_figures_is_a_legitimate_calculation(
     assert validate(sentence("Together that is 65.", "log.md#pe1"), pack, "q") == []
     invented = validate(sentence("The limit rose by 17.", "log.md#pe1"), pack, "q")
     assert any("states 17" in e for e in invented)
+
+
+def test_a_page_that_only_states_an_outdated_value_is_disclosed_not_cited(kb: Knowledge) -> None:
+    gen = Scripted(
+        sentence(
+            "Each team may hold 40 widgets; it was 25 before.", "limits.md#p001", "old.md#p001"
+        )
+    )
+    result = ask(answerer(kb, LIMIT_HITS, gen), "What is the widget limit per team?")
+    assert [c.passage_id for c in result.citations] == ["limits.md#p001"]
+    assert "old.md" in {doc for c in result.conflicts for doc in c.doc_ids}  # still disclosed
+
+
+def test_at_least_one_citation_is_always_kept(kb: Knowledge) -> None:
+    gen = Scripted(sentence("It was previously 25 widgets.", "old.md#p001"))
+    result = ask(answerer(kb, LIMIT_HITS, gen), "What is the widget limit per team?")
+    assert [c.passage_id for c in result.citations] == ["old.md#p001"]
