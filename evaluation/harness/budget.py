@@ -10,7 +10,8 @@ from dataclasses import dataclass
 DEFAULT_DAILY_TOKENS: dict[str, float] = {
     "extractive": math.inf,
     "local": math.inf,
-    "groq": 200_000,
+    # Four keys x about 200k tokens/day. The daily figure is not confirmed by the API.
+    "groq": 800_000,
     "hosted-primary": 1_000_000,
 }
 
