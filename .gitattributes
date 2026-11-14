@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+# The provided knowledge base is fixture data: keep every byte exactly as supplied
+# so the hash manifest in data/kb.sha256 always verifies.
+data/kb/** -text
+data/kb.sha256 text eol=lf
+*.pdf binary
