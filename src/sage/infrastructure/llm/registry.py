@@ -1,0 +1,87 @@
+"""Builds provider chains from ``config/providers.yaml`` profiles."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from .base import Capabilities, LLMProvider
+from .decorators import CircuitBreaker, FallbackChain, Instrumented, RateLimited, Retrying
+from .extractive import ExtractiveProvider
+from .openai_compatible import OpenAICompatibleProvider
+
+DEFAULT_CONFIG = Path(__file__).resolve().parents[4] / "config" / "providers.yaml"
+
+
+_CAPS_DEFAULT = {"json_schema": False, "seed": False, "max_context": 4096}
+
+
+class ConfigError(ValueError):
+    pass
+
+
+def load_config(path: Path | None = None) -> dict[str, Any]:
+    with (path or DEFAULT_CONFIG).open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+    if not isinstance(data, dict) or "providers" not in data or "profiles" not in data:
+        raise ConfigError("providers config needs 'providers' and 'profiles'")
+    return data
+
+
+def selected_profile(role: str | None = None, env: Mapping[str, str] | None = None) -> str | None:
+    env = os.environ if env is None else env
+    names = {"ingest": "SAGE_INGEST_LLM_PROFILE", "answer": "SAGE_ANSWER_LLM_PROFILE"}
+    if role in names and env.get(names[role]):
+        return env[names[role]]
+    return env.get("SAGE_LLM_PROFILE") or None
+
+
+def build_profile(
+    profile: str | None = None,
+    *,
+    config: dict[str, Any] | None = None,
+    env: Mapping[str, str] | None = None,
+) -> LLMProvider:
+    config = config or load_config()
+    env = os.environ if env is None else env
+    profile = profile or config.get("default_profile", "extractive")
+    members = config["profiles"].get(profile)
+    if not members:
+        raise ConfigError(f"unknown or empty profile {profile!r}")
+    providers = [_build_provider(n, config["providers"], env) for n in members]
+    chain: LLMProvider = providers[0] if len(providers) == 1 else FallbackChain(providers)
+    return Instrumented(chain)
+
+
+def _build_provider(name: str, defs: Mapping[str, Any], env: Mapping[str, str]) -> LLMProvider:
+    try:
+        spec = defs[name]
+    except KeyError as exc:
+        raise ConfigError(f"profile references unknown provider {name!r}") from exc
+    kind = spec.get("kind")
+    if kind == "extractive":
+        return ExtractiveProvider()
+    if kind != "openai_compatible":
+        raise ConfigError(f"provider {name!r} has unsupported kind {kind!r}")
+    key_env = spec.get("api_key_env")
+    api_key = env.get(key_env) if key_env else None
+    if key_env and not api_key:
+        raise ConfigError(f"provider {name!r} needs environment variable {key_env}")
+    provider: LLMProvider = OpenAICompatibleProvider(
+        name=name,
+        base_url=spec["base_url"],
+        model=spec["model"],
+        api_key=api_key,
+        capabilities=Capabilities(**{**_CAPS_DEFAULT, **spec.get("capabilities", {})}),
+    )
+    if "rate_limit" in spec:
+        provider = RateLimited(provider, **spec["rate_limit"])
+    if "retry" in spec:
+        provider = Retrying(provider, **spec["retry"])
+    if "breaker" in spec:
+        provider = CircuitBreaker(provider, **spec["breaker"])
+    return provider
