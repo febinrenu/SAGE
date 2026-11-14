@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from sage.application.ports import (
+    ClaimLayerRepository,
     Clock,
     ContentCache,
     DocumentParser,
@@ -35,6 +36,7 @@ class Container:
     parser: DocumentParser | None = None
     documents: DocumentRepository | None = None
     understanding: UnderstandingRepository | None = None
+    claim_layer: ClaimLayerRepository | None = None
     cache: ContentCache | None = None
     embedder: Embedder | None = None
     passage_source: PassageSource | None = None
@@ -56,6 +58,7 @@ def build_container(config_path: Path) -> Container:
     from sage.infrastructure.cache.content_cache import FileContentCache
     from sage.infrastructure.persistence.read_models import OrmReadModels
     from sage.infrastructure.persistence.repositories import (
+        DjangoClaimLayerRepository,
         DjangoDocumentRepository,
         DjangoPassageSource,
         DjangoUnderstandingRepository,
@@ -69,6 +72,7 @@ def build_container(config_path: Path) -> Container:
         parser=default_parser(),
         documents=DjangoDocumentRepository(),
         understanding=DjangoUnderstandingRepository(),
+        claim_layer=DjangoClaimLayerRepository(),
         passage_source=DjangoPassageSource(),
         cache=FileContentCache(root / "data" / "derived" / "cache"),
         reader=OrmReadModels(),
@@ -116,5 +120,36 @@ def build_understanding(container: Container, *, profile: str | None, use_llm: b
         embedder,
         generator,
         duplicate_threshold=container.config.understanding.duplicate_similarity_threshold,
+    )
+    return use_case, generator
+
+
+def build_claims(container: Container, *, profile: str | None):  # type: ignore[no-untyped-def]
+    """Wire BuildClaims. Extraction needs a real model, so the extractive profile is refused."""
+    from sage.application.understanding.build_claims import BuildClaims
+    from sage.application.understanding.llm_cache import CachedStructuredGenerator
+    from sage.infrastructure.embeddings.cached import CachedEmbedder
+    from sage.infrastructure.embeddings.fastembed_embedder import FastembedEmbedder
+    from sage.infrastructure.llm.extractive import EXTRACTIVE_MODEL
+    from sage.infrastructure.llm.registry import build_profile, selected_profile
+    from sage.infrastructure.llm.structured_generator import ProviderStructuredGenerator
+
+    if container.claim_layer is None or container.cache is None:
+        raise RuntimeError("The claim repository and cache are not configured.")
+    provider = build_profile(profile or selected_profile("ingest"))
+    if provider.model == EXTRACTIVE_MODEL:
+        raise RuntimeError(
+            "Claim extraction needs a language model. Set SAGE_INGEST_LLM_PROFILE or pass "
+            "--profile (for example groq), or load the committed snapshot instead."
+        )
+    generator = CachedStructuredGenerator(
+        ProviderStructuredGenerator(provider), container.cache, PROMPT_VERSION
+    )
+    embedder = CachedEmbedder(FastembedEmbedder(), container.cache)
+    use_case = BuildClaims(
+        container.claim_layer,
+        embedder,
+        generator,
+        group_threshold=container.config.understanding.canonical_group_similarity_threshold,
     )
     return use_case, generator

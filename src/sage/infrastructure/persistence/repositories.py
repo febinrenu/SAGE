@@ -11,7 +11,9 @@ from numpy.typing import NDArray
 
 from sage.application.ingestion.report import IngestionReport
 from sage.application.ports import PublicPassage
+from sage.application.understanding.layer import ClaimLayer, ExtractionInput
 from sage.domain.documents import (
+    DocType,
     DocumentUnderstanding,
     HiddenLocation,
     HiddenSpan,
@@ -19,6 +21,8 @@ from sage.domain.documents import (
     PassageKind,
 )
 from sage.domain.documents import Passage as Passage_
+from sage.domain.normalize import value_to_dict
+from sage.infrastructure.persistence import models as m
 from sage.infrastructure.persistence.models import (
     Document,
     IngestionRun,
@@ -26,6 +30,42 @@ from sage.infrastructure.persistence.models import (
     PassageEmbedding,
     QuarantinedSpan,
 )
+
+
+def parsed_from_row(row: Document) -> ParsedDocument:
+    """Rebuild the parsed form of a stored document (passages in order)."""
+    passages = tuple(
+        Passage_(
+            passage_id=p.passage_id,
+            doc_id=row.doc_id,
+            ordinal=p.ordinal,
+            kind=PassageKind(p.kind),
+            heading_path=tuple(p.heading_path),
+            text=p.text,
+            indexable_text=p.indexable_text,
+            char_start=p.char_start,
+            char_end=p.char_end,
+            content_hash=p.content_hash,
+            author=p.author,
+            posted_at=p.posted_at,
+            entry_date=p.entry_date,
+        )
+        for p in sorted(row.passages.all(), key=lambda x: x.ordinal)
+    )
+    return ParsedDocument(
+        doc_id=row.doc_id,
+        title=row.title,
+        format=row.format,
+        canonical_text=row.canonical_text,
+        passages=passages,
+        content_hash=row.content_hash,
+        raw_text=row.raw_text,
+        hidden_spans=tuple(
+            HiddenSpan(HiddenLocation(s["location"]), s["text"]) for s in row.hidden_spans
+        ),
+        metadata=dict(row.metadata),
+        warnings=tuple(row.parse_warnings),
+    )
 
 
 class DjangoDocumentRepository:
@@ -98,44 +138,8 @@ class DjangoUnderstandingRepository:
     """Reads parsed documents back from the store and writes the understanding layer."""
 
     def load_documents(self) -> list[ParsedDocument]:
-        documents: list[ParsedDocument] = []
-        for row in Document.objects.prefetch_related("passages").order_by("doc_id"):
-            passages = tuple(
-                Passage_(
-                    passage_id=p.passage_id,
-                    doc_id=row.doc_id,
-                    ordinal=p.ordinal,
-                    kind=PassageKind(p.kind),
-                    heading_path=tuple(p.heading_path),
-                    text=p.text,
-                    indexable_text=p.indexable_text,
-                    char_start=p.char_start,
-                    char_end=p.char_end,
-                    content_hash=p.content_hash,
-                    author=p.author,
-                    posted_at=p.posted_at,
-                    entry_date=p.entry_date,
-                )
-                for p in sorted(row.passages.all(), key=lambda x: x.ordinal)
-            )
-            documents.append(
-                ParsedDocument(
-                    doc_id=row.doc_id,
-                    title=row.title,
-                    format=row.format,
-                    canonical_text=row.canonical_text,
-                    passages=passages,
-                    content_hash=row.content_hash,
-                    raw_text=row.raw_text,
-                    hidden_spans=tuple(
-                        HiddenSpan(HiddenLocation(s["location"]), s["text"])
-                        for s in row.hidden_spans
-                    ),
-                    metadata=dict(row.metadata),
-                    warnings=tuple(row.parse_warnings),
-                )
-            )
-        return documents
+        rows = Document.objects.prefetch_related("passages").order_by("doc_id")
+        return [parsed_from_row(row) for row in rows]
 
     def save_understanding(self, results: Sequence[DocumentUnderstanding]) -> None:
         with transaction.atomic():
@@ -214,3 +218,121 @@ class DjangoPassageSource:
         )
         for passage_id, doc_id, text in rows:
             yield PublicPassage(passage_id=passage_id, doc_id=doc_id, indexable_text=text)
+
+
+class DjangoClaimLayerRepository:
+    """Loads cleaned public documents and stores the claim layer, replacing it wholesale."""
+
+    def load_extraction_inputs(self) -> list[ExtractionInput]:
+        rows = Document.objects.filter(audience="public").prefetch_related("passages")
+        inputs: list[ExtractionInput] = []
+        for row in rows.order_by("doc_id"):
+            parsed = parsed_from_row(row)
+            texts = {p.passage_id: p.indexable_text for p in parsed.passages}
+            inputs.append(
+                ExtractionInput(
+                    document=parsed,
+                    texts=texts,
+                    doc_type=DocType(row.doc_type),
+                    doc_date=row.stated_date,
+                )
+            )
+        return inputs
+
+    def save_claim_layer(self, layer: ClaimLayer) -> None:
+        with transaction.atomic():
+            for model in (
+                m.Relation,
+                m.FactState,
+                m.ReliabilityStat,
+                m.Claim,
+                m.EnumerationClaim,
+                m.EntityAlias,
+                m.ChangeEvent,
+                m.UnparsedEntry,
+                m.Entity,
+            ):
+                model.objects.all().delete()
+
+            entities = {
+                (kind, name): m.Entity(kind=kind, canonical_name=name)
+                for kind, name in layer.entities
+            }
+            m.Entity.objects.bulk_create(entities.values())
+            subjects = {name: ent for (kind, name), ent in entities.items() if kind == "subject"}
+
+            event_rows = [
+                m.ChangeEvent(
+                    passage_id=e.passage_id,
+                    effective_date=e.effective_date,
+                    kind=e.kind.value,
+                    subject_entity=subjects.get(e.subject),
+                    subject_text=e.subject,
+                    attribute_key=e.attribute,
+                    canonical_key=e.canonical_key,
+                    group_id=e.group_id,
+                    scope=[list(q) for q in e.scope],
+                    old_value_norm=value_to_dict(e.old_value) if e.old_value else None,
+                    new_value_norm=value_to_dict(e.new_value) if e.new_value else None,
+                    old_value_text=e.old_value_text,
+                    new_value_text=e.new_value_text,
+                    sunset_date=e.sunset_date,
+                )
+                for e in layer.events
+            ]
+            m.ChangeEvent.objects.bulk_create(event_rows)
+            event_by_id = {e.event_id: row for e, row in zip(layer.events, event_rows, strict=True)}
+
+            m.Claim.objects.bulk_create(
+                [
+                    m.Claim(
+                        passage_id=c.passage_id,
+                        subject_entity=subjects.get(c.subject),
+                        subject_text=c.subject,
+                        attribute_key=c.attribute,
+                        qualifiers=[list(q) for q in c.qualifiers],
+                        canonical_key=c.canonical_key,
+                        group_id=c.group_id,
+                        value_text=c.value_text,
+                        value_norm=value_to_dict(c.value),
+                        value_kind=c.value.kind.value,
+                        polarity=c.polarity.value,
+                        asserted_at=c.asserted_at,
+                        extraction_method=c.extraction_method.value,
+                        extraction_conf=c.extraction_confidence,
+                        verified=True,
+                    )
+                    for c in layer.claims
+                ]
+            )
+            m.EnumerationClaim.objects.bulk_create(
+                [
+                    m.EnumerationClaim(
+                        passage_id=e.passage_id,
+                        entity_kind=e.entity_kind,
+                        members=list(e.members),
+                        closed=e.closed,
+                    )
+                    for e in layer.enumerations
+                ]
+            )
+            m.UnparsedEntry.objects.bulk_create(
+                [
+                    m.UnparsedEntry(
+                        passage_id=u.passage_id, entry_date=u.entry_date, reason=u.reason
+                    )
+                    for u in layer.unparsed
+                ]
+            )
+            alias_entities = {name: ent for (_, name), ent in entities.items()}
+            m.EntityAlias.objects.bulk_create(
+                [
+                    m.EntityAlias(
+                        alias=a.alias,
+                        entity=alias_entities[a.entity],
+                        valid_from=a.valid_from,
+                        source_event=event_by_id.get(a.source_event_id),
+                    )
+                    for a in layer.aliases
+                ]
+            )

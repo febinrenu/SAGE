@@ -16,6 +16,7 @@ from numpy.typing import NDArray
 from pydantic import BaseModel
 
 from sage.application.ingestion.report import IngestionReport
+from sage.application.understanding.layer import ClaimLayer, ExtractionInput
 from sage.domain.answers import AskResult
 from sage.domain.documents import DocumentUnderstanding, ParsedDocument
 
@@ -255,4 +256,14 @@ class UnderstandingRepository(Protocol):
         items: Sequence[tuple[str, str, str, NDArray[np.float32]]],
     ) -> None:
         """Store (passage_id, model_id, content_hash, vector) rows."""
+        ...
+
+
+class ClaimLayerRepository(Protocol):
+    """Loads cleaned public documents for extraction and stores the verified claim layer."""
+
+    def load_extraction_inputs(self) -> list[ExtractionInput]: ...
+
+    def save_claim_layer(self, layer: ClaimLayer) -> None:
+        """Replace the whole claim layer (and everything derived from it) atomically."""
         ...
