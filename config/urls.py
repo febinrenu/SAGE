@@ -35,11 +35,10 @@ def _catalog() -> PlatformCatalog | None:
 
 def _ready_reasons() -> tuple[str, ...]:
     container = _container()
-    if container.readiness is not None:
-        return container.readiness.reasons_not_ready()
+    reasons = list(container.readiness.reasons_not_ready()) if container.readiness else []
     if container.answerer is None:
-        return ("answering pipeline not configured",)
-    return ()
+        reasons.append("answering pipeline not configured")
+    return tuple(reasons)
 
 
 urlpatterns = build_urlpatterns(_answerer, _reader, _catalog, _ready_reasons)

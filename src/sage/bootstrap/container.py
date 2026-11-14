@@ -55,7 +55,11 @@ _container: Container | None = None
 def build_container(config_path: Path) -> Container:
     """Build the default container. Adapters are added here as their phases land."""
     # Adapters that need Django are imported here, after the app registry is ready.
+    from sage.bootstrap.retrieval import build_retrieval
     from sage.infrastructure.cache.content_cache import FileContentCache
+    from sage.infrastructure.embeddings.cached import CachedEmbedder
+    from sage.infrastructure.embeddings.fastembed_embedder import FastembedEmbedder
+    from sage.infrastructure.persistence.contextual_source import DjangoContextualPassageSource
     from sage.infrastructure.persistence.read_models import OrmReadModels
     from sage.infrastructure.persistence.repositories import (
         DjangoClaimLayerRepository,
@@ -66,15 +70,27 @@ def build_container(config_path: Path) -> Container:
     from sage.infrastructure.platform_catalog import FilePlatformCatalog
 
     root = config_path.resolve().parent.parent
+    config = load_config(config_path)
+    cache = FileContentCache(root / "data" / "derived" / "cache")
+    embedder = CachedEmbedder(FastembedEmbedder(), cache)
+    retrieval = build_retrieval(
+        DjangoContextualPassageSource(),
+        embedder,
+        candidate_k=config.retrieval.candidate_k,
+        rrf_k=config.retrieval.rrf_k,
+    )
     return Container(
-        config=load_config(config_path),
+        config=config,
         clock=SystemClock(),
+        embedder=embedder,
+        retriever=retrieval,
+        readiness=retrieval,
         parser=default_parser(),
         documents=DjangoDocumentRepository(),
         understanding=DjangoUnderstandingRepository(),
         claim_layer=DjangoClaimLayerRepository(),
         passage_source=DjangoPassageSource(),
-        cache=FileContentCache(root / "data" / "derived" / "cache"),
+        cache=cache,
         reader=OrmReadModels(),
         catalog=FilePlatformCatalog(
             root / "config" / "providers.yaml", root / "evaluation" / "results"
