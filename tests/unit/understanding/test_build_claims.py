@@ -404,3 +404,46 @@ def test_a_single_matching_condition_or_unconditioned_values_do_not_merge() -> N
             [a, b], {a: _stated_profile(first), b: _stated_profile(second)}
         )
         assert groups[a].group_id != groups[b].group_id
+
+
+def _witnessed_profile(items: set[tuple[str, str, str]]):  # type: ignore[no-untyped-def]
+    from sage.application.understanding.canonicalize import PairProfile
+
+    return PairProfile(frozenset({"duration"}), "x", frozenset(), frozenset(), frozenset(items))
+
+
+def test_one_page_stating_different_values_keeps_two_properties_apart_even_if_a_model_merges() -> (
+    None
+):
+    a, b = ("API request logs", "retention period"), ("Webhook delivery logs", "retention period")
+    canonicalizer = Canonicalizer(
+        SameVectorEmbedder(), StageGenerator({"canonical_group": {"groups": [[0, 1]]}}), 0.65
+    )
+    groups = canonicalizer.group_pairs(
+        [a, b],
+        {
+            a: _witnessed_profile({("retention.md", "", "90d")}),
+            b: _witnessed_profile({("retention.md", "", "30d")}),
+        },
+    )
+    assert groups[a].group_id != groups[b].group_id
+
+
+def test_different_pages_or_equal_values_do_not_keep_pairs_apart() -> None:
+    a, b = ("API request logs", "retention period"), ("request logs", "retention period")
+    canonicalizer = Canonicalizer(
+        SameVectorEmbedder(), StageGenerator({"canonical_group": {"groups": [[0, 1]]}}), 0.65
+    )
+    groups = canonicalizer.group_pairs(
+        [a, b],
+        {
+            a: _witnessed_profile({("one.md", "", "90d")}),
+            b: _witnessed_profile({("two.md", "", "30d")}),  # another page: a real disagreement
+        },
+    )
+    assert groups[a].group_id == groups[b].group_id
+    same = {("one.md", "", "90d")}
+    groups = canonicalizer.group_pairs(
+        [a, b], {a: _witnessed_profile(same), b: _witnessed_profile(same)}
+    )
+    assert groups[a].group_id == groups[b].group_id

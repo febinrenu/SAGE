@@ -59,6 +59,7 @@ class PairProfile:
     sample: str  # a few "condition: value" examples, shown to the model
     dims: frozenset[str] = frozenset()  # condition dimensions the claims carry (plan, ...)
     stated: frozenset[tuple[str, str]] = frozenset()  # (condition, value) pairs the claims state
+    witnessed: frozenset[tuple[str, str, str]] = frozenset()  # (document, condition, value)
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,6 +136,13 @@ class Canonicalizer:
         for members in clusters:
             parts.extend(self._confirm([norms[i] for i in members]))
         parts = _join_must_links(parts, must_link)
+        witnessed = {
+            n: frozenset().union(
+                *(profiles[p].witnessed for p in by_norm[n] if profiles and p in profiles)
+            )
+            for n in norms
+        }
+        parts = [piece for part in parts for piece in _split_self_contradicting(part, witnessed)]
 
         result: dict[tuple[str, str], GroupInfo] = {}
         for part in parts:
@@ -236,6 +244,44 @@ def _agree_on_values(
         and kinds_a <= NUMERIC_KINDS
         and len(shared) >= AGREEMENT_MIN_CONDITIONS
     )
+
+
+def _differ_within_a_document(
+    a: frozenset[tuple[str, str, str]], b: frozenset[tuple[str, str, str]]
+) -> bool:
+    """One document states different values for the two under the same conditions.
+
+    A page seldom contradicts itself, so two properties it states side by side with different
+    values (say, how long two kinds of log are kept) are different properties.
+    """
+    values_a: dict[tuple[str, str], set[str]] = {}
+    for document, condition, value in a:
+        values_a.setdefault((document, condition), set()).add(value)
+    values_b: dict[tuple[str, str], set[str]] = {}
+    for document, condition, value in b:
+        values_b.setdefault((document, condition), set()).add(value)
+    return any(key in values_b and values_a[key].isdisjoint(values_b[key]) for key in values_a)
+
+
+def _split_self_contradicting(
+    part: list[tuple[str, str]],
+    witnessed: Mapping[tuple[str, str], frozenset[tuple[str, str, str]]],
+) -> list[list[tuple[str, str]]]:
+    """Divide a merged group so no two members contradict each other within one document.
+
+    Members are placed greedily in sorted order into the first piece they do not clash with, so
+    the result is deterministic. Whatever merged the group (a model or a rule), this wins: a
+    missed link only hides a possible conflict, while a wrong merge invents one.
+    """
+    pieces: list[list[tuple[str, str]]] = []
+    for member in sorted(part):
+        for piece in pieces:
+            if not any(_differ_within_a_document(witnessed[member], witnessed[o]) for o in piece):
+                piece.append(member)
+                break
+        else:
+            pieces.append([member])
+    return pieces
 
 
 def _join_must_links(

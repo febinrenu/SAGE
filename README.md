@@ -32,7 +32,7 @@ curl -s localhost:8000/ask -H 'Content-Type: application/json' \
 
 `make ingest-from-snapshot` parses the corpus, rebuilds the understanding without a model, loads the verified
 claims from `data/derived/kb_snapshot.json`, recomputes the evidence graph and fails if any recomputed fact
-status differs from the snapshot. On a fresh database with no key set, all 393 fact states were recomputed and
+status differs from the snapshot. On a fresh database with no key set, all 399 fact states were recomputed and
 none differed. The first run downloads a small local embedding model.
 
 To use a language model for answers, put a key in `.env` and set `SAGE_ANSWER_LLM_PROFILE=groq`. The full

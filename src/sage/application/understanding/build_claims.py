@@ -200,6 +200,7 @@ def _profiles(claims: list[Claim], events: list[ChangeEvent]) -> dict[tuple[str,
     dims: dict[tuple[str, str], set[str]] = defaultdict(set)
     samples: dict[tuple[str, str], list[str]] = defaultdict(list)
     stated: dict[tuple[str, str], set[tuple[str, str]]] = defaultdict(set)
+    witnessed: dict[tuple[str, str], set[tuple[str, str, str]]] = defaultdict(set)
 
     def note(pair: tuple[str, str], quals: Qualifiers, value_kind: str, text: str) -> None:
         kinds[pair].add(value_kind)
@@ -216,7 +217,9 @@ def _profiles(claims: list[Claim], events: list[ChangeEvent]) -> dict[tuple[str,
             claim.value_text,
         )
         condition = ",".join(f"{k}={v}".lower() for k, v in sorted(claim.qualifiers))
-        stated[(claim.subject, claim.attribute)].add((condition, value_signature(claim.value)))
+        signature = value_signature(claim.value)
+        stated[(claim.subject, claim.attribute)].add((condition, signature))
+        witnessed[(claim.subject, claim.attribute)].add((claim.doc_id, condition, signature))
     for event in events:
         value, text = (
             event.new_value or event.old_value,
@@ -230,6 +233,7 @@ def _profiles(claims: list[Claim], events: list[ChangeEvent]) -> dict[tuple[str,
             "; ".join(samples[pair]),
             frozenset(dims[pair]),
             frozenset(stated[pair]),
+            frozenset(witnessed[pair]),
         )
         for pair, found in kinds.items()
     }

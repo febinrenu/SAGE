@@ -1405,10 +1405,10 @@
     {
       "asserted_at": "2025-10-25",
       "attribute": "applicable",
-      "canonical_key": "e5d4bd84210158f4",
+      "canonical_key": "85b2d4fa6964683d",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "4ddd499fb422",
+      "group_id": "8b6df761bc3b",
       "passage_id": "country-au.html#p004",
       "polarity": "negated",
       "qualifiers": [
@@ -2464,10 +2464,10 @@
     {
       "asserted_at": "2025-07-08",
       "attribute": "count",
-      "canonical_key": "717f21326810b6db",
+      "canonical_key": "a9a6f9463ce515d3",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "5ecc07515310",
+      "group_id": "7f225720b3bd",
       "passage_id": "currencies.md#p001",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -2722,10 +2722,10 @@
     {
       "asserted_at": "2026-02-11",
       "attribute": "retention period",
-      "canonical_key": "b171682984dde2f8",
+      "canonical_key": "11ccb10c1ecc54c7",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "bf9b07c5ad00",
+      "group_id": "94c9c62add47",
       "passage_id": "data-retention.md#p003",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -4315,10 +4315,10 @@
     {
       "asserted_at": null,
       "attribute": "maximum duration",
-      "canonical_key": "5083da48a4fddb71",
+      "canonical_key": "7c0329e0e0612c0f",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "890ca5e4de89",
+      "group_id": "2b39236bfea8",
       "passage_id": "free-trials.md#p001",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -4499,10 +4499,10 @@
     {
       "asserted_at": "2026-03-10",
       "attribute": "maximum amount per payout",
-      "canonical_key": "43dc4aebb4908457",
+      "canonical_key": "3dc009d21de79293",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "73278d05d97a",
+      "group_id": "e9f784241d01",
       "passage_id": "instant-payouts.md#p004",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -6808,10 +6808,10 @@
     {
       "asserted_at": "2025-09-20",
       "attribute": "maximum size",
-      "canonical_key": "d2356c68ef4bfde7",
+      "canonical_key": "e33973d4632a0980",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "272292d5ae18",
+      "group_id": "8af83448a3a5",
       "passage_id": "invoice-attachments.md#p002",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -6923,10 +6923,10 @@
     {
       "asserted_at": "2026-01-12",
       "attribute": "offset before due date",
-      "canonical_key": "f1e2a73519552395",
+      "canonical_key": "2ed88633656520b7",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "3c3e8f1e051b",
+      "group_id": "646dc2252b23",
       "passage_id": "invoices-basics.md#p005",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -7888,10 +7888,10 @@
     {
       "asserted_at": "2025-11-25",
       "attribute": "minimum version",
-      "canonical_key": "06843866699987aa",
+      "canonical_key": "dda09e9351f503b7",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "03653d14173e",
+      "group_id": "3f056a7c5ad7",
       "passage_id": "mobile-app.md#p002",
       "polarity": "affirmed",
       "qualifiers": [
@@ -11226,10 +11226,10 @@
     {
       "asserted_at": "2026-01-20",
       "attribute": "maximum duration",
-      "canonical_key": "5083da48a4fddb71",
+      "canonical_key": "7c0329e0e0612c0f",
       "extraction_confidence": 0.9,
       "extraction_method": "pattern_and_llm",
-      "group_id": "890ca5e4de89",
+      "group_id": "2b39236bfea8",
       "passage_id": "subscriptions-trials-pauses.md#p002",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -11514,10 +11514,10 @@
     {
       "asserted_at": "2025-12-02",
       "attribute": "application base",
-      "canonical_key": "75e8ff13bed15e30",
+      "canonical_key": "28ce3c05451fcbbd",
       "extraction_confidence": 0.7,
       "extraction_method": "llm",
-      "group_id": "47911b63baf0",
+      "group_id": "3c45aa58e5cc",
       "passage_id": "tax-eu-vat.md#p003",
       "polarity": "affirmed",
       "qualifiers": [],
@@ -13215,7 +13215,7 @@
       "inferred_date_upper_bound": null,
       "reliability": {
         "alpha": 2.0,
-        "beta": 2.0
+        "beta": 1.0
       },
       "staleness": 0.0,
       "stated_date": "2026-02-11",
@@ -14214,10 +14214,10 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 2.0,
+        "alpha": 1.0,
         "beta": 2.0
       },
-      "staleness": 0.5,
+      "staleness": 1.0,
       "stated_date": "2025-09-20",
       "title": "Attaching files to invoices",
       "topic": "Billing: Attaching files to invoices"
@@ -15094,7 +15094,7 @@
       "format": "markdown",
       "inferred_date_upper_bound": null,
       "reliability": {
-        "alpha": 2.0,
+        "alpha": 1.0,
         "beta": 2.0
       },
       "staleness": 0.0,
@@ -16386,9 +16386,9 @@
     },
     {
       "attribute": "maximum trial length",
-      "canonical_key": "5083da48a4fddb71",
+      "canonical_key": "7c0329e0e0612c0f",
       "effective_date": "2025-11-03",
-      "group_id": "890ca5e4de89",
+      "group_id": "2b39236bfea8",
       "kind": "changed",
       "new_value": {
         "boolean": null,
@@ -16793,17 +16793,26 @@
     },
     {
       "attribute": "minimum version",
-      "basis": "The values differ because a single document states each value for a different case. These are separate facts, not a conflict.",
+      "basis": "1 independent source(s) agree. Stated: iOS 16 and later in mobile-app.md.",
       "canonical_key": "06843866699987aa",
       "confidence": 0.6,
-      "current_value": null,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "number",
+        "low": null,
+        "number": "16",
+        "text": "ios 16 and later",
+        "unit": "ios and later"
+      },
       "qualifiers": [
         [
           "app",
           "The Paperkite mobile app"
         ]
       ],
-      "status": "per_entity",
+      "status": "single_source",
       "subject": "iOS"
     },
     {
@@ -17135,6 +17144,25 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "refund"
+    },
+    {
+      "attribute": "retention period",
+      "basis": "1 independent source(s) agree. Stated: 30 days in data-retention.md.",
+      "canonical_key": "11ccb10c1ecc54c7",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "duration",
+        "low": null,
+        "number": "7.2E+2",
+        "text": "30 days",
+        "unit": "hour"
+      },
+      "qualifiers": [],
+      "status": "single_source",
+      "subject": "Webhook delivery logs"
     },
     {
       "attribute": "standard rate",
@@ -17612,7 +17640,7 @@
     },
     {
       "attribute": "calculation basis",
-      "basis": "sources disagree and the margin is too small (margin 0.00). Stated: full new plan price in forum-vat-on-upgrades.txt; prorated net amount in forum-vat-on-upgrades.txt.",
+      "basis": "sources disagree and the margin is too small (margin 0.21). Stated: full new plan price in forum-vat-on-upgrades.txt; net, prorated amount in tax-eu-vat.md; prorated net amount in forum-vat-on-upgrades.txt.",
       "canonical_key": "28ce3c05451fcbbd",
       "confidence": 0.0,
       "current_value": null,
@@ -17887,6 +17915,25 @@
       ],
       "status": "resolved_by_recency_and_support",
       "subject": "price"
+    },
+    {
+      "attribute": "offset before due date",
+      "basis": "1 independent source(s) agree. Stated: 3 days in invoices-basics.md.",
+      "canonical_key": "2ed88633656520b7",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "duration",
+        "low": null,
+        "number": "72",
+        "text": "3 days",
+        "unit": "hour"
+      },
+      "qualifiers": [],
+      "status": "single_source",
+      "subject": "automatic reminders"
     },
     {
       "attribute": "tokenisation",
@@ -18392,6 +18439,25 @@
       "subject": "consent"
     },
     {
+      "attribute": "maximum amount per payout",
+      "basis": "1 independent source(s) agree. Stated: €25,000 in instant-payouts.md.",
+      "canonical_key": "3dc009d21de79293",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": "EUR",
+        "high": null,
+        "kind": "money",
+        "low": null,
+        "number": "25000",
+        "text": "€25,000",
+        "unit": null
+      },
+      "qualifiers": [],
+      "status": "single_source",
+      "subject": "instant payouts"
+    },
+    {
       "attribute": "availability",
       "basis": "1 independent source(s) agree. Stated: not supported in integration-zendesk.md.",
       "canonical_key": "3e0614bba0ab731d",
@@ -18657,9 +18723,9 @@
     },
     {
       "attribute": "minimum fee",
-      "basis": "the winning value has the stronger independent support (margin 0.37) and is stated by the most recent dated source. Stated: €0.50 in fees-pricing.md, instant-payouts.md; €25,000 in instant-payouts.md.",
+      "basis": "2 independent source(s) agree. Stated: €0.50 in fees-pricing.md, instant-payouts.md.",
       "canonical_key": "43dc4aebb4908457",
-      "confidence": 0.6853458397960959,
+      "confidence": 0.7,
       "current_value": {
         "boolean": null,
         "currency": "EUR",
@@ -18671,7 +18737,7 @@
         "unit": null
       },
       "qualifiers": [],
-      "status": "resolved_by_recency_and_support",
+      "status": "consensus",
       "subject": "Instant payouts"
     },
     {
@@ -18979,7 +19045,7 @@
       "attribute": "rate limit",
       "basis": "the winning value has the stronger independent support (margin 0.67) and is stated by the most recent dated source. Stated: 1,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md; 500 requests per minute in api-overview.md, forum-pro-rate-limit.txt.",
       "canonical_key": "497bf0a05565b6fd",
-      "confidence": 0.8333271898827492,
+      "confidence": 0.8333181410363389,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19254,10 +19320,10 @@
       "subject": "data sync"
     },
     {
-      "attribute": "maximum duration",
-      "basis": "The changelog records that maximum trial length changed to 30 days on 2025-11-03 (previously 14).",
+      "attribute": "duration",
+      "basis": "1 independent source(s) agree. Stated: 30 days in subscriptions-trials-pauses.md.",
       "canonical_key": "5083da48a4fddb71",
-      "confidence": 0.95,
+      "confidence": 0.6,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -19269,8 +19335,8 @@
         "unit": "hour"
       },
       "qualifiers": [],
-      "status": "resolved_by_changelog",
-      "subject": "subscription trial"
+      "status": "single_source",
+      "subject": "trial"
     },
     {
       "attribute": "available",
@@ -20260,13 +20326,22 @@
     },
     {
       "attribute": "count",
-      "basis": "The values differ because a single document states each value for a different case. These are separate facts, not a conflict.",
+      "basis": "1 independent source(s) agree. Stated: 42 in currencies.md.",
       "canonical_key": "717f21326810b6db",
       "confidence": 0.6,
-      "current_value": null,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "number",
+        "low": null,
+        "number": "42",
+        "text": "42",
+        "unit": ""
+      },
       "qualifiers": [],
-      "status": "per_entity",
-      "subject": "payment currencies"
+      "status": "single_source",
+      "subject": "payout currencies"
     },
     {
       "attribute": "currency",
@@ -20410,25 +20485,6 @@
       "qualifiers": [],
       "status": "single_source",
       "subject": "cancellation"
-    },
-    {
-      "attribute": "application base",
-      "basis": "1 independent source(s) agree. Stated: net, prorated amount in tax-eu-vat.md.",
-      "canonical_key": "75e8ff13bed15e30",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "net, prorated amount",
-        "unit": null
-      },
-      "qualifiers": [],
-      "status": "single_source",
-      "subject": "VAT"
     },
     {
       "attribute": "opening condition",
@@ -20622,6 +20678,25 @@
       "subject": "installation command"
     },
     {
+      "attribute": "maximum duration",
+      "basis": "The changelog records that maximum trial length changed to 30 days on 2025-11-03 (previously 14).",
+      "canonical_key": "7c0329e0e0612c0f",
+      "confidence": 0.85,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "duration",
+        "low": null,
+        "number": "7.2E+2",
+        "text": "30 days",
+        "unit": "hour"
+      },
+      "qualifiers": [],
+      "status": "resolved_by_changelog",
+      "subject": "subscription trial"
+    },
+    {
       "attribute": "standard payout business days",
       "basis": "1 independent source(s) agree. Stated: 2 in plan-limits.csv.",
       "canonical_key": "7c36925762f5c88e",
@@ -20721,7 +20796,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 48 hours in plan-limits.csv, support-sla.md; 72 hours in support-response-times.md.",
       "canonical_key": "7f541be3a9590743",
-      "confidence": 0.895732629341736,
+      "confidence": 0.8956228301205741,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -20974,6 +21049,30 @@
       "qualifiers": [],
       "status": "resolved_by_changelog",
       "subject": "evidence submission"
+    },
+    {
+      "attribute": "applicable",
+      "basis": "1 independent source(s) agree. Stated: does not apply in country-au.html.",
+      "canonical_key": "85b2d4fa6964683d",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "text",
+        "low": null,
+        "number": null,
+        "text": "does not apply",
+        "unit": null
+      },
+      "qualifiers": [
+        [
+          "country",
+          "Australia"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "VAT"
     },
     {
       "attribute": "currency",
@@ -21295,7 +21394,7 @@
       "attribute": "rate limit",
       "basis": "the winning value has the stronger independent support (margin 0.76) and is stated by the most recent dated source. Stated: 2,000 requests per minute in api-overview.md; 5,000 requests per minute in api-rate-limits.md, blog-new-plan-names.html, plan-limits.csv, plans-overview.md.",
       "canonical_key": "8bfe0d30ca8fad45",
-      "confidence": 0.8792422788650468,
+      "confidence": 0.878965382600574,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21427,7 +21526,7 @@
     },
     {
       "attribute": "duration",
-      "basis": "sources disagree and the margin is too small (margin 0.15). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.",
+      "basis": "sources disagree and the margin is too small (margin 0.16). Stated: 1–3 business days in account-verification.md; 2–5 business days in onboarding-guide.pdf.",
       "canonical_key": "8ecf31ad89d11d0c",
       "confidence": 0.0,
       "current_value": null,
@@ -21602,7 +21701,7 @@
       "attribute": "time",
       "basis": "the winning value has the stronger independent support (margin 0.82) and is stated by the most recent dated source. Stated: 5 business days in payouts-faq.md, payouts-schedule.md; 7 business days in payouts-2023.md.",
       "canonical_key": "94569691cb6aca6b",
-      "confidence": 0.9081653312412041,
+      "confidence": 0.9081653312412042,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -21777,9 +21876,9 @@
     },
     {
       "attribute": "duration",
-      "basis": "the winning value has the stronger independent support (margin 0.78) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
+      "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 2 business days in payouts-faq.md, payouts-schedule.md; 3 business days in payouts-2023.md; 3 days in forum-payout-times.txt.",
       "canonical_key": "9ad9ed07c4c002b4",
-      "confidence": 0.891822341551105,
+      "confidence": 0.8926042025434353,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22009,7 +22108,7 @@
       "attribute": "first response time",
       "basis": "the winning value has the stronger independent support (margin 0.79) and is stated by the most recent dated source. Stated: 4 hours in plan-limits.csv, support-sla.md; 8 hours in support-response-times.md.",
       "canonical_key": "9f7199dc86fbe302",
-      "confidence": 0.895732629341736,
+      "confidence": 0.8956228301205741,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -22353,6 +22452,25 @@
       ],
       "status": "single_source",
       "subject": "subscriptions"
+    },
+    {
+      "attribute": "count",
+      "basis": "1 independent source(s) agree. Stated: 135 in currencies.md.",
+      "canonical_key": "a9a6f9463ce515d3",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "number",
+        "low": null,
+        "number": "135",
+        "text": "135",
+        "unit": ""
+      },
+      "qualifiers": [],
+      "status": "single_source",
+      "subject": "payment currencies"
     },
     {
       "attribute": "minimum version",
@@ -23569,7 +23687,7 @@
       "attribute": "size limit",
       "basis": "The changelog records that attachment size limit changed to 10 MB on 2025-09-08 (previously 5). Pages stating the earlier value are out of date: forum-invoice-attachment-limit.txt, invoice-attachments-2024.md, invoice-attachments.md.",
       "canonical_key": "d2356c68ef4bfde7",
-      "confidence": 0.95,
+      "confidence": 0.85,
       "current_value": {
         "boolean": null,
         "currency": null,
@@ -23901,6 +24019,30 @@
       "subject": "data sync"
     },
     {
+      "attribute": "minimum version",
+      "basis": "1 independent source(s) agree. Stated: Android 10 and later in mobile-app.md.",
+      "canonical_key": "dda09e9351f503b7",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "number",
+        "low": null,
+        "number": "10",
+        "text": "android 10 and later",
+        "unit": "android and later"
+      },
+      "qualifiers": [
+        [
+          "app",
+          "The Paperkite mobile app"
+        ]
+      ],
+      "status": "single_source",
+      "subject": "Android"
+    },
+    {
       "attribute": "response time limit",
       "basis": "1 independent source(s) agree. Stated: 10 seconds in webhooks-guide.md.",
       "canonical_key": "ddab867ad9401227",
@@ -24088,6 +24230,25 @@
       "subject": "settlement currency"
     },
     {
+      "attribute": "maximum size",
+      "basis": "1 independent source(s) agree. Stated: 10 MB in invoice-attachments.md.",
+      "canonical_key": "e33973d4632a0980",
+      "confidence": 0.6,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "number",
+        "low": null,
+        "number": "10",
+        "text": "10 mb",
+        "unit": "mb"
+      },
+      "qualifiers": [],
+      "status": "single_source",
+      "subject": "attachment"
+    },
+    {
       "attribute": "minimum version",
       "basis": "1 independent source(s) agree. Stated: 2.6 in integration-intercom.md.",
       "canonical_key": "e3bb89545657009e",
@@ -24230,30 +24391,6 @@
       ],
       "status": "single_source",
       "subject": "data sync"
-    },
-    {
-      "attribute": "applicable",
-      "basis": "1 independent source(s) agree. Stated: does not apply in country-au.html.",
-      "canonical_key": "e5d4bd84210158f4",
-      "confidence": 0.6,
-      "current_value": {
-        "boolean": null,
-        "currency": null,
-        "high": null,
-        "kind": "text",
-        "low": null,
-        "number": null,
-        "text": "does not apply",
-        "unit": null
-      },
-      "qualifiers": [
-        [
-          "country",
-          "Australia"
-        ]
-      ],
-      "status": "single_source",
-      "subject": "VAT"
     },
     {
       "attribute": "currency",
@@ -24750,13 +24887,22 @@
       "subject": "data sync"
     },
     {
-      "attribute": "offset before due date",
-      "basis": "The values differ because a single document states each value for a different case. These are separate facts, not a conflict.",
+      "attribute": "offset after due date",
+      "basis": "1 independent source(s) agree. Stated: 7 days in invoices-basics.md.",
       "canonical_key": "f1e2a73519552395",
       "confidence": 0.6,
-      "current_value": null,
+      "current_value": {
+        "boolean": null,
+        "currency": null,
+        "high": null,
+        "kind": "duration",
+        "low": null,
+        "number": "168",
+        "text": "7 days",
+        "unit": "hour"
+      },
       "qualifiers": [],
-      "status": "per_entity",
+      "status": "single_source",
       "subject": "automatic reminders"
     },
     {
@@ -25242,12 +25388,12 @@
       "staleness": 0.0
     },
     {
-      "adjudicated": 41,
-      "alpha": 28.0,
-      "beta": 10.0,
+      "adjudicated": 38,
+      "alpha": 26.0,
+      "beta": 9.0,
       "id": "reference_article",
       "scope": "doc_type",
-      "staleness": 0.3902439024390244
+      "staleness": 0.42105263157894735
     },
     {
       "adjudicated": 0,
@@ -25346,9 +25492,9 @@
       "staleness": 1.0
     },
     {
-      "adjudicated": 2,
+      "adjudicated": 1,
       "alpha": 2.0,
-      "beta": 2.0,
+      "beta": 1.0,
       "id": "data-retention.md",
       "scope": "document",
       "staleness": 0.0
@@ -25442,12 +25588,12 @@
       "staleness": 1.0
     },
     {
-      "adjudicated": 2,
-      "alpha": 2.0,
+      "adjudicated": 1,
+      "alpha": 1.0,
       "beta": 2.0,
       "id": "invoice-attachments.md",
       "scope": "document",
-      "staleness": 0.5
+      "staleness": 1.0
     },
     {
       "adjudicated": 1,
@@ -25514,8 +25660,8 @@
       "staleness": 1.0
     },
     {
-      "adjudicated": 2,
-      "alpha": 2.0,
+      "adjudicated": 1,
+      "alpha": 1.0,
       "beta": 2.0,
       "id": "subscriptions-trials-pauses.md",
       "scope": "document",
