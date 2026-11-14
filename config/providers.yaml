@@ -17,8 +17,8 @@ providers:
     kind: openai_compatible
     base_url: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
-    model: llama-3.3-70b-versatile
-    capabilities: {json_schema: false, seed: true, max_context: 128000}
+    model: openai/gpt-oss-120b
+    capabilities: {json_schema: true, seed: true, max_context: 128000}
     retry: {max_attempts: 3, base_delay_s: 1.0}
     rate_limit: {rpm: 25, tpm: 6000}
     breaker: {failure_threshold: 3, reset_after_s: 30}
@@ -33,6 +33,7 @@ providers:
 
 profiles:
   hosted-primary: [gemini, groq, extractive]
+  groq: [groq, extractive]
   local: [ollama, extractive]
   extractive: [extractive]
   test: []   # built in code with FakeProvider
