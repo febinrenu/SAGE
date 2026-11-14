@@ -110,6 +110,7 @@ class ParsedDocument:
     canonical_text: str
     passages: tuple[Passage, ...]
     content_hash: str
+    raw_text: str = ""
     hidden_spans: tuple[HiddenSpan, ...] = ()
     metadata: Mapping[str, str] = field(default_factory=dict)
     warnings: tuple[str, ...] = ()
