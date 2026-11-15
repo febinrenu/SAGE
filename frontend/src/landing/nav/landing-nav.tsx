@@ -1,6 +1,6 @@
 "use client";
 
-import { ListBullets, Pause, Play, X } from "@phosphor-icons/react";
+import { ListBullets, Moon, Pause, Play, Sun, X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,13 +9,44 @@ import { cn } from "@/lib/cn";
 
 import { CHAPTERS } from "../chapters";
 
-export function TopBar({ paused, onTogglePause, progressRef }: { paused: boolean; onTogglePause: () => void; progressRef: React.RefObject<HTMLDivElement | null> }) {
+export function TopBar({
+  paused,
+  onTogglePause,
+  theme,
+  onToggleTheme,
+  progressRef,
+}: {
+  paused: boolean;
+  onTogglePause: () => void;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
+  progressRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const next = theme === "dark" ? "light" : "dark";
   return (
     <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-3 px-5 md:px-8">
       <Link href="/" className="rounded-pill text-text" aria-label="Back to the top">
         <Wordmark size={24} />
       </Link>
       <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={`Switch to the ${next} theme`}
+          title={`Switch to the ${next} theme`}
+          className="group relative inline-flex size-10 items-center justify-center overflow-hidden rounded-pill border border-line-strong bg-surface/70 backdrop-blur transition-colors hover:bg-surface-raised"
+        >
+          <Sun
+            size={16}
+            weight="bold"
+            className={cn("absolute transition-[transform,opacity] duration-300", theme === "dark" ? "-translate-y-6 rotate-90 opacity-0" : "translate-y-0 opacity-100")}
+          />
+          <Moon
+            size={16}
+            weight="fill"
+            className={cn("absolute transition-[transform,opacity] duration-300", theme === "dark" ? "translate-y-0 opacity-100" : "translate-y-6 -rotate-90 opacity-0")}
+          />
+        </button>
         <button
           type="button"
           onClick={onTogglePause}

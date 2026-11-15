@@ -85,8 +85,10 @@ of the system's mechanisms.
   with reduced motion. The posters (`public/landing/poster-light.jpg`, `poster-dark.jpg`) are rendered
   from the scene itself. A frame budget lowers the pixel ratio and then the tier when frames stay above
   25 ms.
-- **Theme.** Light is the default and the designed look (a bright studio on warm paper); in dark mode the
-  same glass becomes luminous on a night studio.
+- **Theme.** Light is the default on every system, whatever the device's own setting (a bright studio on
+  warm paper). A sun/moon toggle in the landing page's top bar, or Settings, switches to dark, where the
+  same glass becomes luminous on a night studio; "System" in Settings follows the device instead. The
+  choice is remembered and applies to the workspace too.
 - **Loading order.** The text is server-rendered and readable first; the hero entrance is CSS only;
   scroll smoothing and reveals (GSAP, Lenis) arrive after first paint; the scene loads when the browser
   is idle. On the Low tier both wait for the first scroll or touch. Initial JavaScript is 166 KB gzip

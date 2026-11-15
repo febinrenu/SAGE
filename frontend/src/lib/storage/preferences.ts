@@ -24,11 +24,24 @@ export const DEFAULT_PREFERENCES: Preferences = {
 };
 
 const KEY = "preferences";
+/**
+ * Version 2: light is the default on every system. Version 1 saved "system" as the theme even
+ * when nobody had chosen it, so a version 1 "system" becomes light; a deliberate dark stays.
+ */
+const VERSION = 2;
 let snapshot: Preferences | null = null;
+
+type Stored = Partial<Preferences> & { v?: number };
+
+export function migrate(stored: Stored): Partial<Preferences> {
+  const { v, ...rest } = stored;
+  if (v !== VERSION && rest.theme === "system") rest.theme = "light";
+  return rest;
+}
 
 function read(): Preferences {
   if (snapshot === null) {
-    snapshot = { ...DEFAULT_PREFERENCES, ...readLocal<Partial<Preferences>>(KEY, {}) };
+    snapshot = { ...DEFAULT_PREFERENCES, ...migrate(readLocal<Stored>(KEY, {})) };
   }
   return snapshot;
 }
@@ -64,7 +77,7 @@ export function usePreferences(): [Preferences, (change: Partial<Preferences>) =
   const prefs = useSyncExternalStore(subscribe, read, () => DEFAULT_PREFERENCES);
   const update = useCallback((change: Partial<Preferences>) => {
     const next = { ...read(), ...change };
-    writeLocal(KEY, next);
+    writeLocal(KEY, { ...next, v: VERSION });
     applyPreferences(next);
   }, []);
   return [prefs, update];

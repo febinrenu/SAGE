@@ -77,12 +77,12 @@ export function SettingsView() {
         <div className="plate rounded-l px-5">
           <Choice
             label="Theme"
-            description="Follow the system, or choose."
+            description="Light unless you choose otherwise; System follows this device."
             value={prefs.theme}
             options={[
-              { value: "system", label: "System" },
               { value: "light", label: "Light" },
               { value: "dark", label: "Dark" },
+              { value: "system", label: "System" },
             ]}
             onChange={set("theme")}
           />

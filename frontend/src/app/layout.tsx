@@ -22,11 +22,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ede9e6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1213" },
-  ],
-  colorScheme: "light dark",
+  // Light on every system unless the reader picks dark; the browser chrome matches the page.
+  themeColor: "#ede9e6",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

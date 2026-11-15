@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import type { Theme } from "@/design/tokens";
 import { readLocal, writeLocal } from "@/lib/storage/local";
-import { useMotionAllowed } from "@/lib/storage/preferences";
+import { useMotionAllowed, usePreferences } from "@/lib/storage/preferences";
 
 import { Arrival, Citations, Close, Conflict, Decision, Measured, Problem, Retrieval, Time, TryIt } from "./chapters/sections";
 import { Footer } from "./footer";
@@ -139,6 +139,8 @@ export function Landing({ data }: { data: LandingData }) {
   }, [paused]);
 
   const togglePause = useCallback(() => writeLocal("landing-paused", !pausedChoice), [pausedChoice]);
+  const [, updatePreferences] = usePreferences();
+  const toggleTheme = useCallback(() => updatePreferences({ theme: theme === "dark" ? "light" : "dark" }), [theme, updatePreferences]);
   const onSlow = useCallback(() => setDowngrades((d) => Math.min(d + 1, 3)), []);
 
   return (
@@ -156,7 +158,7 @@ export function Landing({ data }: { data: LandingData }) {
       <a href="#try" className="sr-only z-50 rounded-pill bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to the live demo
       </a>
-      <TopBar paused={paused} onTogglePause={togglePause} progressRef={progressRef} />
+      <TopBar paused={paused} onTogglePause={togglePause} theme={theme} onToggleTheme={toggleTheme} progressRef={progressRef} />
       <IndexRail active={active} />
       <ChapterSheet active={active} />
       <main id="main">

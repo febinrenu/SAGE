@@ -1,9 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { clearHistory, forgetConversation, recordTurn, useHistory } from "@/lib/storage/history";
 import { readLocal, removeLocal, STORAGE_PREFIX, writeLocal } from "@/lib/storage/local";
-import { applyPreferences, DEFAULT_PREFERENCES, usePreferences } from "@/lib/storage/preferences";
+import { BOOT_SCRIPT } from "@/lib/storage/boot-script";
+import { applyPreferences, DEFAULT_PREFERENCES, migrate, usePreferences } from "@/lib/storage/preferences";
 
 describe("local storage", () => {
   it("round-trips values under a versioned key", () => {
@@ -57,5 +58,46 @@ describe("preferences", () => {
     act(() => result.current[1]({ density: "compact" }));
     expect(result.current[0].density).toBe("compact");
     expect(readLocal<{ density?: string }>("preferences", {}).density).toBe("compact");
+  });
+});
+
+describe("light by default on every system", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  function darkSystem() {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({ matches: query.includes("dark"), media: query, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList,
+    );
+  }
+
+  function boot(stored: unknown) {
+    if (stored === undefined) window.localStorage.removeItem(`${STORAGE_PREFIX}preferences`);
+    else window.localStorage.setItem(`${STORAGE_PREFIX}preferences`, JSON.stringify(stored));
+    new Function(BOOT_SCRIPT)();
+    return document.documentElement.dataset.theme;
+  }
+
+  it("defaults to light", () => {
+    expect(DEFAULT_PREFERENCES.theme).toBe("light");
+  });
+
+  it("starts light on a dark system for new and earlier visitors", () => {
+    darkSystem();
+    expect(boot(undefined)).toBe("light");
+    expect(boot({ theme: "system", density: "compact" })).toBe("light");
+  });
+
+  it("keeps a deliberate choice", () => {
+    darkSystem();
+    expect(boot({ theme: "dark", v: 2 })).toBe("dark");
+    expect(boot({ theme: "dark" })).toBe("dark");
+    expect(boot({ theme: "system", v: 2 })).toBe("dark");
+  });
+
+  it("migrates saved preferences the same way", () => {
+    expect(migrate({ theme: "system" }).theme).toBe("light");
+    expect(migrate({ theme: "system", v: 2 }).theme).toBe("system");
+    expect(migrate({ theme: "dark", density: "compact" })).toEqual({ theme: "dark", density: "compact" });
   });
 });
