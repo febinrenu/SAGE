@@ -5,13 +5,16 @@
 ```bash
 make setup
 cp .env.example .env
-make migrate
-make ingest      # parse the knowledge base
+make ingest-from-snapshot   # parse the knowledge base and rebuild the evidence store, no key
 make serve
-curl -s localhost:8000/api/v1/health
+curl -s localhost:8000/api/v1/ready
 ```
 
-The default profile is `extractive`, which needs no API key.
+The default profile is `extractive`, which needs no API key. `make ingest` only parses the
+documents; with no claims loaded, `/ask` answers 503 "no evidence loaded".
+
+The web app runs separately (`make web-setup`, then `make web-dev`, on port 3000); see
+`frontend/README.md`.
 
 ## Docker
 
