@@ -134,3 +134,36 @@ def test_names_are_recognised_in_the_ways_people_write_them() -> None:
     assert names_entity("What is the refund window for iDEAL payments?", "ideal")
     assert names_entity("Pro.", "pro")  # a short reply to a clarifying question
     assert names_entity("Can I brand the billing portal?", "billing portal")
+
+
+def portal_kb() -> Knowledge:
+    """A Pro-only fact about something else, and a branding fact for Pro and Scale."""
+    claims = [
+        claim("r1", "limits.md", "1,000 per minute", "2026-01-01", group="g-rate",
+              quals=(("plan", "Pro"),), subject="API requests", attribute="rate limit"),
+        claim("r2", "limits.md", "5,000 per minute", "2026-01-01", group="g-rate",
+              quals=(("plan", "Scale"),), subject="API requests", attribute="rate limit"),
+        claim("b1", "portal.md", "available", "2026-01-01", group="g-brand",
+              quals=(("plan", "Pro, Scale"),), subject="portal branding", attribute="availability"),
+    ]  # fmt: skip
+    passages = [
+        passage("limits.md#p001", "limits.md", "Pro: 1,000 per minute. Scale: 5,000 per minute."),
+        passage("portal.md#p001", "portal.md", "Portal branding is available on Pro and Scale."),
+        *(passage(f"{doc}#p001", doc, text) for doc, text in BACKGROUND),
+    ]
+    info = docs(
+        ("limits.md", REF, "2026-01-01", None),
+        ("portal.md", REF, "2026-01-01", None),
+        *((doc, REF, "2026-01-01", None) for doc, _ in BACKGROUND),
+    )
+    words = WORDS | {"brand", "branding", "portal", "pro", "plan", "scale", "available"}
+    return make_kb(claims, [], passages, info, common=words)
+
+
+def test_a_fact_sharing_only_the_named_plan_is_not_about_the_question() -> None:
+    kb = portal_kb()
+    # The retriever ranks the Pro rate limit first because the question names Pro.
+    hits = ["limits.md#p001", "portal.md#p001"]
+    plan = plan_for(kb, "Can I brand the portal on the Pro plan?", hits)
+    assert plan.primary is not None
+    assert plan.primary.state.subject == "portal branding"
