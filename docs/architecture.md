@@ -39,20 +39,19 @@ POST /ask -> request id, auth, throttle -> input guard -> query analysis
           -> decision policy -> generation -> validation -> response
 ```
 
-What exists today and what does not:
+Every stage above is built, together with the web app (`frontend/`, `docs/web.md`). `POST /ask`
+returns `503 not_ready` only while the evidence store is empty (before `make ingest-from-snapshot`),
+and `/api/v1/ready` says why.
 
-| Stage | State |
+| Stage | Where |
 |---|---|
-| Parsing, dating, typing, audience, quarantine, duplicates | built |
-| Claims, change events, entities, fact states, source-quality report | built |
-| Hybrid retrieval, readiness, retrieval evaluation | built |
-| API, errors, auth, throttle, logging, inspection routes | built |
-| Evaluation harness, calibration, run comparison | built |
-| Input guard, query analysis, evidence pack, decision policy | not built |
-| Generation, validation, extractive composer, confidence | not built |
-
-Until the answering stages exist, `POST /ask` returns `503 not_ready` and `/api/v1/ready` says
-why.
+| Parsing, dating, typing, audience, quarantine, duplicates | `application/ingestion`, `application/understanding` |
+| Claims, change events, entities, fact states, source-quality report | `application/understanding` |
+| Hybrid retrieval, readiness, retrieval evaluation | `application/retrieval`, `bootstrap/retrieval.py` |
+| Input guard, query analysis, decision policy, choosing the answering fact | `application/answering/frame.py`, `policy.py` |
+| Evidence pack, generation, validation, extractive composer, history, confidence | `application/answering/` |
+| API, errors, auth, throttle, logging, inspection routes | `interfaces/api` |
+| Evaluation harness, calibration, run comparison, rescoring, fact audit | `evaluation/harness` |
 
 ## Where trust comes from
 

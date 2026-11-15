@@ -78,7 +78,9 @@ from the entity catalog. Retrieval recall is also not the same as answer quality
 only explained if both the stale and the current source are returned, which the "both" column
 measures.
 
-## Not done
+## After retrieval
 
-Conflict-aware evidence expansion (pulling every claim on a matched fact) and the evidence pack
-belong to the answering pipeline and are not described here.
+Retrieval only proposes passages. Evidence expansion (every version of the evidence behind each
+matched fact, so a stale page and the one that supersedes it are both seen), the choice of the fact
+that answers, and the evidence pack are part of answering: see the README's "Answering" section and
+ADR-016.

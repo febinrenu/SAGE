@@ -119,9 +119,9 @@ Before a run the harness prints the planned calls and tokens and refuses to star
 exceed the free-tier budget for the profile, unless `--force` is given. The budget figures are
 planning numbers; check the provider's current limits.
 
-## Not built yet
+## Not done
 
-Real calibration numbers and the no-evidence-graph ablation, which need the answering
-pipeline. The calibration code is built and tested on synthetic data only. The retrieval
-ablations (hybrid, BM25-only, dense-only, hybrid with rerank) run today; see
-`docs/retrieval.md` for the results.
+The no-evidence-graph ablation (answering with the fact layer switched off) has not been run.
+Calibration has been run on the committed results: the confidence signal predicts correctness only
+modestly on held-out rows, and the calibrated score's ECE is worse than the raw score's, a sign the
+calibrator overfits the small dev split (see each run's `calibration.md`).

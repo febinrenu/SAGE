@@ -162,12 +162,23 @@ when nothing relates; **clarify** when the answer depends on a condition the que
 one question, naming the options seen in the evidence, ADR-012); abstain and disclose both values when official
 pages disagree; otherwise answer.
 
+**Which fact answers** is chosen by relevance first: the fact covering most of what the question asks. How well
+attested a fact is decides only between facts that answer equally well, so a changelog-settled fee cannot
+displace the maximum amount someone asked about; ties go to the fact whose kind of value fits the question
+("how long" a duration, "how much" an amount). A plan or method the question names counts only alongside a topic
+word, and a renamed name that is also plain English ("business") counts only when written as a name. A question
+about the past ("before March 2025") is answered from the changelog timeline with the value in force then, not
+today's (ADR-016).
+
 **Only an answer reaches a model.** It sees settled facts and a pack with the resolved evidence first, may cite
 only passage ids in the pack, and is checked by a deterministic validator (ADR-008): every number must be in a
 cited passage, in a fact, in the question or be a sum or difference of two stated figures; a value from a page
 the facts call out of date, or one that lost when a fact was settled, may not be stated as current (numbers
 spelled as words count); no invented email address or link; no request for card data. One repair round, then an
-extractive composer answers from verbatim evidence and the response says `extractive-fallback`. A model cannot
+extractive composer answers from verbatim evidence and the response says `extractive-fallback`. That answer is
+complete rather than one fact: it adds the same thing described further (a fee and its minimum) or a fact naming
+the other part of a two-part question, leads a yes/no question with Yes or No when the stored value settles it,
+and quotes changelog entries with their dates. A model cannot
 overturn an answer that a settled fact supports, so the decision never depends on its mood.
 
 **Conversations (Checkpoint 5).** A reply that answers a clarifying question, or a short follow-up, is read with
