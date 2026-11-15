@@ -41,7 +41,7 @@ SQLite is the default. Set `DATABASE_URL` to a PostgreSQL URL to use PostgreSQL.
 on PostgreSQL 16: the database-backed tests (integration, API and security, 189 tests) pass,
 and loading the committed snapshot reproduces the same fact states and the same conflict counts
 as on SQLite. To run the tests against another database, set `SAGE_TEST_DATABASE_URL`; CI does
-this in its `postgres` job, which has not yet run on GitHub.
+this in its `postgres` job, which passes on GitHub on every push.
 
 ## Production settings
 
