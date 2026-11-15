@@ -46,6 +46,18 @@ function subscribePaused(onChange: () => void): () => void {
   return () => window.removeEventListener("sage-storage", handler);
 }
 
+/** Run `callback` once, on the visitor's first scroll, touch, click or key press. */
+function afterFirstInteraction(callback: () => void): () => void {
+  const events = ["scroll", "pointerdown", "touchstart", "keydown", "wheel"] as const;
+  const remove = () => events.forEach((name) => window.removeEventListener(name, onFirst));
+  function onFirst() {
+    remove();
+    callback();
+  }
+  events.forEach((name) => window.addEventListener(name, onFirst, { passive: true }));
+  return remove;
+}
+
 export function Landing({ data }: { data: LandingData }) {
   const motionAllowed = useMotionAllowed();
   const detected = useSyncExternalStore(() => () => {}, tierSnapshot, () => "static" as Tier);
@@ -68,23 +80,38 @@ export function Landing({ data }: { data: LandingData }) {
   useEffect(() => {
     if (tier === "static") return;
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
-    const handle = idle(() => setSceneReady(true));
-    return () => (window.cancelIdleCallback ?? window.clearTimeout)(handle as number);
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    let handle: number | null = null;
+    const load = () => {
+      handle ??= idle(() => setSceneReady(true)) as number;
+    };
+    // Phones and small devices keep the still poster until the visitor first scrolls or touches
+    // the page, so starting WebGL never competes with the first render on a slow CPU.
+    const stopWaiting = tier === "low" ? afterFirstInteraction(load) : (load(), () => {});
+    return () => {
+      stopWaiting();
+      if (handle !== null) cancelIdle(handle);
+    };
   }, [tier]);
 
   // Scroll orchestration (smooth scroll, chapter progress, reveals) arrives after first paint.
+  // On low-tier devices it waits for the first interaction; nothing on screen is hidden meanwhile.
   useEffect(() => {
     let stop: (() => void) | null = null;
     let cancelled = false;
-    void import("./stage/orchestra").then(({ startOrchestra }) => {
-      if (cancelled) return;
-      stop = startOrchestra({ paused, onChapter: setActive, progressBar: progressRef.current });
-    });
+    const start = () => {
+      void import("./stage/orchestra").then(({ startOrchestra }) => {
+        if (cancelled) return;
+        stop = startOrchestra({ paused, onChapter: setActive, progressBar: progressRef.current });
+      });
+    };
+    const stopWaiting = detected === "low" ? afterFirstInteraction(start) : (start(), () => {});
     return () => {
       cancelled = true;
+      stopWaiting();
       stop?.();
     };
-  }, [paused]);
+  }, [paused, detected]);
 
   // Pointer parallax on fine pointers only.
   useEffect(() => {

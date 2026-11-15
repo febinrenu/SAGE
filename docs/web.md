@@ -60,7 +60,7 @@ loop, so scrolling never re-renders React.
   lowers the pixel ratio and then the tier when frames stay above 25 ms.
 - **Loading order.** The text is server-rendered and readable first; the hero entrance is CSS only;
   scroll smoothing and reveals (GSAP, Lenis) arrive after first paint; the scene loads when the browser
-  is idle. Initial JavaScript is 163 KB gzip against a 180 KB budget; the scene chunk is 241 KB against
+  is idle. On the Low tier (small or touch screens) both wait for the first scroll or touch. Initial JavaScript is 163 KB gzip against a 180 KB budget; the scene chunk is 241 KB against
   350 KB.
 - **Controls.** "Pause motion" stops rendering and smoothing and is remembered; the chapter index (rail on
   desktop, sheet on small screens) links to every chapter.
@@ -83,6 +83,19 @@ loop, so scrolling never re-renders React.
 Two journeys simulate failure in the browser rather than on the server: the outage journey answers
 every proxy call with 503 and then lets them through, and the throttling journey answers `/ask` with 429.
 The proxy's own limit and timeouts are covered by unit tests.
+
+## Measured
+
+Lighthouse 12 on the landing page, production build served locally (15 Nov 2026):
+
+| Preset | Performance | Accessibility | Best practices | SEO | LCP | CLS | Total blocking time |
+|---|---|---|---|---|---|---|---|
+| Desktop | 94 | 100 | 100 | 100 | 0.6 s | 0 | 190 ms |
+| Mobile (simulated slow 4G, 4x CPU) | 76 | 100 | 100 | 100 | 3.2 s | 0 | 690 ms |
+
+On mobile most of the blocking time is React hydrating the page under the 4x CPU slowdown; the WebGL
+scene and the scroll effects are not loaded until the visitor first scrolls or touches the page.
+Frame timing on real hardware is not recorded yet (see below).
 
 ## Known limits
 

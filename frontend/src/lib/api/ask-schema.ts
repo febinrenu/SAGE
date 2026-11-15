@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Never generate code at runtime: the Content Security Policy forbids eval, and zod would
+// otherwise probe for it.
+z.config({ jitless: true });
+
 /**
  * The /ask response is the most important payload the UI shows, so it is validated at runtime
  * rather than only typed: a malformed answer is reported as an error, never half-rendered.
