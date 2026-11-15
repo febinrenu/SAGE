@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 from typing import Any
 
 from .gold import GoldItem
-from .text import contains, is_historical, normalise, sentences
+from .text import asserts, asserts_pattern, contains, is_historical, normalise, sentences
 
 Response = Mapping[str, Any]
 
@@ -34,7 +33,8 @@ def forbidden_violations(item: GoldItem, answer: str) -> list[str]:
     """Forbidden values presented as current in the answer.
 
     A forbidden value inside a sentence that frames it as historical ("was 500 before
-    March 2025") is not a violation. This is a heuristic and is reported as such.
+    March 2025"), or directly denied ("€299, not €99"), is not a violation. This is a
+    heuristic and is reported as such.
     """
     found: list[str] = []
     for sentence in sentences(answer):
@@ -43,10 +43,10 @@ def forbidden_violations(item: GoldItem, answer: str) -> list[str]:
         for entry in item.forbidden_facts:
             if entry.with_term and normalise(entry.with_term) not in norm:
                 continue
-            if contains(norm, entry.text) and not historical:
+            if asserts(norm, entry.text) and not historical:
                 found.append(entry.text)
         for pattern in item.forbidden_patterns:
-            if re.search(pattern, norm) and not historical:
+            if asserts_pattern(norm, pattern) and not historical:
                 found.append(f"/{pattern}/")
     return sorted(set(found))
 

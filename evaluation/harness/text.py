@@ -62,6 +62,31 @@ def contains(haystack: str, needle: str) -> bool:
     return re.search(pattern, haystack) is not None
 
 
+_NEGATOR = re.compile(r"\b(?:not|never|nor|\w+n't|rather than|instead of)\b")
+# How far before a value a negation can sit and still apply to it ("is not €99", "does not cost
+# €99"). Kept short so a negation elsewhere in the sentence does not excuse the value.
+_NEGATION_REACH = 3
+
+
+def _negated_at(haystack: str, start: int) -> bool:
+    words = re.findall(r"[^\s,;:]+", haystack[:start])[-_NEGATION_REACH:]
+    return _NEGATOR.search(" ".join(words)) is not None
+
+
+def asserts(haystack: str, needle: str) -> bool:
+    """Whether normalised text states ``needle`` rather than only denying it.
+
+    "Costs €299, not €99" and "not all plans include X" mention the value to rule it out. Any
+    occurrence without a negation in the few words before it counts as stating it.
+    """
+    pattern = r"(?<![\w.])" + re.escape(normalise(needle)) + r"(?!\w|\.\d)"
+    return any(not _negated_at(haystack, m.start()) for m in re.finditer(pattern, haystack))
+
+
+def asserts_pattern(haystack: str, pattern: str) -> bool:
+    return any(not _negated_at(haystack, m.start()) for m in re.finditer(pattern, haystack))
+
+
 def sentences(text: str) -> list[str]:
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9€\"'(])|\n+|;", text)
     return [p.strip() for p in parts if p.strip()]

@@ -60,6 +60,25 @@ def test_stale_value_as_current_is_a_violation_but_history_is_not() -> None:
     assert forbidden_violations(gold, "The limit was 500 before March 2025. It is now 1,000.") == []
 
 
+def test_a_value_mentioned_only_to_deny_it_is_not_a_violation() -> None:
+    gold = item(forbidden_facts=["€99", "all plans include free gizmos"])
+    assert forbidden_violations(gold, "The plan costs €299 per month, not €99.") == []
+    assert forbidden_violations(gold, "It does not cost €99.") == []
+    assert forbidden_violations(gold, "There is a fee, so not all plans include free gizmos.") == []
+    # A negation further back, or after the value, does not excuse it.
+    assert forbidden_violations(gold, "It is not true that, as listed, the plan costs €99.") == [
+        "€99"
+    ]
+    assert forbidden_violations(gold, "It costs €99, not €299.") == ["€99"]
+    assert forbidden_violations(gold, "No, the price is €99.") == ["€99"]
+
+
+def test_a_denied_pattern_is_not_a_violation() -> None:
+    gold = item(forbidden_patterns=[r"v?\d+\.\d+\.\d+"])
+    assert not forbidden_violations(gold, "It is not 2.4.1; no version is stated.")
+    assert forbidden_violations(gold, "It is 2.4.1, not 2.5.0.")
+
+
 def test_forbidden_with_term_only_applies_to_the_same_sentence() -> None:
     gold = item(forbidden_facts=[{"text": "180 days", "with": "klarna"}])
     assert forbidden_violations(gold, "Cards get 180 days. Klarna is not documented.") == []

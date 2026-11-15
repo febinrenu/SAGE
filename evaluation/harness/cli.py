@@ -345,7 +345,7 @@ def cmd_rescore(args: argparse.Namespace) -> int:
         "git_sha": git_sha(REPO),
         "rows_whose_correctness_changed": changed,
         "ids_not_in_datasets": missing,
-        "note": "responses are unchanged; only the gold labels they were scored against changed",
+        "note": "responses are unchanged; only the gold labels or the scorer changed",
     }
     write_outputs(args.run_dir, rescored, config)
     print(f"Rescored {len(rows)} rows; correctness changed on {changed}.")
