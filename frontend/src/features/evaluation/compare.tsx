@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import { PageBody, PageHeader, Section } from "@/components/shell/page";
 import { Badge, Mono, StatusBadge } from "@/components/ui/badges";
-import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { EmptyState, ErrorState, ScrollRegion, Skeleton } from "@/components/ui/states";
 import { useEvaluationResponses, useEvaluations } from "@/lib/api/queries";
 import { cn } from "@/lib/cn";
 import { asRows, asSummary, METRICS } from "@/lib/evaluation";
@@ -110,7 +110,7 @@ export function CompareView() {
       </div>
 
       <Section title="Metrics">
-        <div className="overflow-x-auto rounded-l border border-line">
+        <ScrollRegion label="Questions whose outcome changed" className="rounded-l border border-line">
           <table className="w-full min-w-[620px] text-body-s">
             <thead className="text-left text-muted">
               <tr>
@@ -139,7 +139,7 @@ export function CompareView() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </Section>
 
       <Section title={`Questions that differ (${changed.length})`} description="Outcome or correctness changed between the two runs.">

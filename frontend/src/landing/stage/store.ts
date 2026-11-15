@@ -32,6 +32,8 @@ export function initialTier(): Tier {
   const small = window.matchMedia("(max-width: 767px)").matches;
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   if (small || coarse || memory <= 2 || cores <= 2) return "low";
+  // Capable desktops start with every plate; the frame budget steps down if frames run slow.
+  if (memory >= 8 && cores >= 8) return "high";
   return "medium";
 }
 

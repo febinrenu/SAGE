@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle, Key, XCircle } from "@phosphor-icons/react";
 
 import { PageBody, PageHeader, Section } from "@/components/shell/page";
 import { Badge, Mono } from "@/components/ui/badges";
-import { ErrorState, Skeleton } from "@/components/ui/states";
+import { ErrorState, ScrollRegion, Skeleton } from "@/components/ui/states";
 import { useModels, useModelStatus } from "@/lib/api/queries";
 import { cn } from "@/lib/cn";
 import { ms, number } from "@/lib/format";
@@ -120,7 +120,7 @@ export function ModelsView() {
         {status.data && status.data.recent.models.length === 0 ? (
           <p className="text-body text-muted">No questions have been answered through the API yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-l border border-line">
+          <ScrollRegion label="Recent model outcomes" className="rounded-l border border-line">
             <table className="w-full min-w-[560px] text-body-s">
               <thead className="text-left text-muted">
                 <tr>
@@ -151,7 +151,7 @@ export function ModelsView() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         )}
       </Section>
     </PageBody>

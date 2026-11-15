@@ -9,7 +9,7 @@ import { PageBody, PageHeader, Section } from "@/components/shell/page";
 import { Badge, Mono, StatusBadge } from "@/components/ui/badges";
 import { buttonClass } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
-import { ErrorState, Skeleton, UnavailableMetric } from "@/components/ui/states";
+import { ErrorState, ScrollRegion, Skeleton, UnavailableMetric } from "@/components/ui/states";
 import { MetricTile } from "@/components/viz/metrics";
 import { useEvaluation, useReport } from "@/lib/api/queries";
 import { cn } from "@/lib/cn";
@@ -30,7 +30,8 @@ function Breakdown({ title, groups }: { title: string; groups: Record<string, Me
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-body font-medium">{title}</h3>
-      <table className="w-full text-body-s">
+      <ScrollRegion label={title}>
+      <table className="w-full min-w-[420px] text-body-s">
         <thead>
           <tr className="text-left text-muted">
             <th className="py-1.5 font-normal">Group</th>
@@ -47,7 +48,7 @@ function Breakdown({ title, groups }: { title: string; groups: Record<string, Me
               {(["status_accuracy", "answer_correctness"] as const).map((k) => (
                 <td key={k} className="py-2 pr-3">
                   <span className="flex items-center gap-2">
-                    <span className="relative h-1.5 w-16 overflow-hidden rounded-pill" aria-hidden>
+                    <span className="relative h-1.5 w-12 shrink-0 overflow-hidden rounded-pill bg-surface-sunken" aria-hidden>
                       <span className="absolute inset-y-0 left-0 rounded-pill bg-ink" style={{ width: `${(m[k] ?? 0) * 100}%` }} />
                     </span>
                     <span className="font-mono tabular">{percent(m[k])}</span>
@@ -58,6 +59,7 @@ function Breakdown({ title, groups }: { title: string; groups: Record<string, Me
           ))}
         </tbody>
       </table>
+      </ScrollRegion>
     </div>
   );
 }
@@ -154,7 +156,7 @@ export function RunDetailView({ runId }: { runId: string }) {
         {metrics.rows ?? 0} scored rows, {metrics.errors ?? 0} failed calls.
       </p>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-3">
+      <div className="mt-10 grid gap-10 lg:grid-cols-2 2xl:grid-cols-3">
         <Breakdown title="By level" groups={summary.by_level} />
         <Breakdown title="By split" groups={summary.by_split} />
         <Breakdown title="By model" groups={summary.by_model} />

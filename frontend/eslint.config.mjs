@@ -39,6 +39,11 @@ const eslintConfig = defineConfig([
     files: ["src/landing/scene/**"],
     rules: { "react-hooks/immutability": "off" },
   },
+  {
+    // Playwright fixtures receive a callback named `use`; it is not a React hook.
+    files: ["tests/e2e/**"],
+    rules: { "react-hooks/rules-of-hooks": "off" },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "coverage/**", "playwright-report/**", "test-results/**"]),
 ]);
 

@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import * as RadixTooltip from "@radix-ui/react-tooltip";
 import { X } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -23,11 +23,22 @@ export function Drawer({
   children: ReactNode;
   wide?: boolean;
 }) {
+  // Opened from state rather than a Trigger, so remember what had focus and return to it.
+  const returnTo = useRef<HTMLElement | null>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-[rgb(13_14_14/0.28)] backdrop-blur-[2px] data-[state=open]:animate-[fade-in_160ms_ease-out]" />
         <Dialog.Content
+          onOpenAutoFocus={() => {
+            returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (returnTo.current?.isConnected) {
+              event.preventDefault();
+              returnTo.current.focus();
+            }
+          }}
           className={cn(
             "fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-line bg-surface-raised shadow-float outline-none",
             "data-[state=open]:animate-[slide-in_240ms_cubic-bezier(0.16,1,0.3,1)]",

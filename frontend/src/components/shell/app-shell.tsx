@@ -119,6 +119,8 @@ function subscribeSidebar(onChange: () => void): () => void {
   return () => window.removeEventListener("sage-storage", handler);
 }
 
+const GROUPING_SEGMENTS = new Set(["facts", "questions"]);
+
 function crumbs(pathname: string): { label: string; href: string }[] {
   const parts = pathname.split("/").filter(Boolean).slice(1);
   const trail: { label: string; href: string }[] = [
@@ -127,6 +129,8 @@ function crumbs(pathname: string): { label: string; href: string }[] {
   let href = "/app";
   for (const part of parts) {
     href += `/${part}`;
+    // Path segments that only group detail pages have no page of their own: no crumb.
+    if (GROUPING_SEGMENTS.has(part)) continue;
     const nav = NAV.flatMap((n) => [n, ...(n.children ?? [])]).find(
       (n) => n.href === href,
     );

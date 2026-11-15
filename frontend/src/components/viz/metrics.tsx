@@ -123,7 +123,7 @@ export function StackedBar({
             <span aria-hidden className={cn("size-2.5 shrink-0 rounded-xs", SEGMENT_TONES[i % SEGMENT_TONES.length])} />
             <span className="flex-1 truncate">{part.label}</span>
             <span className="font-mono text-mono-s tabular text-muted">
-              {formatNumber(part.value)} <span className="text-muted/70">({Math.round((part.value / total) * 100)}%)</span>
+              {formatNumber(part.value)} <span className="text-muted">({Math.round((part.value / total) * 100)}%)</span>
             </span>
           </li>
         ))}

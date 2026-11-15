@@ -20,7 +20,8 @@ export function startOrchestra({ paused, onChapter, progressBar }: Options): () 
   let lenis: Lenis | null = null;
   let tick: ((time: number) => void) | null = null;
   if (!paused) {
-    lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.11 });
+    // anchors: chapter links glide to their section instead of jumping past the smooth scroller.
+    lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.11, anchors: true });
     lenis.on("scroll", ScrollTrigger.update);
     tick = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(tick);

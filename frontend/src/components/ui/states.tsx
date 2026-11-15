@@ -112,3 +112,15 @@ export function NotReadyState({
 export function UnavailableMetric({ label = "Not measured" }: { label?: string }) {
   return <span className="text-body-s text-muted italic">{label}</span>;
 }
+
+/**
+ * A horizontally scrollable region for wide tables: keyboard users can focus it and scroll,
+ * and screen readers hear what it holds.
+ */
+export function ScrollRegion({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <div role="region" aria-label={label} tabIndex={0} className={cn("min-w-0 overflow-x-auto", className)}>
+      {children}
+    </div>
+  );
+}

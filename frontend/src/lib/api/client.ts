@@ -9,10 +9,13 @@ import type { paths } from "./schema";
  * server-held key. The browser never sees a key.
  */
 const throughProxy: Middleware = {
-  onRequest({ request }) {
+  async onRequest({ request }) {
     const url = new URL(request.url);
     url.pathname = url.pathname.replace(/^\/(api\/v1\/|)/, "/api/sage/").replace(/\/+$/, "");
-    return new Request(url, request);
+    // Copy the body as text: re-wrapping the request would turn it into a streamed upload,
+    // which browsers only send over HTTP/2.
+    const body = request.method === "GET" || request.method === "HEAD" ? undefined : await request.text();
+    return new Request(url, { method: request.method, headers: request.headers, body, signal: request.signal });
   },
 };
 

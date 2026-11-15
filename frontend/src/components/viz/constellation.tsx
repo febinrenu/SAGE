@@ -45,6 +45,26 @@ const ROLE_STYLE: Record<Role, { fill: string; stroke: string; label: string; da
   conflicting: { fill: "var(--amber)", stroke: "var(--ink)", label: "disputed" },
 };
 
+/** Break a value into at most `lines` lines of about `width` characters, on word boundaries. */
+function wrap(text: string, width: number, lines: number): string[] {
+  const out: string[] = [];
+  let current = "";
+  for (const word of text.split(/\s+/)) {
+    if (current && (current + " " + word).length > width) {
+      out.push(current);
+      current = word;
+    } else {
+      current = current ? `${current} ${word}` : word;
+    }
+  }
+  if (current) out.push(current);
+  if (out.length > lines) {
+    out.length = lines;
+    out[lines - 1] = `${short(out[lines - 1]!, width - 1)}...`.replace("......", "...");
+  }
+  return out.map((line) => short(line, width + 2));
+}
+
 function short(text: string, max = 16): string {
   return text.length > max ? `${text.slice(0, max - 1)}...` : text;
 }
@@ -138,14 +158,17 @@ export function FactConstellation({
         ))}
 
         {/* The fact */}
-        <circle cx={CX} cy={CY} r={70} fill="url(#fact-glow)" />
-        <circle cx={CX} cy={CY} r={40} fill="var(--ink)" />
-        <text x={CX} y={CY - 4} textAnchor="middle" className="fill-[var(--paper)] text-[11px]">
+        <circle cx={CX} cy={CY} r={78} fill="url(#fact-glow)" />
+        <circle cx={CX} cy={CY} r={50} fill="var(--ink)" />
+        <title>{`Current value: ${currentValue}`}</title>
+        <text x={CX} y={CY - 14} textAnchor="middle" className="fill-[var(--paper)] text-[10px] opacity-70">
           current
         </text>
-        <text x={CX} y={CY + 12} textAnchor="middle" className="fill-[var(--paper)] text-[13px] font-medium">
-          {short(currentValue, 14)}
-        </text>
+        {wrap(currentValue, 11, 2).map((line, i) => (
+          <text key={i} x={CX} y={CY + 4 + i * 15} textAnchor="middle" className="fill-[var(--paper)] text-[12.5px] font-medium">
+            {line}
+          </text>
+        ))}
 
         {/* Claims */}
         {nodes.map((node) => {

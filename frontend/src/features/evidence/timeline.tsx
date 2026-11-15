@@ -122,7 +122,7 @@ export function TimelineView() {
         <div className="flex flex-col gap-8">
           {[...byYear.entries()].map(([year, list]) => (
             <div key={year} className="grid gap-4 md:grid-cols-[96px_1fr]">
-              <p className="text-display-l leading-none text-muted/60 md:sticky md:top-24 md:self-start">{year}</p>
+              <p className="text-display-l leading-none text-muted md:sticky md:top-24 md:self-start">{year}</p>
               <ol className="relative flex flex-col gap-3 before:absolute before:left-[12px] before:top-2 before:bottom-2 before:w-px before:bg-line-strong">
                 {list.map((event) => (
                   <EventCard key={event.event_id} event={event} onOpen={setPassage} />

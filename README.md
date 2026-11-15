@@ -42,6 +42,18 @@ every model call is cached, so reruns make none.
 Other targets: `make check` (lint, strict types, layer contracts, tests with a coverage floor), `make eval`,
 `make verify-kb` (the knowledge base is byte-identical to what was supplied).
 
+### The whole stack in Docker (web app and API, no key)
+
+```bash
+docker compose up --build   # web app http://localhost:3000, API http://localhost:8000
+```
+
+The API container rebuilds the evidence store from the snapshot on first start (a few minutes) and the web app
+waits for it to be healthy. `docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build` runs
+production settings: it requires `SECRET_KEY`, `SAGE_API_KEYS` and `SAGE_WEB_API_KEY`, and publishes only the
+web port. To run the web app without Docker: `make web-setup`, then `make web-dev` with the API running
+(`frontend/README.md`).
+
 ## How it works
 
 ```
@@ -149,6 +161,29 @@ cited pages, whether the answer fell back). The evaluation harness fits a calibr
 judges it on held-out ones; whether it predicts correctness is a measured result in `docs/evaluation.md`, not
 something claimed here.
 
+## Web app
+
+`frontend/` is a Next.js app with two halves. The **landing page** explains, in ten scroll chapters over a
+real-time WebGL scene of document "plates" (frosted when superseded, split when they disagree, lit when they are
+evidence), how Sage decides; its numbers come from the API and the latest committed evaluation, its citation
+example is a real answer that run scored correct, and it ends with a live demo. The **workspace** is where the
+system can be used and inspected: the assistant (inline numbered citations that open the exact passage, conflicts
+with both sides, clarifying options that continue the conversation, model, latency, confidence and the reasoning
+and stage timings behind each answer), documents and source quality, facts with a constellation of their claims
+and changelog events, conflicts, the change timeline, learned reliability, evaluation runs down to every run of a
+single question with calibration and retrieval, model status, safety, history and settings.
+
+The browser talks only to the web server, which forwards an allow-list of routes to the API and adds the key, so
+no key reaches the browser (ADR-013). Nothing about the knowledge base is written into the web app; a test checks.
+Every route is checked in a real browser at six widths for overflow, console errors and accessibility, and ten
+journeys run against the real API (`docs/web.md`, ADR-014, ADR-015).
+
+| Landing | Assistant |
+|---|---|
+| ![Landing page](docs/media/landing.jpg) | ![An answer with citations](docs/media/assistant.jpg) |
+| **A fact and its claims** | **An evaluation run** |
+| ![Fact detail](docs/media/fact.jpg) | ![Evaluation run](docs/media/evaluation.jpg) |
+
 ## Security
 
 Every byte of a document and of a user message is data, never an instruction. Injected spans are quarantined at
@@ -183,7 +218,8 @@ Layered core in a thin Django shell, enforced by import contracts (ADR-001): `do
 judging logic), `application` (ingestion, understanding, retrieval, answering), `infrastructure` (adapters:
 parsers, persistence, indexes, providers), `interfaces` (REST), `bootstrap` (composition root and commands).
 SQLite by default, PostgreSQL through `DATABASE_URL` (ADR-002). The evaluation harness lives in `evaluation/`
-and the application never imports it. All twelve decisions are in `docs/decisions/`.
+and the application never imports it. The web app in `frontend/` is described in `docs/web.md`. All fifteen
+decisions are in `docs/decisions/`.
 
 ## Testing and quality
 
@@ -199,6 +235,25 @@ detection, injection and internal leakage, consistency and latency per stage. Qu
 (used to tune) and `test` (never tuned on); expected-to-fail questions are included with a written reason.
 Every question and run is written out with its answer, citations, status, latency and model. Methodology,
 commands and the committed result folders are in `docs/evaluation.md` and ADR-011.
+
+Two runs are committed, both with the answering code frozen at one commit, all 95 questions (50 dev, 45 test),
+three runs each, answer caching off:
+
+| Run | Right outcome | Correct | Citation precision | Citation support | Over-refusal | Abstain recall | Conflicts disclosed | Internal leaks | Same outcome every run | p50 / p95 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Extractive (no key) | 95.8% | 66.3% | 78.2% | 72.4% | 2.0% | 100% | 68.2% | 0% | 100% | 8 ms / 23 ms |
+| Hosted (Groq, falling back to NVIDIA, then extractive) | 96.8% | 75.1% | 83.0% | 81.6% | 2.0% | 100% | 68.2% | 0% | 98.9% | 1.3 s / 21.2 s |
+
+On the held-out test split the hosted run gets 93.3% of outcomes right and 71.1% of answers correct (dev: 100%
+and 78.7%). The hosted run's answers came from four sources as free-tier quotas ran out (Groq, NVIDIA, the
+extractive composer, and deterministic rule-based refusals and clarifications), each recorded per row; NVIDIA's
+answers were correct 89% of the time, Groq's 63% and the extractive composer's 51%. Questions the system gets
+wrong are listed in each run's `report.md` with the reason (31 for the hosted run, 3 of them expected to fail).
+Known weak spots: conflict disclosure (68%), and the single rename question reports a conflict it should not
+(the spurious-conflict rate is computed over that one question). Confidence predicts correctness only modestly
+on the test split (AUROC 0.69, ECE 0.18; `calibration.md`), so the UI labels it as a guide, not a probability.
+Retrieval alone finds a required passage for 94.8% of questions in the top 12 (`retrieval_report.md`).
+`evaluation/results/comparison.md` sets the two runs side by side.
 
 ## Known limitations
 

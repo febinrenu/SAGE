@@ -124,10 +124,11 @@ export function SettingsView() {
           {status.data?.per_request_selection && profiles.length > 0 && (
             <div className="grid gap-3 py-5 md:grid-cols-[1fr_auto] md:items-center">
               <div>
-                <p className="text-body font-medium">Default model profile</p>
+                <p id="default-profile" className="text-body font-medium">Default model profile</p>
                 <p className="text-body-s text-muted">Which profile words your answers. The decision itself never depends on it.</p>
               </div>
               <select
+                aria-labelledby="default-profile"
                 value={prefs.profile ?? ""}
                 onChange={(e) => update({ profile: e.target.value || null })}
                 className="h-10 rounded-pill border border-line-strong bg-surface-raised px-3 text-body"

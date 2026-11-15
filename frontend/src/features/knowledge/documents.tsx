@@ -17,7 +17,7 @@ import { useMemo, useRef, useState } from "react";
 import { PageBody, PageHeader } from "@/components/shell/page";
 import { Badge, Mono } from "@/components/ui/badges";
 import { buttonClass } from "@/components/ui/button";
-import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { EmptyState, ErrorState, ScrollRegion, Skeleton } from "@/components/ui/states";
 import { betaSummary, ReliabilityGlyph, StalenessBar } from "@/components/viz/reliability";
 import { useDocuments, useOverview, type DocumentFilters } from "@/lib/api/queries";
 import type { DocumentSummary } from "@/lib/api/types";
@@ -212,9 +212,10 @@ export function DocumentsView() {
         </span>
       </div>
 
-      <div className="mt-5 overflow-x-auto rounded-l border border-line bg-surface-raised/60">
-        <div className="min-w-[1000px]">
-          <div role="row" className={cn(GRID, "border-b border-line px-5 py-3 text-body-s text-muted")}>
+      <ScrollRegion label="Documents table" className="mt-5 rounded-l border border-line bg-surface-raised/60">
+        <div className="min-w-[1000px]" role="table" aria-label="Documents" aria-rowcount={rows.length + 1}>
+          <div role="rowgroup">
+          <div role="row" aria-rowindex={1} className={cn(GRID, "border-b border-line px-5 py-3 text-body-s text-muted")}>
             {table.getHeaderGroups()[0]!.headers.map((header) => {
               const sorted = header.column.getIsSorted();
               return (
@@ -233,6 +234,7 @@ export function DocumentsView() {
               );
             })}
           </div>
+          </div>
           {documents.isPending && (
             <div className="flex flex-col gap-2 p-5">
               {Array.from({ length: 8 }, (_, i) => (
@@ -247,13 +249,14 @@ export function DocumentsView() {
             </EmptyState>
           )}
           <div ref={scrollRef} className="max-h-[calc(100dvh-320px)] min-h-[320px] overflow-y-auto" role="rowgroup">
-            <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
+            <div role="presentation" style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
               {virtualizer.getVirtualItems().map((item) => {
                 const row = rows[item.index]!;
                 return (
                   <div
                     key={row.id}
                     role="row"
+                    aria-rowindex={item.index + 2}
                     className={cn(
                       GRID,
                       "absolute inset-x-0 items-center border-b border-line px-5 transition-colors hover:bg-surface-sunken/60",
@@ -272,7 +275,7 @@ export function DocumentsView() {
             </div>
           </div>
         </div>
-      </div>
+      </ScrollRegion>
     </PageBody>
   );
 }

@@ -61,6 +61,23 @@ Every run of 13 to 19 digits (with optional spaces or dashes) is treated as a po
 number and removed, whether or not it passes a Luhn check. Some long identifiers will be
 over-redacted in logs. That is the intended trade.
 
+## The web app
+
+- The browser talks only to its own origin. The web server forwards an allow-list of API routes and adds
+  the bearer key, which never reaches a browser bundle (ADR-013). In the production Compose file the API
+  is not published at all; only the web port is.
+- The proxy rejects path traversal and unknown routes, caps request bodies at 16 KiB, drops the
+  browser's cookies and authorization headers, times out upstream calls, and limits questions per
+  visitor. The visitor address comes from a forwarding header only when one is configured as trusted.
+- Responses carry a Content Security Policy (scripts, styles, connections, fonts and images from the
+  same origin only; no frames, objects or form posts elsewhere), `X-Frame-Options: DENY`, `nosniff`, a
+  strict referrer policy and a restrictive permissions policy. Inline scripts and styles are allowed
+  because the framework streams inline payloads; see `docs/web.md`.
+- Markdown from the API (evaluation reports) is rendered without raw HTML and sanitised; passages and
+  answers are rendered as text. Quarantined spans are shown as a notice with the detector's reason,
+  never their text. Unit tests cover script tags, event handlers and `javascript:` links.
+- There are no accounts and no route lists conversations; conversation ids are random UUIDs (ADR-015).
+
 ## Known limits
 
 - The throttle is per process, not shared between workers.

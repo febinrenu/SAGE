@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { PageBody, PageHeader } from "@/components/shell/page";
 import { Badge, Mono } from "@/components/ui/badges";
-import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { EmptyState, ErrorState, ScrollRegion, Skeleton } from "@/components/ui/states";
 import { useRetrieval } from "@/lib/api/queries";
 import { humanize, ms, percent, runLabel } from "@/lib/format";
 
@@ -52,7 +52,7 @@ export function RetrievalView({ runId }: { runId: string }) {
         </EmptyState>
       )}
       {ablations.length > 0 && (
-        <div className="mt-8 overflow-x-auto rounded-l border border-line">
+        <ScrollRegion label="Retrieval recall by ablation" className="mt-8 rounded-l border border-line">
           <table className="w-full min-w-[820px] text-body-s">
             <thead className="text-left text-muted">
               <tr>
@@ -86,7 +86,7 @@ export function RetrievalView({ runId }: { runId: string }) {
               Missed by the full configuration: {ablations[0]![1].misses.map((m) => <Mono key={m} className="mr-2 text-text">{m}</Mono>)}
             </p>
           )}
-        </div>
+        </ScrollRegion>
       )}
     </PageBody>
   );
