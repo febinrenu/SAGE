@@ -83,6 +83,23 @@ class AnswerQuestion:
         self._kb: Knowledge | None = None
         self._lock = threading.Lock()
 
+    def with_knowledge(self, knowledge: Callable[[], Knowledge]) -> AnswerQuestion:
+        """The same pipeline (retriever, model, settings) over different knowledge.
+
+        Used to measure what the fact layer contributes: the evaluation answers again with the
+        claims, timeline and source judgement taken away and everything else unchanged.
+        """
+        return AnswerQuestion(
+            knowledge=knowledge,
+            retriever=self._retriever,
+            generator=self._generator,
+            candidate_k=self._candidate_k,
+            pack_max_passages=self._pack_max,
+            generator_for=self._generator_for,
+            profiles=self._profiles,
+            allow_profile_override=self._allow_override,
+        )
+
     def knowledge(self) -> Knowledge:
         """The knowledge answers are drawn from (loaded once, shared with the inspection views)."""
         return self._knowledge()

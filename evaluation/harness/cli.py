@@ -12,10 +12,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from sage.application.answering.knowledge import Knowledge
+from sage.application.answering.orchestrator import AnswerQuestion
 from sage.application.ports import QuestionAnswerer, Retriever
 
 from . import budget, calibration, compare
-from .ablations import AnswererFactory, configuration
+from .ablations import RETRIEVAL_ONLY, AnswererFactory, configuration, without_evidence_graph
 from .fact_audit import audit, load_snapshot
 from .fact_audit import render as render_audit
 from .gold import load_datasets
@@ -51,7 +53,27 @@ def default_answerer_factory(config: Mapping[str, Any]) -> QuestionAnswerer:
             "The answering pipeline is not wired into the container yet. "
             "Use --http against a running server, or --answerer-factory module:function."
         )
-    return container.answerer
+    if config.get("evidence_graph", True):
+        return container.answerer
+    # Answer again with the fact layer taken away; built once, from the same stored evidence.
+    full = container.answerer
+    if not isinstance(full, AnswerQuestion):
+        raise SystemExit("The no-evidence-graph ablation needs the in-process answering pipeline.")
+    resolution = container.config.resolution
+    stripped: list[Knowledge] = []
+
+    def knowledge() -> Knowledge:
+        if not stripped:
+            stripped.append(
+                without_evidence_graph(
+                    full.knowledge(),
+                    tau_margin=resolution.tau_margin,
+                    half_life_days=resolution.recency_half_life_days,
+                )
+            )
+        return stripped[0]
+
+    return full.with_knowledge(knowledge)
 
 
 def load_factory(spec: str | None) -> AnswererFactory:
@@ -224,6 +246,11 @@ def _make_target(args: argparse.Namespace) -> Target:
     # the requested profile must be set before that, or --profile would only label the run.
     os.environ["SAGE_ANSWER_LLM_PROFILE"] = args.profile
     os.environ["SAGE_LLM_PROFILE"] = args.profile
+    if args.ablation in RETRIEVAL_ONLY:
+        raise SystemExit(
+            f"--ablation {args.ablation} changes retrieval only; "
+            "measure it with the retrieval command."
+        )
     factory = load_factory(args.answerer_factory)
     ablation = configuration(args.ablation) if args.ablation else {}
     return InProcessTarget(factory(ablation))
