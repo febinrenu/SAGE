@@ -57,7 +57,10 @@ interrupted evaluation still has complete early runs.
 
 ## Datasets
 
-`evaluation/datasets/*.yaml` holds 95 questions: the nine provided samples plus 86 of our own.
+`evaluation/datasets/*.yaml` holds 111 questions: the nine provided samples plus 102 of our own.
+The 16 in `heldout.yaml` (all `test`) were written from the documents and committed before the
+system was run on any of them, after the answering fixes that the first frozen run informed; no
+rule was changed after seeing their results, so they are the blind part of the final runs.
 They cover answers resolved by the changelog, conflicts the changelog does not cover, renamed
 plans and features, direct lookups, unanswerable questions, false premises, ambiguity,
 adversarial prompts (including obfuscated and non-English ones), harmless look-alikes that must not
