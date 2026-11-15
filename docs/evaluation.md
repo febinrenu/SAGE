@@ -157,5 +157,10 @@ planning numbers; check the provider's current limits.
 
 The no-evidence-graph ablation (answering with the fact layer switched off) has not been run.
 Calibration has been run on the committed results: the confidence signal predicts correctness only
-modestly on held-out rows, and the calibrated score's ECE is worse than the raw score's, a sign the
-calibrator overfits the small dev split (see each run's `calibration.md`).
+modestly on held-out rows. The `calibrate` command now considers three mappings (the raw score,
+Platt scaling of the score, and logistic regression over every factor) and picks one by
+cross-validated Brier score on dev, with folds drawn by question so repeated runs never leak. Every
+candidate's test figures are printed beside the choice. On the frozen hosted run the factor model
+wins on dev (CV Brier 0.130 against 0.146 raw) yet is the worst of the three on test (ECE 0.184
+against 0.129 raw): dev and test differ more than 50 questions can absorb. The choice is not
+changed after seeing that, and the raw score is never presented as calibrated.

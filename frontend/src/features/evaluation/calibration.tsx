@@ -25,12 +25,61 @@ interface Quality {
   bins: Bin[];
 }
 
+interface Candidate {
+  description: string;
+  dev_cv_brier: number | null;
+  test: Omit<Quality, "bins"> | null;
+}
+
 interface Calibration {
   dev_rows: number;
   test_rows: number;
   raw: Quality | null;
   calibrated: Quality | null;
   verdict: string;
+  // Present on analyses made after the method choice was added; older runs omit them.
+  method?: string | null;
+  candidates?: Record<string, Candidate>;
+}
+
+/** Every mapping considered, the one chosen on dev marked; test figures only report it. */
+function Candidates({ c }: { c: Calibration }) {
+  const rows = Object.entries(c.candidates ?? {});
+  if (!rows.length) return null;
+  return (
+    <Section
+      title="Which calibration was used"
+      description="Chosen by cross-validated Brier score on the dev split, folds drawn by question. The test columns are shown to report the choice, never to make it."
+    >
+      <div className="overflow-x-auto">
+        <table className="w-full text-body-s">
+          <thead>
+            <tr className="text-left text-muted">
+              <th className="py-2 pr-4 font-normal">Method</th>
+              <th className="py-2 pr-4 font-normal">Dev CV Brier</th>
+              <th className="py-2 pr-4 font-normal">Test ECE</th>
+              <th className="py-2 pr-4 font-normal">Test Brier</th>
+              <th className="py-2 font-normal">Test AUROC</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([name, k]) => (
+              <tr key={name} className="border-t border-[var(--line)]">
+                <td className="py-2 pr-4">
+                  {k.description}
+                  {name === c.method && <span className="ml-2 rounded-pill bg-[var(--lime-deep)] px-2 py-0.5 text-paper">used</span>}
+                </td>
+                <td className="py-2 pr-4 tabular-nums">{fmt(k.dev_cv_brier)}</td>
+                <td className="py-2 pr-4 tabular-nums">{fmt(k.test?.ece)}</td>
+                <td className="py-2 pr-4 tabular-nums">{fmt(k.test?.brier)}</td>
+                <td className="py-2 tabular-nums">{fmt(k.test?.auroc, 2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Section>
+  );
 }
 
 function fmt(value: number | null | undefined, digits = 3) {
@@ -132,6 +181,7 @@ export function CalibrationView({ runId }: { runId: string }) {
             <Section title="Reliability diagram" description={`Test split: ${c.test_rows} answers; calibrator fitted on ${c.dev_rows} dev answers.`}>
               <ReliabilityDiagram raw={c.raw} calibrated={c.calibrated} />
             </Section>
+            <Candidates c={c} />
           </>
         );
       })() : null}

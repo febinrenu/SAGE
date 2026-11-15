@@ -164,3 +164,27 @@ def test_the_cli_writes_json_markdown_and_diagram(tmp_path: Path, capsys: Any) -
     assert "reliability.svg" in text
     assert "AUROC" in capsys.readouterr().out
     assert main(["calibrate", str(tmp_path / "nowhere")]) == 2
+
+
+def test_the_method_is_chosen_on_dev_and_every_candidate_is_reported() -> None:
+    dev = synthetic("dev", 200, seed=21)
+    test_a = synthetic("test", 100, seed=22)
+    test_b = [
+        dict(r, scores={"correct": not r["scores"]["correct"], "error": None}) for r in test_a
+    ]
+    first, second = cal.analyse([*dev, *test_a]), cal.analyse([*dev, *test_b])
+    assert first["method"] == second["method"]  # the test outcomes never decide it
+    assert set(first["candidates"]) == set(cal.METHODS)
+    assert all(c["dev_cv_brier"] is not None for c in first["candidates"].values())
+    assert all(c["test"]["rows"] == 100 for c in first["candidates"].values())
+    assert "chosen on dev" in first["verdict"]
+
+
+def test_cross_validation_keeps_a_question_on_one_side() -> None:
+    # Two runs of each question with opposite outcomes: a fold that split them would leak.
+    rows = []
+    for i in range(30):
+        rows.append({**row("dev", 0.9, True), "id": f"q{i}"})
+        rows.append({**row("dev", 0.9, i % 3 == 0), "id": f"q{i}"})
+    assert cal.cross_validated_brier(rows, "raw") is not None
+    assert cal.cross_validated_brier(rows[:6], "raw") is None  # too few questions to fold

@@ -74,16 +74,23 @@ def usable(rows: Sequence[Row]) -> list[Row]:
     return [r for r in rows if r.get("confidence") and not r["scores"].get("error")]
 
 
-def fit(rows: Sequence[Row], *, l2: float = 1.0, iterations: int = 200) -> Calibrator | None:
+def fit(
+    rows: Sequence[Row],
+    *,
+    l2: float = 1.0,
+    iterations: int = 200,
+    features: Sequence[str] | None = None,
+) -> Calibrator | None:
     """Fit a logistic calibrator. Returns None when there is too little signal to fit.
 
-    Needs enough rows and both outcomes present; otherwise any fit would be noise.
+    Needs enough rows and both outcomes present; otherwise any fit would be noise. With
+    ``features=("score",)`` it is Platt scaling of the raw score alone.
     """
     rows = usable(rows)
     y = np.array([1.0 if r["scores"]["correct"] else 0.0 for r in rows])
     if len(rows) < MIN_FIT_ROWS or y.min() == y.max():
         return None
-    features = feature_names(rows)
+    features = tuple(features) if features is not None else feature_names(rows)
     matrix = _matrix(rows, features)
     mean = matrix.mean(axis=0)
     scale = matrix.std(axis=0)
@@ -174,29 +181,93 @@ def _raw(rows: Sequence[Row]) -> NDArray[np.float64]:
     return np.array([float(r["confidence"]["score"]) for r in rows])
 
 
+# The candidate mappings from the pipeline's signal to a probability. Which one is used is decided
+# on the dev split alone, by cross-validation, so the test split still judges a choice it never saw.
+METHODS: dict[str, str] = {
+    "raw": "the raw score, unchanged",
+    "score": "Platt scaling of the raw score",
+    "factors": "logistic regression over the score and every reported factor",
+}
+CV_FOLDS = 5
+
+
+def _fit_method(method: str, rows: Sequence[Row]) -> Calibrator | None:
+    return fit(rows, features=("score",) if method == "score" else None)
+
+
+def cross_validated_brier(dev: Sequence[Row], method: str) -> float | None:
+    """Brier score of ``method`` on dev, each question predicted by a fit that never saw it.
+
+    Folds are drawn by question id, so repeated runs of one question never sit on both sides.
+    """
+    ids = sorted({str(r.get("id")) for r in dev})
+    if len(ids) < CV_FOLDS:
+        return None
+    predictions: list[NDArray[np.float64]] = []
+    outcomes: list[NDArray[np.float64]] = []
+    for k in range(CV_FOLDS):
+        held_ids = set(ids[k::CV_FOLDS])
+        held = [r for r in dev if str(r.get("id")) in held_ids]
+        train = [r for r in dev if str(r.get("id")) not in held_ids]
+        if method == "raw":
+            predictions.append(_raw(held))
+        else:
+            calibrator = _fit_method(method, train)
+            if calibrator is None:
+                return None
+            predictions.append(calibrator.predict(held))
+        outcomes.append(_outcomes(held))
+    return brier(np.concatenate(predictions), np.concatenate(outcomes))
+
+
 def analyse(rows: Sequence[Row]) -> dict[str, Any]:
-    """Fit on dev rows, report raw and calibrated quality on test rows."""
+    """Choose a calibration method on dev rows, report raw and calibrated quality on test rows."""
     dev = usable([r for r in rows if r["split"] == "dev"])
     test = usable([r for r in rows if r["split"] == "test"])
     result: dict[str, Any] = {
         "dev_rows": len(dev),
         "test_rows": len(test),
         "calibrator": None,
+        "method": None,
+        "candidates": {},
         "raw": None,
         "calibrated": None,
         "verdict": "",
     }
     if test:
         result["raw"] = evaluate(_raw(test), _outcomes(test))
-    calibrator = fit(dev)
-    if calibrator is None:
+    if fit(dev) is None:
         result["verdict"] = (
             "Not enough dev rows with both correct and incorrect outcomes to fit a calibrator."
         )
         return result
-    result["calibrator"] = calibrator.to_json()
+    scores = {m: cross_validated_brier(dev, m) for m in METHODS}
+    result["candidates"] = {
+        m: {
+            "description": METHODS[m],
+            "dev_cv_brier": scores[m],
+            "test": None,
+        }
+        for m in METHODS
+    }
+    viable = {m: s for m, s in scores.items() if s is not None}
+    # Ties go to the simpler method (dict order: raw, score, factors).
+    method = min(viable, key=lambda m: (round(viable[m], 4), list(METHODS).index(m)))
+    result["method"] = method
+    calibrators = {m: _fit_method(m, dev) for m in METHODS if m != "raw"}
+    chosen = calibrators.get(method)
+    result["calibrator"] = chosen.to_json() if chosen is not None else None
     if test:
-        result["calibrated"] = evaluate(calibrator.predict(test), _outcomes(test))
+        outcomes = _outcomes(test)
+        for m in METHODS:
+            c = calibrators.get(m)
+            p = _raw(test) if m == "raw" else (c.predict(test) if c is not None else None)
+            if p is not None:
+                result["candidates"][m]["test"] = {
+                    k: v for k, v in evaluate(p, outcomes).items() if k != "bins"
+                }
+        p = chosen.predict(test) if chosen is not None else _raw(test)
+        result["calibrated"] = evaluate(p, outcomes)
     result["verdict"] = verdict(result)
     return result
 
@@ -213,10 +284,12 @@ def verdict(result: Mapping[str, Any]) -> str:
         strength = "predicts correctness modestly"
     else:
         strength = "is a weak predictor of correctness and should not be relied on"
+    method = result.get("method")
+    using = f" Calibration used: {METHODS[method]}, chosen on dev." if method in METHODS else ""
     return (
         f"On {scored['rows']} held-out rows the confidence signal {strength} "
         f"(AUROC {auc:.2f}, ECE {scored['ece']:.3f}, Brier {scored['brier']:.3f}; "
-        f"base accuracy {scored['base_rate']:.0%})."
+        f"base accuracy {scored['base_rate']:.0%}).{using}"
     )
 
 
@@ -295,6 +368,23 @@ def render(result: Mapping[str, Any], diagram_name: str | None = None) -> str:
         "(0.5 is chance, 1.0 is perfect).",
         "",
     ]
+    candidates = result.get("candidates") or {}
+    if candidates:
+        lines += [
+            "Every method considered. The one used is chosen by its cross-validated Brier score "
+            "on dev (folds by question); the test columns are shown only to report it.",
+            "",
+            "| Method | Dev CV Brier | Test ECE | Test Brier | Test AUROC |",
+            "|---|---|---|---|---|",
+        ]
+        for name, c in candidates.items():
+            t = c.get("test") or {}
+            mark = " (used)" if name == result.get("method") else ""
+            lines.append(
+                f"| {c['description']}{mark} | {_fmt(c.get('dev_cv_brier'))} | "
+                f"{_fmt(t.get('ece'))} | {_fmt(t.get('brier'))} | {_fmt(t.get('auroc'), 2)} |"
+            )
+        lines.append("")
     if diagram_name:
         lines += [f"![Reliability diagram]({diagram_name})", ""]
     chosen = result.get("calibrated") or result.get("raw")
