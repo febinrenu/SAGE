@@ -343,8 +343,14 @@ def _fact_summary(fact: FactState) -> JsonObject:
 
 
 def _claims(ids: Any) -> list[JsonObject]:
-    """Claims by id, restricted to public documents."""
-    wanted = [i for i in (ids or []) if isinstance(i, int)]
+    """Claims by id, restricted to public documents.
+
+    Fact states store claim ids as strings (the domain's identifier type); integers from older
+    rows are accepted too. Anything else is ignored.
+    """
+    wanted = [
+        int(i) for i in (ids or []) if isinstance(i, int) or (isinstance(i, str) and i.isdigit())
+    ]
     claims = Claim.objects.filter(id__in=wanted, passage__document__audience=PUBLIC).select_related(
         "passage"
     )

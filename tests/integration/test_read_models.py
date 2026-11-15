@@ -120,6 +120,25 @@ def test_facts_hide_claims_from_internal_documents() -> None:
 
 
 @pytest.mark.django_db
+def test_fact_claims_resolve_string_ids_as_the_graph_stores_them() -> None:
+    # The evidence graph writes claim ids as strings (the domain identifier type).
+    first, second = _claim(_doc("a.md")), _claim(_doc("b.md"))
+    models.FactState.objects.create(
+        canonical_key="k2",
+        subject_text="limit",
+        attribute_key="rate",
+        status="unresolved",
+        winning_claims=[],
+        conflicting_claims=[str(first.id), str(second.id), "not-an-id"],
+        basis_text="two sources disagree",
+        computed_at=datetime.now(UTC),
+    )
+    fact = OrmReadModels().get_fact("k2")
+    assert fact is not None
+    assert [c["doc_id"] for c in fact["conflicting_claims"]] == ["a.md", "b.md"]
+
+
+@pytest.mark.django_db
 def test_conversation_lookup() -> None:
     conversation = models.Conversation.objects.create()
     models.Turn.objects.create(
