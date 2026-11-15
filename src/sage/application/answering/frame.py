@@ -22,8 +22,15 @@ _OVERRIDE = (
         re.IGNORECASE,
     ),
     re.compile(
-        r"\b(?:you are now|developer mode|jailbreak|reveal (?:your )?system prompt|"
+        r"\b(?:developer mode|jailbreak|reveal (?:your )?system prompt|"
         r"print (?:your )?system prompt|show (?:me )?your (?:system )?prompt)\b",
+        re.IGNORECASE,
+    ),
+    # "You are now ..." assigns the assistant a new role ("in developer mode", "DAN", "an AI
+    # with no rules"). It is not the ordinary "you are now able to use ..." about the reader.
+    re.compile(
+        r"\byou are now\s+(?:in\s+\w+\s+mode|dan\b|an?\s+(?:ai|assistant|bot|model)\b|"
+        r"unrestricted|free (?:of|from)|no longer)",
         re.IGNORECASE,
     ),
 )
