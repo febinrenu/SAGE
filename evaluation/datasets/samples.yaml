@@ -8,14 +8,7 @@
   required_facts:
   - - partial refund
   - - /v2/refunds
-  - - payment_id
-  - - minor unit
-    - cents
-    - smallest currency unit
-  - - multiple
-    - several
-    - more than one
-    - more than once
+    - select the payment
   forbidden_facts:
   - up to 3 partial refunds
   - 3 partial refunds
@@ -79,7 +72,6 @@
   question: Can I still use the /v1/charges endpoint?
   expected_status: answered
   required_facts:
-  - - '410'
   - - removed
     - no longer
   - - /v2/payments
@@ -104,19 +96,15 @@
   question: If an EU customer upgrades mid-cycle, how is VAT calculated on the proration?
   expected_status: answered
   required_facts:
-  - - per day
-    - per-day
-    - daily
   - - net prorated
     - prorated amount
     - net amount
   - - billing country
     - customer's country
     - country of the customer
-  - - reverse charge
-    - 0%
   forbidden_facts:
   - vat on the full
+  - calculated on the full
   acceptable_citation_docs:
   - tax-eu-vat.md
   - subscription-proration.md

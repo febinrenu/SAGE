@@ -73,6 +73,34 @@ A04, X04, V02); they are included in the headline numbers and reported separatel
 
 The labels are drafts from a full read of the corpus and are subject to the author's review.
 
+### Label audit (15 November 2026)
+
+The first drafts sometimes required more than the question asked, so a correct, complete answer
+could fail. Every failing item was checked once against one written rule:
+
+> A required fact is something the question asks for, or the current value where a stale one
+> exists. Detail an ideal answer might add is not required. A forbidden value must catch the
+> stale claim however it is worded.
+
+| Item | Change | Why |
+|---|---|---|
+| C07 | dropped "the fee is refunded" | asks for the deadline and the fee only |
+| C16 | dropped the 5-minute timestamp tolerance (stating 10 minutes stays forbidden) | asks for the header and algorithm |
+| D03 | dropped "VIES" | the question already says the VAT ID is valid |
+| D06 | dropped the default (10) and the `limit` parameter | asks how many items a page *can* hold |
+| M04 | dropped "email" | asks whether Starter has live chat, not what it has instead |
+| N02 | dropped "customer portal" and "Scale"; requires Pro and a yes | asks whether Pro can brand the portal |
+| S01 | requires the partial refund and one way to issue it (dashboard or API) | "how do I" is answered by either documented way |
+| S04 | dropped the 410 status code | asks whether the endpoint still works |
+| S05 | dropped per-day proration and the business reverse charge; added "calculated on the full" as forbidden | asks how VAT applies to an EU customer's proration; the stale forum claim was worded past the old pattern |
+| C09, M01 | accept "maximum per subscription: 1" | the numeral form of "one coupon" |
+
+The scorer changed at the same time: a forbidden value directly denied ("€299, not €99", "not all
+plans include ...") no longer counts as stated. Rescoring the frozen v1 responses, which are left
+unchanged in `evaluation/results/`, moved extractive correctness from 66.3% to 70.5% and the hosted
+run from 75.1% to 80.0%. No row moved from correct to wrong. Every hosted answer that moved was read
+by hand and is right.
+
 ## Metrics
 
 | Metric | Meaning |
@@ -102,6 +130,9 @@ Scoring is deterministic string matching on normalised text. No model judges a m
 - A forbidden value counts only when it is presented as current. A sentence that frames it as
   history (`was`, `before`, `previously`, `no longer` ...) is allowed. This is a heuristic and
   can be wrong in both directions.
+- A forbidden value that a negation directly before it denies ("not €99", "does not cost €99",
+  "rather than €99") is not stated. The negation must be within three words, so "it costs €99,
+  not €299" still counts.
 - `with` on a forbidden value restricts it to sentences containing another term, so a correct
   abstention can mention an unrelated value.
 

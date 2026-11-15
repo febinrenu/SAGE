@@ -138,9 +138,6 @@
   - - 7 days
     - seven days
   - - €15
-  - - returned
-    - refunded
-    - refund
   forbidden_facts:
   - 10 days
   - €20
@@ -185,6 +182,7 @@
     - only one
     - cannot
     - can't
+    - 'maximum per subscription: 1'
   forbidden_facts:
   - up to 2
   - up to two
@@ -311,8 +309,6 @@
     - hmac sha-256
     - sha-256
     - sha256
-  - - 5 minutes
-    - five minutes
   forbidden_facts:
   - x-paperkite-sig
   - sha-1
@@ -548,9 +544,9 @@
   question: Can I brand the Billing Portal on the Pro plan?
   expected_status: answered
   required_facts:
-  - - customer portal
   - - pro
-  - - scale
+  - - 'yes'
+    - available
   acceptable_citation_docs:
   - customer-portal.md
   - changelog.md
@@ -618,7 +614,6 @@
   required_facts:
   - - 0%
     - reverse charge
-  - - vies
   acceptable_citation_docs:
   - tax-eu-vat.md
   - tax-id-collection.md
@@ -660,9 +655,7 @@
   question: How many items can a list endpoint return per page?
   expected_status: answered
   required_facts:
-  - - '10'
   - - '100'
-  - - limit
   acceptable_citation_docs:
   - pagination.md
   required_citation_docs_any:
