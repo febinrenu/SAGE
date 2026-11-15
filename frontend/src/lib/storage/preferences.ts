@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useSyncExternalStore } from "react";
 
 import { readLocal, writeLocal } from "./local";
@@ -70,12 +68,6 @@ export function usePreferences(): [Preferences, (change: Partial<Preferences>) =
   }, []);
   return [prefs, update];
 }
-
-/**
- * Runs before first paint (inlined in the document head) so the page never flashes the wrong
- * theme. Mirrors `applyPreferences`; kept tiny and dependency-free.
- */
-export const BOOT_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem("sage.v1.${KEY}")||"{}");var t=p.theme||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.dataset.motion=p.motion||"system";r.dataset.density=p.density||"comfortable";}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
 function subscribeMotion(onChange: () => void): () => void {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");

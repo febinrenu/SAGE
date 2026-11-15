@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { Providers } from "@/components/providers";
 import { brand } from "@/config/brand";
-import { BOOT_SCRIPT } from "@/lib/storage/preferences";
+import { BOOT_SCRIPT } from "@/lib/storage/boot-script";
 
 import "./globals.css";
 
