@@ -27,12 +27,13 @@ Compose uses the development settings and the extractive profile, stores the SQL
 a named volume, and parses the knowledge base on start (`SAGE_INGEST_ON_START=true`). The image
 downloads the embedding model at build time.
 
-The image has **not** been built successfully, and that is not verified. A build was attempted
-on the development machine: the base image pulled and `pip install` started, but containers on
-that machine had no outbound network (name resolution failed even with an explicit DNS server),
-so nothing could be downloaded. That is a Docker Desktop networking problem on that machine, not
-evidence about the Dockerfile. Build once on a machine with working container networking before
-relying on it.
+Verified on 15 November 2026 (Docker Desktop 29.6 on Windows): `docker compose build` builds both
+images (API about 430 MB, web app about 330 MB), `docker compose up` brings both containers to
+healthy, the API reports ready, and a question asked through the web app is answered with
+citations. An earlier attempt failed only because the machine's Docker Engine settings forced
+container DNS to public resolvers the containers could not reach. If a build fails resolving
+`pypi.org` or `registry.npmjs.org`, remove any `"dns"` entry from Docker Desktop's Docker Engine
+settings so containers use Docker's own resolver.
 
 ## PostgreSQL
 
