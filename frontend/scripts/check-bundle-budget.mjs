@@ -4,13 +4,14 @@
 //   - initial JS of every application route: 350 KB (the workspace shares one data layer)
 // Run `pnpm build` first. Exits non-zero when a budget is exceeded.
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { join, relative, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 import vm from "node:vm";
 
 const KB = 1024;
 const BUDGETS = { landing: 180 * KB, scene: 350 * KB, route: 350 * KB };
-const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const root = fileURLToPath(new URL("..", import.meta.url));
 const next = join(root, ".next");
 
 if (!existsSync(join(next, "build-manifest.json"))) {

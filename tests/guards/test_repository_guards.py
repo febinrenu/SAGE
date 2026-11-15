@@ -96,6 +96,7 @@ ALLOWED_TOP_LEVEL = {
     "requirements-dev.txt",
     "requirements.txt",
     "src",
+    "start.bat",
     "tests",
 }
 

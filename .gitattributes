@@ -1,4 +1,7 @@
 * text=auto eol=lf
+# Windows batch files need CRLF line endings to parse reliably.
+*.bat text eol=crlf
+*.cmd text eol=crlf
 
 # The provided knowledge base is fixture data: keep every byte exactly as supplied
 # so the hash manifest in data/kb.sha256 always verifies.

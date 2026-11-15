@@ -21,3 +21,6 @@ tests
 frontend
 node_modules
 .next
+.run
+*.bak
+start.bat

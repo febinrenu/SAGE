@@ -16,6 +16,25 @@ The idea that runs through the whole system:
 
 ## Quickstart (no API key needed)
 
+**On Windows, double-click `start.bat`** (or run it from a terminal). It sets up everything that is missing
+and starts the API and the web app, then opens the browser:
+
+- finds Python 3.12, creates or repairs `.venv`, and installs or updates the dependencies;
+- creates `.env` from `.env.example` (no key needed);
+- applies migrations and builds the evidence store from the committed snapshot when it is empty; if the
+  database is damaged it is moved aside (`db.sqlite3.<time>.bak`) and rebuilt;
+- picks free ports when 8000 or 3000 are taken;
+- installs the web app's packages, builds it when the sources changed (retrying once with a clean build
+  cache, and falling back to development mode), and starts it;
+- without Node.js it still runs the API (with its Swagger page); without Python it uses Docker Desktop.
+
+`start.bat check` does all of that, asks one real question through the web app, loads the pages and stops,
+with exit code 0 when everything works. `start.bat reset` rebuilds the database from the snapshot first,
+`start.bat stop` stops what it started, and `start.bat docker` runs the stack in containers. Logs are in
+`.run/`.
+
+On any system, by hand:
+
 Requires Python 3.12 and GNU make.
 
 ```bash

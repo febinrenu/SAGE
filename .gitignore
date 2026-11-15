@@ -5,10 +5,13 @@
 
 # Local working files
 scratch/
+# start.bat logs and process ids
+.run/
 *.log
 
 # Databases and derived caches
 *.sqlite3
+db.sqlite3.*.bak
 data/derived/cache/
 evaluation/results/_scratch/
 

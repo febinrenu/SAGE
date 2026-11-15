@@ -4,9 +4,10 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const root = fileURLToPath(new URL("..", import.meta.url));
 const committed = join(root, "src", "lib", "api", "schema.d.ts");
 const dir = mkdtempSync(join(tmpdir(), "api-types-"));
 const fresh = join(dir, "schema.d.ts");
