@@ -3,6 +3,7 @@ import "server-only";
 import createClient from "openapi-fetch";
 
 import { serverEnv } from "@/config/env.server";
+import { demoFetch } from "@/lib/demo/store";
 
 import type { paths } from "./schema";
 
@@ -13,10 +14,11 @@ import type { paths } from "./schema";
  */
 export function serverApi(timeoutMs = 4000) {
   const env = serverEnv();
+  const send = env.SAGE_DEMO_SNAPSHOT_DIR ? demoFetch(env.SAGE_DEMO_SNAPSHOT_DIR) : fetch;
   return createClient<paths>({
     baseUrl: env.SAGE_API_BASE_URL.replace(/\/+$/, ""),
     headers: env.SAGE_API_KEY ? { authorization: `Bearer ${env.SAGE_API_KEY}` } : {},
-    fetch: (request: Request) => fetch(request, { signal: AbortSignal.timeout(timeoutMs) }),
+    fetch: (request: Request) => send(request, { signal: AbortSignal.timeout(timeoutMs) }),
   });
 }
 

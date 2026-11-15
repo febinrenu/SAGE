@@ -31,9 +31,14 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+// The recorded demo (NEXT_PUBLIC_SAGE_DEMO=1) replays API responses from files on disk; they must
+// travel with every server function, since no API runs behind it.
+const demo = process.env.NEXT_PUBLIC_SAGE_DEMO === "1";
+
 const nextConfig: NextConfig = {
   // A self-contained server bundle for the Docker image.
   output: "standalone",
+  ...(demo ? { outputFileTracingIncludes: { "/**": ["./demo-snapshot/**/*"] } } : {}),
   // A second build folder lets a preview build run beside a running copy of the app.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,

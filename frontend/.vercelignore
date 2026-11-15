@@ -1,0 +1,12 @@
+# What the Vercel CLI does not upload. The recorded demo (demo-snapshot/) is uploaded on purpose:
+# it is the data the demo replays.
+node_modules
+.next
+.next-*
+coverage
+playwright-report
+test-results
+tests
+tsconfig.tsbuildinfo
+.env*
+.vercel

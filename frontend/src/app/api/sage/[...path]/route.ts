@@ -2,6 +2,7 @@ import "server-only";
 
 import { serverEnv } from "@/config/env.server";
 import { proxy, type ProxyDeps } from "@/lib/bff/proxy";
+import { demoFetch } from "@/lib/demo/store";
 import { TokenBucket } from "@/lib/bff/rate-limit";
 
 let deps: ProxyDeps | undefined;
@@ -16,7 +17,7 @@ function dependencies(): ProxyDeps {
       askLimitPerMinute: env.SAGE_BFF_ASK_LIMIT_PER_MIN,
       trustedClientHeader: env.SAGE_TRUST_PROXY_HEADER,
     },
-    fetch,
+    fetch: env.SAGE_DEMO_SNAPSHOT_DIR ? demoFetch(env.SAGE_DEMO_SNAPSHOT_DIR) : fetch,
     bucket: new TokenBucket(env.SAGE_BFF_ASK_LIMIT_PER_MIN),
     newId: () => crypto.randomUUID(),
   };

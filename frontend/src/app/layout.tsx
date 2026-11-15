@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import type { ReactNode } from "react";
 
 import { Providers } from "@/components/providers";
+import { DemoBanner } from "@/components/shell/demo-banner";
 import { brand } from "@/config/brand";
 import { BOOT_SCRIPT } from "@/lib/storage/boot-script";
 
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body>
+        <DemoBanner />
         <Providers>{children}</Providers>
       </body>
     </html>
