@@ -15,6 +15,7 @@ from dataclasses import replace
 from sage.application.answering import confidence
 from sage.application.answering.compose import (
     Pack,
+    _label,
     build_pack,
     compose_extractive,
     generate_answer,
@@ -28,6 +29,7 @@ from sage.application.answering.conversation import (
     resolve_turn,
 )
 from sage.application.answering.frame import QueryFrame, analyse
+from sage.application.answering.history import historical_sentence
 from sage.application.answering.knowledge import Knowledge, tokens_of
 from sage.application.answering.payload import ask_result_to_payload
 from sage.application.answering.policy import MatchedFact, Plan, decide, match_facts
@@ -215,7 +217,16 @@ class AnswerQuestion:
         generation_ms = 0
         sentences: tuple[tuple[str, tuple[str, ...]], ...] = ()
         model, reason = RULES_MODEL, decision.reason_code
-        if generator is not None:
+        # A question about the past is answered from the timeline before any model writes: shown
+        # the current value, a model tends to repeat it.
+        past = (
+            historical_sentence(kb, frame.question, plan.primary, _label(plan.primary.state))
+            if plan.primary is not None
+            else None
+        )
+        if past is not None:
+            sentences = (past,)
+        elif generator is not None:
             began = time.perf_counter()
             out, _, model_id = generate_answer(generator, pack, frame.question, decision)
             generation_ms = int((time.perf_counter() - began) * 1000)
