@@ -51,7 +51,7 @@ curl -s localhost:8000/ask -H 'Content-Type: application/json' \
 
 `make ingest-from-snapshot` parses the corpus, rebuilds the understanding without a model, loads the verified
 claims from `data/derived/kb_snapshot.json`, recomputes the evidence graph and fails if any recomputed fact
-status differs from the snapshot. On a fresh database with no key set, all 394 fact states were recomputed and
+status differs from the snapshot. On a fresh database with no key set, all 395 fact states were recomputed and
 none differed. The first run downloads a small local embedding model.
 
 To use a language model for answers, put a key in `.env` and set `SAGE_ANSWER_LLM_PROFILE=groq`. The full
@@ -125,21 +125,21 @@ is disclosed. See ADR-005. The learned table, from `data/derived/source_quality_
 
 | Type | alpha | beta | Reliability | Adjudicated claims | Staleness |
 |---|---:|---:|---:|---:|---:|
+| reference_article | 38 | 8 | 0.83 | 49 | 0.37 |
 | announcement | 4 | 1 | 0.80 | 3 | 0.67 |
-| reference_article | 27 | 10 | 0.73 | 40 | 0.38 |
+| exported_document | 3 | 1 | 0.75 | 2 | 0.00 |
 | data_table | 2 | 1 | 0.67 | 1 | 0.00 |
-| exported_document | 2 | 1 | 0.67 | 1 | 0.00 |
-| forum_thread | 2 | 3 | 0.40 | 5 | 1.00 |
+| forum_thread | 3 | 3 | 0.50 | 6 | 1.00 |
 | changelog, marketing_page, regional_page | 1 | 1 | 0.50 | 0 | n/a |
 
 Types with no adjudicable claims stay at the prior, and several have very few claims, so these numbers are
-weak evidence. The pattern is nonetheless the intended one: forum posts are the least reliable and are
-stale on every claim the timeline can judge.
+weak evidence. The pattern is nonetheless the intended one: of the types the timeline can judge, forum
+threads score lowest and are stale on every claim it can judge.
 
 **The circularity, stated honestly.** The changelog anchors the timeline and reliability is measured against
 it, which is only sound if the changelog is. The report therefore checks it: the timeline is internally
-consistent (0 inconsistencies), but on the 31 keys with a value timeline the newest dated page states the
-changelog's current value for **20 (65%)**. The rest largely reflect claims that never linked to an event
+consistent (0 inconsistencies), but on the 32 keys with a value timeline the newest dated page states the
+changelog's current value for **20 (62%)**. The rest largely reflect claims that never linked to an event
 rather than disagreement with the changelog, but it means the anchor is less corroborated than I would like.
 
 Without any hand-written authority list, the committed snapshot produces, among others: the instant payout fee
@@ -281,16 +281,21 @@ Retrieval alone finds a required passage for 94.8% of questions in the top 12 (`
 
 ## Known limitations
 
-- The changelog-anchor check is 65% (above). Every changelog entry now yields a verified event, but a launch
+- The changelog-anchor check is 62% (above). Every changelog entry now yields a verified event, but a launch
   entry keeps no value when the model paraphrased it. Numeric coverage of claims is 91.7%.
 - A changelog entry that restricts a change to one audience ("for team admins") is stored by the extractor
   without that scope. The audience is recovered from the entry's own words, but only when the entry names
   exactly one of the values the property's claims use for that condition; an entry that names none or
   several stays unscoped and so attaches to every audience's claims.
-- Four undated pages received no inferred date bound, because their claims never linked to a timeline event.
+- Three of the six undated pages received no inferred date bound, because their claims never linked to a
+  timeline event.
 - Canonical grouping is deliberately conservative, so some related claims and events stay unlinked and some real
-  conflicts go undetected. An audit of the fact layer against the gold set recognised 78% of the documents it
-  expects to be in conflict.
+  conflicts go undetected. An audit of the fact layer against the gold set recognises 93% (25 of 27) of the
+  documents it expects to be in conflict (`python -m evaluation.harness audit-facts`).
+- Grouping can also join two properties that are only worded alike. The changelog is used as an independent
+  check: a claim that states none of its group's recorded values and names a different thing from every claim
+  that does is moved to a group of its own (in this corpus, one claim: an API key's grace period had been
+  grouped with API request log retention). A wrong join that the changelog does not touch is not caught.
 - The "ungrounded term" rule relies on the embedding model's vocabulary as a stand-in for ordinary English.
 - The validator checks figures, addresses and out-of-date values, not meaning, and it cannot detect an *absent*
   claim; that rests on the model's `answerable` flag and a relevance floor. Questions this misses are listed in
