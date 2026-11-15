@@ -160,14 +160,22 @@ planning numbers; check the provider's current limits.
 | `20261115T115953Z_groq` | final: hosted, all 111 questions, three runs |
 | `20261115T115835Z_extractive` | final: no model, all 111 questions, three runs |
 | `20261115T123132Z_local` | final: Llama 3.2 3B through Ollama, all 111 questions, three runs |
+| `20261115T161430Z_extractive_no-evidence-graph`, `20261115T161450Z_groq_no-evidence-graph` | comparisons: the same no-model and hosted pipelines with the fact layer taken away |
 | `20261114T192953Z_groq`, `20261114T192938Z_extractive` | the first frozen evaluation (95 questions, labels before the audit), kept unchanged |
 
-Each final folder also holds `calibration.md` and `retrieval_report.md`; `comparison.md` sets all five side by
+Each final folder also holds `calibration.md` and `retrieval_report.md`; `comparison.md` sets every run side by
 side. The README's evaluation section summarises them.
 
-## Not done
+## What the fact layer is worth
 
-The no-evidence-graph ablation (answering with the fact layer switched off) has not been run.
+`run --ablation no-evidence-graph` answers with the same passages, retriever, decision rules, model and prompts,
+but with the knowledge rebuilt from no claims, change events, fact states, conflicts, renames or learned
+reliability, and every page counted current and equally reliable: what a plain search-and-answer system knows.
+The web app never headlines such a run; the API marks it with its `ablation`. Retrieval-only ablations are
+measured by the `retrieval` command, and `run` refuses them.
+
+## Calibration
+
 Calibration has been run on the committed results: the confidence signal predicts correctness only
 modestly on held-out rows. The `calibrate` command now considers three mappings (the raw score,
 Platt scaling of the score, and logistic regression over every factor) and picks one by

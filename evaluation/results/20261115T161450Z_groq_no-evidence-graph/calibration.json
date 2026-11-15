@@ -1,0 +1,222 @@
+{
+  "calibrated": {
+    "auroc": 0.7592592592592593,
+    "base_rate": 0.9016393442622951,
+    "bins": [
+      {
+        "accuracy": 0.875,
+        "confidence": 0.3717664643740864,
+        "count": 16.0,
+        "high": 0.4,
+        "low": 0.30000000000000004
+      },
+      {
+        "accuracy": 0.7777777777777778,
+        "confidence": 0.4569357284573761,
+        "count": 9.0,
+        "high": 0.5,
+        "low": 0.4
+      },
+      {
+        "accuracy": 0.0,
+        "confidence": 0.5077289257852426,
+        "count": 2.0,
+        "high": 0.6000000000000001,
+        "low": 0.5
+      },
+      {
+        "accuracy": 0.5,
+        "confidence": 0.6878514264990557,
+        "count": 8.0,
+        "high": 0.7000000000000001,
+        "low": 0.6000000000000001
+      },
+      {
+        "accuracy": 1.0,
+        "confidence": 0.772725811504261,
+        "count": 12.0,
+        "high": 0.8,
+        "low": 0.7000000000000001
+      },
+      {
+        "accuracy": 0.875,
+        "confidence": 0.8479122413839365,
+        "count": 48.0,
+        "high": 0.9,
+        "low": 0.8
+      },
+      {
+        "accuracy": 0.9772727272727273,
+        "confidence": 0.951043329003656,
+        "count": 88.0,
+        "high": 1.0,
+        "low": 0.9
+      }
+    ],
+    "brier": 0.10365498577150574,
+    "ece": 0.1081599672167178,
+    "rows": 183
+  },
+  "calibrator": {
+    "bias": 2.148555546055153,
+    "features": [
+      "score",
+      "citations",
+      "cited_reliability",
+      "cites_stale_document",
+      "conflicts_disclosed",
+      "coverage",
+      "fact_changelog",
+      "fact_consensus",
+      "fact_recency",
+      "fact_single_source",
+      "fell_back",
+      "has_fact",
+      "independent_sources",
+      "is_abstained",
+      "is_answered",
+      "is_clarify",
+      "is_refused"
+    ],
+    "mean": [
+      0.5641999999999994,
+      0.39,
+      0.33,
+      0.0,
+      0.0,
+      0.6970399999999998,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.14,
+      0.0,
+      0.0,
+      0.24,
+      0.66,
+      0.0,
+      0.1
+    ],
+    "scale": [
+      0.1841531246906587,
+      0.33724372986511325,
+      0.23685438564654052,
+      1.0,
+      1.0,
+      0.36409520513184446,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.34698703145794946,
+      1.0,
+      1.0,
+      0.427083130081253,
+      0.47370877129308103,
+      1.0,
+      0.29999999999999977
+    ],
+    "weights": [
+      0.8951290587598307,
+      -0.6377696765061301,
+      0.24808489037950832,
+      0.0,
+      0.0,
+      -0.9635259929101516,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.3626378687727366,
+      0.0,
+      0.0,
+      -0.3760644957397263,
+      0.24808489037950832,
+      0.0,
+      0.1436360445163148
+    ]
+  },
+  "candidates": {
+    "factors": {
+      "description": "logistic regression over the score and every reported factor",
+      "dev_cv_brier": 0.13077941712224886,
+      "test": {
+        "auroc": 0.7592592592592593,
+        "base_rate": 0.9016393442622951,
+        "brier": 0.10365498577150574,
+        "ece": 0.1081599672167178,
+        "rows": 183
+      }
+    },
+    "raw": {
+      "description": "the raw score, unchanged",
+      "dev_cv_brier": 0.1946740133333333,
+      "test": {
+        "auroc": 0.7247474747474747,
+        "base_rate": 0.9016393442622951,
+        "brier": 0.20967393442622947,
+        "ece": 0.33233879781420766,
+        "rows": 183
+      }
+    },
+    "score": {
+      "description": "Platt scaling of the raw score",
+      "dev_cv_brier": 0.13229350857014152,
+      "test": {
+        "auroc": 0.7247474747474747,
+        "base_rate": 0.9016393442622951,
+        "brier": 0.10213551902109122,
+        "ece": 0.09802040891564669,
+        "rows": 183
+      }
+    }
+  },
+  "dev_rows": 150,
+  "method": "factors",
+  "raw": {
+    "auroc": 0.7247474747474747,
+    "base_rate": 0.9016393442622951,
+    "bins": [
+      {
+        "accuracy": 0.7777777777777778,
+        "confidence": 0.2811111111111111,
+        "count": 27.0,
+        "high": 0.30000000000000004,
+        "low": 0.2
+      },
+      {
+        "accuracy": 0.8260869565217391,
+        "confidence": 0.4673478260869565,
+        "count": 23.0,
+        "high": 0.5,
+        "low": 0.4
+      },
+      {
+        "accuracy": 0.9120879120879121,
+        "confidence": 0.5345384615384615,
+        "count": 91.0,
+        "high": 0.6000000000000001,
+        "low": 0.5
+      },
+      {
+        "accuracy": 1.0,
+        "confidence": 0.8357142857142857,
+        "count": 21.0,
+        "high": 0.9,
+        "low": 0.8
+      },
+      {
+        "accuracy": 1.0,
+        "confidence": 0.9357142857142855,
+        "count": 21.0,
+        "high": 1.0,
+        "low": 0.9
+      }
+    ],
+    "brier": 0.20967393442622947,
+    "ece": 0.33233879781420766,
+    "rows": 183
+  },
+  "test_rows": 183,
+  "verdict": "On 183 held-out rows the confidence signal predicts correctness modestly (AUROC 0.76, ECE 0.108, Brier 0.104; base accuracy 90%). Calibration used: logistic regression over the score and every reported factor, chosen on dev."
+}
