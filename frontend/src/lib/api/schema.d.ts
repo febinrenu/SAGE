@@ -258,6 +258,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Questions to try, built from the knowledge base and checked before they are shown
+         * @description Base for views that read the source-quality layer, the evidence and the catalog.
+         */
+        get: operations["api_v1_examples_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facts": {
         parameters: {
             query?: never;
@@ -507,7 +527,7 @@ export interface components {
         };
         AskResponse: {
             answer: string | null;
-            status: components["schemas"]["AskResponseStatusEnum"];
+            status: components["schemas"]["StatusFddEnum"];
             citations: components["schemas"]["Citation"][];
             conflicts: components["schemas"]["Conflict"][];
             reasoning_summary: string;
@@ -533,14 +553,6 @@ export interface components {
             /** @description Additive: the answer sentence by sentence with the citations each uses; null unless the status is answered. */
             answer_segments: components["schemas"]["AnswerSegment"][] | null;
         };
-        /**
-         * @description * `answered` - answered
-         *     * `abstained` - abstained
-         *     * `clarify` - clarify
-         *     * `refused` - refused
-         * @enum {string}
-         */
-        AskResponseStatusEnum: "answered" | "abstained" | "clarify" | "refused";
         ChainMember: {
             provider: string;
             kind: string;
@@ -816,6 +828,32 @@ export interface components {
             conflicts: components["schemas"]["ConflictCount"];
             anchor_check: components["schemas"]["AnchorCount"];
         };
+        Example: {
+            question: string;
+            /** @description The behaviour the question demonstrates. */
+            shows: string;
+            /**
+             * @description The outcome it got when checked with no model.
+             *
+             *     * `answered` - answered
+             *     * `abstained` - abstained
+             *     * `clarify` - clarify
+             *     * `refused` - refused
+             */
+            expect: components["schemas"]["ExpectEnum"];
+        };
+        ExampleList: {
+            count: number;
+            results: components["schemas"]["Example"][];
+        };
+        /**
+         * @description * `answered` - answered
+         *     * `abstained` - abstained
+         *     * `clarify` - clarify
+         *     * `refused` - refused
+         * @enum {string}
+         */
+        ExpectEnum: "answered" | "abstained" | "clarify" | "refused";
         FactClaim: {
             claim_id: string;
             passage_id: string;
@@ -1014,6 +1052,14 @@ export interface components {
          * @enum {string}
          */
         Status755Enum: "resolved" | "unresolved";
+        /**
+         * @description * `answered` - answered
+         *     * `abstained` - abstained
+         *     * `clarify` - clarify
+         *     * `refused` - refused
+         * @enum {string}
+         */
+        StatusFddEnum: "answered" | "abstained" | "clarify" | "refused";
         Timings: {
             guard: number;
             analysis: number;
@@ -1482,6 +1528,33 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    api_v1_examples_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExampleList"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -93,6 +93,22 @@ class AnswerQuestion:
                 self._kb = self._load_knowledge()
             return self._kb
 
+    def trial(self, question: str) -> tuple[Plan, Status]:
+        """The decision a single question gets and the outcome with no model.
+
+        No model is called and no conversation is recorded, so this is cheap and deterministic.
+        """
+        kb = self._knowledge()
+        frame = analyse(question, kb)
+        retrieved: list[ScoredId] = []
+        if not frame.restricted:
+            retrieved = self._retriever.retrieve(
+                frame.question, frame.expansion_terms, self._candidate_k
+            )
+        plan = decide(kb, frame, match_facts(kb, retrieved), retrieved)
+        request = AskRequest(question=question, request_id="example")
+        return plan, self._finish(kb, frame, plan, retrieved, request, None).status
+
     def ask(self, request: AskRequest) -> AskResult:
         started = time.perf_counter()
         kb = self._knowledge()

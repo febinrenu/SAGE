@@ -116,7 +116,7 @@ def build_container(config_path: Path) -> Container:
     answerer = _build_answerer(container, inner_embedder.common_words)
     container.answerer = answerer
     container.traces = DjangoAskTraceSink()
-    container.insights = KnowledgeInsights(answerer.knowledge)
+    container.insights = KnowledgeInsights(answerer.knowledge, answerer.trial)
     return container
 
 

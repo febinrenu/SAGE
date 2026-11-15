@@ -242,6 +242,20 @@ class ReliabilitySerializer(S[Any]):
 # ------------------------------------------------------------------------------ overview
 
 
+class ExampleSerializer(S[Any]):
+    question = serializers.CharField()
+    shows = serializers.CharField(help_text="The behaviour the question demonstrates.")
+    expect = serializers.ChoiceField(
+        choices=["answered", "abstained", "clarify", "refused"],
+        help_text="The outcome it got when checked with no model.",
+    )
+
+
+class ExampleListSerializer(S[Any]):
+    count = serializers.IntegerField()
+    results = ExampleSerializer(many=True)
+
+
 class TopicSerializer(S[Any]):
     # `label` is the field name; it deliberately shadows the base Field attribute.
     label = serializers.CharField()  # type: ignore[assignment]

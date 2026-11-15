@@ -267,6 +267,22 @@ class ConflictListView(_SourcesView):
         return Response({"count": len(results), "results": results})
 
 
+class ExampleListView(_SourcesView):
+    @extend_schema(
+        responses={200: schema.ExampleListSerializer, 503: ERROR},
+        summary="Questions to try, built from the knowledge base and checked before they are shown",
+    )
+    def get(self, request: Request) -> Response:
+        insights = self.insights()
+        if insights is None:
+            return _unavailable(request, "evidence insights not configured")
+        try:
+            rows = insights.examples()
+        except NotReadyError as exc:
+            return _unavailable(request, "; ".join(exc.reasons) or "knowledge not loaded")
+        return Response({"count": len(rows), "results": rows})
+
+
 class ConversationDetailView(_SourcesView):
     @extend_schema(responses={200: schema.ConversationSerializer, 404: ERROR})
     def get(self, request: Request, conversation_id: str) -> Response:

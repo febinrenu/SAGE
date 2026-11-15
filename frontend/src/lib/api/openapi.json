@@ -647,6 +647,38 @@
                 }
             }
         },
+        "/api/v1/examples": {
+            "get": {
+                "operationId": "api_v1_examples_retrieve",
+                "description": "Base for views that read the source-quality layer, the evidence and the catalog.",
+                "summary": "Questions to try, built from the knowledge base and checked before they are shown",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExampleList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/facts": {
             "get": {
                 "operationId": "api_v1_facts_retrieve",
@@ -1167,7 +1199,7 @@
                         "nullable": true
                     },
                     "status": {
-                        "$ref": "#/components/schemas/AskResponseStatusEnum"
+                        "$ref": "#/components/schemas/StatusFddEnum"
                     },
                     "citations": {
                         "type": "array",
@@ -1263,16 +1295,6 @@
                     "timings_ms",
                     "warnings"
                 ]
-            },
-            "AskResponseStatusEnum": {
-                "enum": [
-                    "answered",
-                    "abstained",
-                    "clarify",
-                    "refused"
-                ],
-                "type": "string",
-                "description": "* `answered` - answered\n* `abstained` - abstained\n* `clarify` - clarify\n* `refused` - refused"
             },
             "ChainMember": {
                 "type": "object",
@@ -2283,6 +2305,59 @@
                     "fact_states_by_status"
                 ]
             },
+            "Example": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string"
+                    },
+                    "shows": {
+                        "type": "string",
+                        "description": "The behaviour the question demonstrates."
+                    },
+                    "expect": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ExpectEnum"
+                            }
+                        ],
+                        "description": "The outcome it got when checked with no model.\n\n* `answered` - answered\n* `abstained` - abstained\n* `clarify` - clarify\n* `refused` - refused"
+                    }
+                },
+                "required": [
+                    "expect",
+                    "question",
+                    "shows"
+                ]
+            },
+            "ExampleList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Example"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "ExpectEnum": {
+                "enum": [
+                    "answered",
+                    "abstained",
+                    "clarify",
+                    "refused"
+                ],
+                "type": "string",
+                "description": "* `answered` - answered\n* `abstained` - abstained\n* `clarify` - clarify\n* `refused` - refused"
+            },
             "FactClaim": {
                 "type": "object",
                 "properties": {
@@ -2988,6 +3063,16 @@
                 ],
                 "type": "string",
                 "description": "* `resolved` - resolved\n* `unresolved` - unresolved"
+            },
+            "StatusFddEnum": {
+                "enum": [
+                    "answered",
+                    "abstained",
+                    "clarify",
+                    "refused"
+                ],
+                "type": "string",
+                "description": "* `answered` - answered\n* `abstained` - abstained\n* `clarify` - clarify\n* `refused` - refused"
             },
             "Timings": {
                 "type": "object",

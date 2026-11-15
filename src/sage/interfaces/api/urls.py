@@ -53,6 +53,7 @@ def build_urlpatterns(
         path("api/v1/facts/<str:key>", view(inspection.FactDetailView), name="fact-detail"),
         path("api/v1/conflicts", view(inspection.ConflictListView), name="conflicts"),
         path("api/v1/changes", view(inspection.ChangesView), name="changes"),
+        path("api/v1/examples", view(inspection.ExampleListView), name="examples"),
         path("api/v1/reliability", view(inspection.ReliabilityView), name="reliability"),
         path("api/v1/activity", view(inspection.ActivityView), name="activity"),
         path(

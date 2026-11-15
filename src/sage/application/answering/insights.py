@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable
 from typing import Any
 
+from sage.application.answering.examples import TrialFor, suggest
 from sage.application.answering.knowledge import Knowledge
 from sage.domain.changes import ChangeEvent
 from sage.domain.claims import Claim
@@ -112,8 +113,22 @@ def _role(state: FactState | None, claim_id: str) -> str:
 class KnowledgeInsights:
     """Implements `EvidenceInsights` over the answering knowledge (loaded lazily, shared)."""
 
-    def __init__(self, knowledge: Callable[[], Knowledge]) -> None:
+    def __init__(self, knowledge: Callable[[], Knowledge], trial: TrialFor | None = None) -> None:
         self._knowledge = knowledge
+        self._trial = trial
+        self._examples: list[JsonObject] | None = None
+
+    def examples(self) -> list[JsonObject]:
+        """Questions to try, each checked against the decision step (computed once)."""
+        if self._trial is None:
+            return []
+        if self._examples is None:
+            kb = self._knowledge()
+            self._examples = [
+                {"question": e.question, "shows": e.shows, "expect": e.expect}
+                for e in suggest(kb, self._trial)
+            ]
+        return self._examples
 
     def _relations_by_claim(self, kb: Knowledge) -> dict[str, list[Relation]]:
         found: dict[str, list[Relation]] = defaultdict(list)

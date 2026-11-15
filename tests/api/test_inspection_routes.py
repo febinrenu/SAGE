@@ -74,6 +74,10 @@ class Insights:
         self._check()
         return [{"claim_id": "1", "doc_id": doc_id}]
 
+    def examples(self) -> list[dict[str, Any]]:
+        self._check()
+        return [{"question": "What is the gizmo limit?", "shows": "a lookup", "expect": "answered"}]
+
 
 class Catalog:
     def __init__(self) -> None:
@@ -147,6 +151,15 @@ def test_conflicts_come_from_the_evidence_and_fall_back_to_the_reader() -> None:
     assert Client().get("/api/v1/conflicts", {"status": "maybe"}).status_code == 400
 
 
+def test_examples_are_listed_with_what_each_shows() -> None:
+    _use()
+    body = Client().get("/api/v1/examples").json()
+    assert body["count"] == 1
+    assert body["results"][0]["expect"] == "answered"
+    _use(insights=False)
+    assert Client().get("/api/v1/examples").status_code == 503
+
+
 def test_fact_and_document_detail_are_enriched_with_relations_and_claims() -> None:
     _use()
     fact = Client().get("/api/v1/facts/k1").json()
@@ -158,7 +171,7 @@ def test_fact_and_document_detail_are_enriched_with_relations_and_claims() -> No
     assert Client().get("/api/v1/documents/a.md").json()["claims"] == []
 
 
-@pytest.mark.parametrize("route", ["/api/v1/changes", "/api/v1/reliability"])
+@pytest.mark.parametrize("route", ["/api/v1/changes", "/api/v1/reliability", "/api/v1/examples"])
 def test_evidence_routes_are_503_with_reasons_until_the_knowledge_is_loaded(route: str) -> None:
     _use(ready=False)
     response = Client().get(route)
