@@ -7,6 +7,7 @@ import { Badge, Mono, StatusBadge } from "@/components/ui/badges";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { useEvaluationResponses } from "@/lib/api/queries";
 import { cn } from "@/lib/cn";
+import { asRows } from "@/lib/evaluation";
 import { humanize, ms } from "@/lib/format";
 
 interface Row {
@@ -68,7 +69,7 @@ export function QuestionDetailView({ runId, itemId }: { runId: string; itemId: s
       </PageBody>
     );
   }
-  const results = (rows.data.results as unknown as Row[]).sort((a, b) => a.run - b.run);
+  const results = asRows<Row>(rows.data.results).sort((a, b) => a.run - b.run);
   if (results.length === 0) {
     return (
       <PageBody>

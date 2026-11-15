@@ -1,3 +1,5 @@
+import "server-only";
+
 import { serverEnv } from "@/config/env.server";
 import { proxy, type ProxyDeps } from "@/lib/bff/proxy";
 import { TokenBucket } from "@/lib/bff/rate-limit";

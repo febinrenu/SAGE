@@ -9,7 +9,7 @@ import { Badge, Mono, StatusBadge } from "@/components/ui/badges";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { useEvaluationResponses, useEvaluations } from "@/lib/api/queries";
 import { cn } from "@/lib/cn";
-import { asSummary, METRICS } from "@/lib/evaluation";
+import { asRows, asSummary, METRICS } from "@/lib/evaluation";
 import { percent, runLabel } from "@/lib/format";
 
 interface Row {
@@ -25,7 +25,7 @@ function useAllRows(run: string | undefined) {
   const first = useEvaluationResponses(run ?? "", { page: 1, page_size: 200 }, Boolean(run));
   const more = (first.data?.count ?? 0) > 200;
   const second = useEvaluationResponses(run ?? "", { page: 2, page_size: 200 }, Boolean(run) && more);
-  const rows = [...((first.data?.results as unknown as Row[]) ?? []), ...((second.data?.results as unknown as Row[]) ?? [])];
+  const rows = [...asRows<Row>(first.data?.results), ...asRows<Row>(second.data?.results)];
   return { rows, pending: first.isPending || (more && second.isPending), error: first.error ?? second.error };
 }
 

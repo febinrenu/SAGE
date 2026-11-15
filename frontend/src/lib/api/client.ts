@@ -20,7 +20,8 @@ function origin(): string {
   return typeof window === "undefined" ? "http://localhost" : window.location.origin;
 }
 
-export const api = createClient<paths>({ baseUrl: origin() });
+// Looks `fetch` up per call (not once at import), so polyfills and test doubles always apply.
+export const api = createClient<paths>({ baseUrl: origin(), fetch: (request: Request) => globalThis.fetch(request) });
 api.use(throughProxy);
 
 interface Result<T> {

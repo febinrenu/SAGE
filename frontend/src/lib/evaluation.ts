@@ -85,6 +85,24 @@ export function asConfig(value: unknown): RunConfig {
   return value && typeof value === "object" ? (value as RunConfig) : {};
 }
 
+/**
+ * Response rows as the harness wrote them. The API types them loosely (they are files on
+ * disk), so anything that is not a row object is dropped and missing collections default to
+ * empty, rather than letting one odd line break a page.
+ */
+export function asRows<T extends { id: string }>(value: unknown): T[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === "object" && typeof (row as { id?: unknown }).id === "string")
+    .map((row) => ({
+      ...row,
+      scores: row.scores && typeof row.scores === "object" ? row.scores : {},
+      expected: row.expected && typeof row.expected === "object" ? row.expected : {},
+      citations: Array.isArray(row.citations) ? row.citations : [],
+      conflicts: Array.isArray(row.conflicts) ? row.conflicts : [],
+    }) as unknown as T);
+}
+
 export interface MetricInfo {
   key: keyof Metrics;
   label: string;

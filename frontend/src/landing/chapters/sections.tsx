@@ -99,7 +99,7 @@ export function Time({ years }: { years: number[] }) {
         <div>
           <Headline>Every page has a date. Some have a past.</Headline>
           <Statement>
-            Sage reads dates, renames and the changelog, then judges each claim against the timeline. Pages that a later
+            {brand.name} reads dates, renames and the changelog, then judges each claim against the timeline. Pages that a later
             change replaced are kept as history, not as answers.
           </Statement>
         </div>

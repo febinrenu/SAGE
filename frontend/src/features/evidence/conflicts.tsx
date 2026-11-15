@@ -6,6 +6,7 @@ import Link from "next/link";
 import { PageBody, PageHeader } from "@/components/shell/page";
 import { Badge } from "@/components/ui/badges";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { brand } from "@/config/brand";
 import { useConflicts } from "@/lib/api/queries";
 import type { ConflictRow } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -56,7 +57,7 @@ export function ConflictsView() {
             <h2 className="mb-1 flex items-center gap-2 text-title-m">
               <Warning size={18} weight="fill" className="text-amber-deep" /> Left open ({open.length})
             </h2>
-            <p className="mb-4 text-body-s text-muted">Nothing in the documentation settles these. Sage shows both sides instead of picking one.</p>
+            <p className="mb-4 text-body-s text-muted">Nothing in the documentation settles these. {brand.name} shows both sides instead of picking one.</p>
             {open.length ? (
               <ul className="flex flex-col gap-3">
                 {open.map((c) => (

@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { PageBody, PageHeader } from "@/components/shell/page";
 import { Badge } from "@/components/ui/badges";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { brand } from "@/config/brand";
 import { useFacts } from "@/lib/api/queries";
 import type { FactSummary } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -74,7 +75,7 @@ export function FactsView() {
     <PageBody wide>
       <PageHeader
         title="Facts"
-        description="One fact per property and condition (for example a fee on one plan). Each shows the value Sage treats as current and how that was decided."
+        description={`One fact per property and condition (for example a fee on one plan). Each shows the value ${brand.name} treats as current and how that was decided.`}
       />
       {facts.isPending && <Skeleton className="mt-8 h-96 w-full" />}
       {facts.isError && <ErrorState error={facts.error} onRetry={() => facts.refetch()} className="mt-8" />}

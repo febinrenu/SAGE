@@ -23,6 +23,8 @@ export default defineConfig({
       include: ["src/lib/**", "src/features/**", "src/components/**"],
       exclude: ["src/lib/api/schema.d.ts"],
       reporter: ["text-summary"],
+      // Screens are also covered end to end in the browser; this floor stops silent erosion.
+      thresholds: { lines: 78, statements: 76, functions: 68, branches: 65 },
     },
   },
 });
