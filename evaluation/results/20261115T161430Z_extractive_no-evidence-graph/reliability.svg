@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" role="img" aria-label="Reliability">
+<rect width="360" height="360" fill="white"/>
+<rect x="40" y="40" width="280" height="280" fill="none" stroke="#999"/>
+<line x1="40" y1="320" x2="320" y2="40" stroke="#999" stroke-dasharray="4 3"/>
+<rect x="110.3" y="180.0" width="24.0" height="140.0" fill="#4a7bd0" opacity="0.8"><title>n=6 confidence=0.29 accuracy=0.50</title></rect>
+<rect x="125.5" y="126.2" width="24.0" height="193.8" fill="#4a7bd0" opacity="0.8"><title>n=39 confidence=0.35 accuracy=0.69</title></rect>
+<rect x="148.8" y="118.4" width="24.0" height="201.6" fill="#4a7bd0" opacity="0.8"><title>n=75 confidence=0.43 accuracy=0.72</title></rect>
+<rect x="244.3" y="200.0" width="24.0" height="120.0" fill="#4a7bd0" opacity="0.8"><title>n=21 confidence=0.77 accuracy=0.43</title></rect>
+<rect x="303.1" y="40.0" width="24.0" height="280.0" fill="#4a7bd0" opacity="0.8"><title>n=42 confidence=0.98 accuracy=1.00</title></rect>
+<text x="180.0" y="352" font-size="12" text-anchor="middle" fill="#333">mean confidence</text>
+<text x="12" y="180.0" font-size="12" text-anchor="middle" fill="#333" transform="rotate(-90 12 180.0)">accuracy</text>
+<text x="180.0" y="20" font-size="13" text-anchor="middle" fill="#111">Reliability</text>
+</svg>
