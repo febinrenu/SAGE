@@ -16,6 +16,7 @@ from sage.application.answering.frame import QueryFrame
 from sage.application.answering.knowledge import Knowledge, tokens_of
 from sage.application.ports import ScoredId
 from sage.application.understanding.duplicates import token_overlap_ratio
+from sage.domain.claims import ValueKind
 from sage.domain.decision import ClarificationRequest, Decision, ReasonCode, Status
 from sage.domain.documents import DocType
 from sage.domain.evidence import FactState, ResolutionStatus
@@ -121,10 +122,59 @@ def _relevance(frame: QueryFrame, kb: Knowledge, state: FactState) -> float:
     return sum(w for t, w in weights.items() if t in words) / total if total else 0.0
 
 
+# The form of a question says what kind of value answers it. These are properties of English
+# question words, not of any corpus: "how long" asks for a duration, "how many" for a count.
+_ANSWER_KINDS: tuple[tuple[re.Pattern[str], frozenset[ValueKind]], ...] = (
+    (
+        re.compile(
+            r"\bhow long\b|\bhow (?:many|much) (?:days|hours|minutes|weeks|months|years|time)\b",
+            re.IGNORECASE,
+        ),
+        frozenset({ValueKind.DURATION, ValueKind.RANGE}),
+    ),
+    (
+        re.compile(r"\bhow much\b|\bwhat (?:does|do|will) .{0,40}\bcost\b", re.IGNORECASE),
+        frozenset({ValueKind.MONEY, ValueKind.PERCENT, ValueKind.RANGE}),
+    ),
+    (
+        re.compile(r"\bhow many\b", re.IGNORECASE),
+        frozenset({ValueKind.NUMBER, ValueKind.RANGE}),
+    ),
+)
+RELEVANCE_TIE = 0.05  # facts this close in relevance answer the question equally well
+
+
+def expected_kinds(question: str) -> frozenset[ValueKind]:
+    """The kinds of value the question's form asks for; empty when the form does not say."""
+    for pattern, kinds in _ANSWER_KINDS:
+        if pattern.search(question):
+            return kinds
+    return frozenset()
+
+
+def _value_kinds(kb: Knowledge, state: FactState) -> set[ValueKind]:
+    """What kind of value a fact holds; an unresolved fact has none, so its claims say."""
+    if state.current_value is not None:
+        return {state.current_value.kind}
+    ids = (*state.winning_claim_ids, *state.conflicting_claim_ids)
+    return {kb.claims_by_id[c].value.kind for c in ids if c in kb.claims_by_id}
+
+
+def _fits(frame: QueryFrame, kb: Knowledge, state: FactState) -> int:
+    """1 when the fact's kind of value is what the question asks for (or the form is silent)."""
+    wanted = expected_kinds(frame.question)
+    return 1 if not wanted or wanted & _value_kinds(kb, state) else 0
+
+
 def _lead(frame: QueryFrame, kb: Knowledge, matched: Sequence[MatchedFact]) -> MatchedFact:
-    """The matched fact that covers most of what the question is about (ties: best retrieval)."""
+    """The matched fact that covers most of what the question is about.
+
+    Ties go to the fact whose kind of value fits the question, then to the best retrieval score.
+    """
     scored = [(m, _relevance(frame, kb, m.state)) for m in matched]
-    return max(scored, key=lambda mr: (mr[1], mr[0].score))[0]
+    return max(
+        scored, key=lambda mr: (round(mr[1], 6), _fits(frame, kb, mr[0].state), mr[0].score)
+    )[0]
 
 
 def select_primary(
@@ -179,14 +229,24 @@ def select_primary(
         (m, 0.0) for m in consistent
     ]
     lead = top if any(m.key == top.key for m, _ in relevant) else relevant[0][0]
-    # Facts on the same topic then compete on how well attested they are.
+    lead_relevance = _relevance(frame, kb, lead.state)
+    # Facts that answer the question equally well then compete on how well attested they are.
+    # A better-attested fact about a different property of the same thing (the fee, when the
+    # maximum amount was asked) does not compete: being settled does not make it the answer.
     related = [
         (m, r)
         for m, r in relevant
         if token_overlap_ratio(_fact_text(m.state), _fact_text(lead.state)) >= RELATED_RATIO
-    ]
+        and r >= lead_relevance - RELEVANCE_TIE
+    ] or [(lead, lead_relevance)]
     best, _ = max(
-        related, key=lambda mr: (_AUTHORITY.get(mr[0].state.status, 0), mr[1], mr[0].score)
+        related,
+        key=lambda mr: (
+            _fits(frame, kb, mr[0].state),
+            _AUTHORITY.get(mr[0].state.status, 0),
+            mr[1],
+            mr[0].score,
+        ),
     )
     return best, None
 

@@ -283,12 +283,45 @@ def restricted_reason(question: str) -> str | None:
     return None
 
 
+_ENTITY_KIND = r"(?:plans?|tiers?|features?|apis?|endpoints?|portals?)"
+
+
+def names_entity(text: str, name: str) -> bool:
+    """Whether ``text`` uses ``name`` as the name of a product entity, not as an ordinary word.
+
+    A renamed plan or feature can be called by a word that is also plain English ("Business",
+    "Basic", "Scale"). A one-word name counts only when it is written as a proper noun
+    (capitalised anywhere but the start of a sentence) or is followed by the kind of thing it
+    names ("business plan"). A name of several words ("billing portal") is specific enough as is.
+    """
+    if " " in name.strip():
+        return re.search(rf"\b{re.escape(name)}\b", text, re.IGNORECASE) is not None
+    if len(re.findall(r"[A-Za-z0-9]+", text)) <= 3:
+        # A reply of a word or two ("Pro.", "Scale, please") names something asked about.
+        return re.search(rf"\b{re.escape(name)}\b", text, re.IGNORECASE) is not None
+    for match in re.finditer(rf"\b{re.escape(name)}\b", text, re.IGNORECASE):
+        word = match.group(0)
+        if re.match(rf"\s+{_ENTITY_KIND}\b", text[match.end() :], re.IGNORECASE):
+            return True
+        before = text[: match.start()].rstrip()
+        if re.search(r"\b(?:on|using)(?:\s+the)?$", before, re.IGNORECASE):
+            return True  # "we're on pro", "using the scale plan": how a plan is named in speech
+        if any(ch.isupper() for ch in word[1:]):
+            return True  # inner capitals ("iDEAL", "BLIK") only ever spell a name
+        sentence_start = not before or before[-1] in ".!?:"
+        if word[:1].isupper() and not sentence_start:
+            return True
+    return False
+
+
 def analyse(question: str, kb: Knowledge) -> QueryFrame:
     clean, redacted = redact_card_numbers(sanitise(question))
     restricted = restricted_reason(clean)
 
     lowered = clean.lower()
     for alias, canonical in kb.aliases.canonical.items():
+        if not names_entity(clean, alias):
+            continue
         lowered = re.sub(rf"\b{re.escape(alias)}\b", canonical.lower(), lowered)
 
     content = tuple(
@@ -313,13 +346,20 @@ def analyse(question: str, kb: Knowledge) -> QueryFrame:
     bound: dict[str, str] = {}
     for dimension, values in kb.qualifier_values.items():
         for value in sorted(values, key=len, reverse=True):
+            # A condition value that is also an ordinary word ("scale") must be used as a name.
+            if (
+                value.lower() in kb.common_words
+                and not names_entity(clean, value)
+                and not any(names_entity(clean, a) for a in kb.aliases.terms_for(value))
+            ):
+                continue
             if re.search(rf"\b{re.escape(value.lower())}\b", lowered):
                 bound[dimension] = value
                 break
 
     terms: set[str] = set()
     for name in [*kb.aliases.canonical, *kb.aliases.canonical.values()]:
-        if re.search(rf"\b{re.escape(name.lower())}\b", clean.lower()):
+        if names_entity(clean, name):
             terms.update(kb.aliases.terms_for(name))
 
     years = [int(y) for y in _YEAR.findall(clean)]
