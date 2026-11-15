@@ -9,11 +9,11 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from sage.application.ports import EvidenceGraphRepository
-from sage.application.understanding.canonicalize import normalise_phrase
+from sage.application.understanding.canonicalize import canonical_key, normalise_phrase
 from sage.application.understanding.duplicates import titles_overlap, token_overlap_ratio
 from sage.application.understanding.graph_types import (
     DocInfo,
@@ -52,6 +52,7 @@ _VALUE_KINDS = {ChangeKind.CHANGED, ChangeKind.ADDED_LIMIT}
 _REMOVAL_KINDS = {ChangeKind.REMOVED, ChangeKind.REMOVED_FEATURE}
 _STATUS_KINDS = _REMOVAL_KINDS | {ChangeKind.DEPRECATED}
 ANCHOR_RATIO = 0.25  # word overlap needed when only conditions and a stated value anchor a link
+UNSCOPED_ANCHOR_RATIO = 0.4  # the same, for a change that names no conditions
 REMOVAL_MATCH_RATIO = 0.5  # share of words a claim subject must have in common with a removed item
 PER_ENTITY_MIN_VALUES = 4  # this many single-source values means one entity per page
 MIN_ADJUDICATED = 3  # fewer adjudicated claims than this and a score is just the prior
@@ -143,6 +144,7 @@ class BuildEvidenceGraph:
     # ------------------------------------------------------------------ pure computation
 
     def build(self, inputs: GraphInputs) -> EvidenceGraph:
+        inputs = separate_off_timeline_claims(inputs)
         events_by_group: dict[str, list[ChangeEvent]] = defaultdict(list)
         for event in inputs.events:
             if event.group_id:
@@ -201,6 +203,22 @@ class BuildEvidenceGraph:
             ]
             if by_anchor:
                 return by_anchor
+            # A claim just separated from a group it did not belong to gets one more chance to
+            # find its own history: a change with no conditions, worded differently ("old key
+            # grace period" for "API key old key retention period"), that moved from or to the
+            # value the claim states, sharing a large part of all their words. Only separated
+            # claims: for the rest, a common value ("2 business days") would link unrelated facts.
+            by_meaning = [
+                e
+                for e in value_events
+                if was_separated(claim)
+                and not e.scope
+                and _states_event_value(claim, e)
+                and token_overlap_ratio(claim_words, f"{e.subject} {e.attribute}")
+                >= UNSCOPED_ANCHOR_RATIO
+            ]
+            if by_meaning:
+                return by_meaning
             return scoped(claim)
 
         claim_events = {c.claim_id: matching(c) for c in inputs.claims}
@@ -768,3 +786,63 @@ def _relation(
         basis=f"{kind.value}: claim asserted {claim.asserted_at or 'undated'}{ended}",
         method="timeline",
     )
+
+
+# --------------------------------------------------------------------------- timeline coherence
+
+
+def _names_same_thing(a: str, b: str) -> bool:
+    """Two subjects name the same thing when one's words contain the other's ("instant payout
+    fee" and "instant payouts")."""
+    wa, wb = set(normalise_phrase(a).split()), set(normalise_phrase(b).split())
+    return bool(wa) and bool(wb) and (wa <= wb or wb <= wa)
+
+
+SEPARATED = "~"  # marks the group of a claim moved out of a group it did not belong to
+
+
+def was_separated(claim: Claim) -> bool:
+    return SEPARATED in (claim.group_id or "")
+
+
+def separate_off_timeline_claims(inputs: GraphInputs) -> GraphInputs:
+    """Move a claim out of a group whose changelog history it does not belong to.
+
+    Canonical grouping is done once, at ingest, by text similarity a model confirmed; it can join
+    two properties that are only worded alike ("API key old key retention" with "API request
+    log retention"). The changelog gives an independent check. In a group whose recorded changes
+    other claims do follow (they state an old or new value), a claim that states none of those
+    values *and* names a different thing from every claim that does is not part of that history:
+    it gets a group of its own. Nothing is merged, and a claim naming the same thing is never
+    moved, so a real disagreement stays a disagreement. Applying this twice changes nothing.
+    """
+    events_by_group: dict[str, list[ChangeEvent]] = defaultdict(list)
+    for event in inputs.events:
+        if event.group_id and event.kind in _VALUE_KINDS:
+            events_by_group[event.group_id].append(event)
+    claims_by_group: dict[str, list[Claim]] = defaultdict(list)
+    for claim in inputs.claims:
+        if claim.group_id:
+            claims_by_group[claim.group_id].append(claim)
+
+    moved: dict[str, Claim] = {}
+    for group, events in events_by_group.items():
+        members = claims_by_group.get(group, [])
+        anchored = [c for c in members if any(_states_event_value(c, e) for e in events)]
+        if not anchored:
+            continue
+        for claim in members:
+            if claim in anchored:
+                continue
+            if any(_names_same_thing(claim.subject, a.subject) for a in anchored):
+                continue
+            own_group = f"{group}{SEPARATED}{normalise_phrase(claim.subject).replace(' ', '-')}"
+            moved[claim.claim_id] = replace(
+                claim,
+                group_id=own_group,
+                canonical_key=canonical_key(own_group, claim.qualifiers),
+            )
+    if not moved:
+        return inputs
+    claims = tuple(moved.get(c.claim_id, c) for c in inputs.claims)
+    return replace(inputs, claims=claims)

@@ -14,7 +14,10 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Protocol
 
-from sage.application.understanding.build_graph import BuildEvidenceGraph
+from sage.application.understanding.build_graph import (
+    BuildEvidenceGraph,
+    separate_off_timeline_claims,
+)
 from sage.application.understanding.entities import AliasTable, build_alias_table
 from sage.application.understanding.graph_types import DocInfo, EvidenceGraph, GraphInputs
 from sage.domain.changes import ChangeEvent
@@ -99,6 +102,8 @@ def build_knowledge(
     tau_margin: float,
     half_life_days: int,
 ) -> Knowledge:
+    # The same regrouping the graph applies, so claims are indexed under the keys it uses.
+    inputs = separate_off_timeline_claims(inputs)
     graph = BuildEvidenceGraph(None, tau_margin=tau_margin, half_life_days=half_life_days).build(
         inputs
     )
