@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" role="img" aria-label="Reliability">
+<rect width="360" height="360" fill="white"/>
+<rect x="40" y="40" width="280" height="280" fill="none" stroke="#999"/>
+<line x1="40" y1="320" x2="320" y2="40" stroke="#999" stroke-dasharray="4 3"/>
+<rect x="284.1" y="66.0" width="24.0" height="254.0" fill="#4a7bd0" opacity="0.8"><title>n=183 confidence=0.91 accuracy=0.91</title></rect>
+<text x="180.0" y="352" font-size="12" text-anchor="middle" fill="#333">mean confidence</text>
+<text x="12" y="180.0" font-size="12" text-anchor="middle" fill="#333" transform="rotate(-90 12 180.0)">accuracy</text>
+<text x="180.0" y="20" font-size="13" text-anchor="middle" fill="#111">Reliability</text>
+</svg>

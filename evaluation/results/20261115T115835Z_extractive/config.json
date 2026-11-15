@@ -1,0 +1,19 @@
+{
+  "ablation": null,
+  "budget": "111 questions x 3 runs x 2 calls = 666 calls, about 2,331,000 tokens (budget unlimited)",
+  "corpus_hash": "a9aff622b87dac39033ab71f8d280cd23c795f520d77c353ada4f71f2ac9e601",
+  "created_at": "2026-11-15T11:58:46.067874+00:00",
+  "git_sha": "c597728e8e8508b681002a886009760810a2ec89",
+  "models": [
+    "extractive-fallback",
+    "rule-based"
+  ],
+  "note": "final v2: no model; answering frozen at c597728",
+  "profile": "extractive",
+  "prompt_files": [],
+  "response_cache": false,
+  "runs": 3,
+  "split": "all",
+  "target": "in-process",
+  "thresholds": "# Tunable thresholds. Versioned in the repository.\n# Values are initial defaults; they are tuned on the dev split only and the tuned values\n# are reported in the README. Never tune on the test split.\nversion: 1\n\nlimits:\n  question_max_chars: 1000\n\nretrieval:\n  candidate_k: 30          # candidates per retriever before fusion\n  rrf_k: 60                # reciprocal rank fusion constant\n  pack_max_passages: 12    # evidence pack size cap\n\nresolution:\n  tau_margin: 0.25             # minimum score margin for \"resolved by recency and support\"\n  recency_half_life_days: 365  # recency weight halves every N days\n\nunderstanding:\n  # Cosine floor for near-duplicate documents. Measured on the corpus: genuine duplicate pairs\n  # score 0.89-0.96, but so do templated sibling pages, so title containment is also required.\n  duplicate_similarity_threshold: 0.85\n  # Candidate threshold for grouping (subject, attribute) pairs. Low on purpose: a model confirms\n  # every merge using example values, and pairs that state different kinds of value never merge.\n  canonical_group_similarity_threshold: 0.65\n"
+}

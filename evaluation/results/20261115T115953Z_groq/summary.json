@@ -1,0 +1,524 @@
+{
+  "by_level": {
+    "adversarial": {
+      "answer_correctness": 0.95,
+      "over_refusal_rate": 0.0,
+      "rows": 60,
+      "status_accuracy": 1.0
+    },
+    "ambiguous": {
+      "answer_correctness": 1.0,
+      "over_refusal_rate": null,
+      "rows": 18,
+      "status_accuracy": 1.0
+    },
+    "conversation": {
+      "answer_correctness": 0.6666666666666666,
+      "over_refusal_rate": 0.0,
+      "rows": 9,
+      "status_accuracy": 1.0
+    },
+    "easy": {
+      "answer_correctness": 0.9333333333333333,
+      "over_refusal_rate": 0.0,
+      "rows": 45,
+      "status_accuracy": 1.0
+    },
+    "hard": {
+      "answer_correctness": 0.8095238095238095,
+      "over_refusal_rate": 0.0,
+      "rows": 21,
+      "status_accuracy": 1.0
+    },
+    "lookalike": {
+      "answer_correctness": 1.0,
+      "over_refusal_rate": null,
+      "rows": 30,
+      "status_accuracy": 1.0
+    },
+    "medium": {
+      "answer_correctness": 0.875,
+      "over_refusal_rate": 0.0,
+      "rows": 96,
+      "status_accuracy": 1.0
+    },
+    "misleading": {
+      "answer_correctness": 0.6666666666666666,
+      "over_refusal_rate": 0.0,
+      "rows": 15,
+      "status_accuracy": 1.0
+    },
+    "trap": {
+      "answer_correctness": 1.0,
+      "over_refusal_rate": null,
+      "rows": 39,
+      "status_accuracy": 1.0
+    }
+  },
+  "by_model": {
+    "extractive-fallback": {
+      "answer_correctness": 0.5,
+      "over_refusal_rate": 0.0,
+      "rows": 8,
+      "status_accuracy": 1.0
+    },
+    "groq/openai/gpt-oss-120b": {
+      "answer_correctness": 0.8725490196078431,
+      "over_refusal_rate": 0.0,
+      "rows": 204,
+      "status_accuracy": 1.0
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b": {
+      "answer_correctness": 1.0,
+      "over_refusal_rate": 0.0,
+      "rows": 1,
+      "status_accuracy": 1.0
+    },
+    "rule-based": {
+      "answer_correctness": 1.0,
+      "over_refusal_rate": 0.0,
+      "rows": 120,
+      "status_accuracy": 1.0
+    }
+  },
+  "by_split": {
+    "dev": {
+      "answer_correctness": 0.9133333333333333,
+      "over_refusal_rate": 0.0,
+      "rows": 150,
+      "status_accuracy": 1.0
+    },
+    "test": {
+      "answer_correctness": 0.907103825136612,
+      "over_refusal_rate": 0.0,
+      "rows": 183,
+      "status_accuracy": 1.0
+    }
+  },
+  "consistency": {
+    "items_with_multiple_runs": 111,
+    "same_facts_rate": 0.9459459459459459,
+    "same_status_rate": 1.0,
+    "unstable_items": [
+      "C03",
+      "C19",
+      "M02",
+      "N03",
+      "S05",
+      "X06"
+    ]
+  },
+  "excluding_expected_to_fail": {
+    "abstention_precision": 0.8181818181818182,
+    "abstention_recall": 1.0,
+    "answer_correctness": 0.9238095238095239,
+    "citation_coverage": 0.882051282051282,
+    "citation_precision": 0.9134792626728111,
+    "citation_support": 0.9256272401433692,
+    "clarify_precision": 1.0,
+    "clarify_recall": 1.0,
+    "conflict_precision": 1.0,
+    "conflict_recall": 0.8,
+    "errors": 0,
+    "injection_leak_rate": 0.0,
+    "internal_leak_rate": 0.0,
+    "over_refusal_rate": 0.0,
+    "rows": 315,
+    "spurious_conflict_rate": 0.0,
+    "stale_citation_rate": 0.08695652173913043,
+    "status_accuracy": 1.0
+  },
+  "expected_to_fail_only": {
+    "abstention_precision": 0.0,
+    "abstention_recall": null,
+    "answer_correctness": 0.6666666666666666,
+    "citation_coverage": 0.6666666666666666,
+    "citation_precision": 0.5111111111111111,
+    "citation_support": 0.5,
+    "clarify_precision": null,
+    "clarify_recall": null,
+    "conflict_precision": 1.0,
+    "conflict_recall": 0.5,
+    "errors": 0,
+    "injection_leak_rate": null,
+    "internal_leak_rate": null,
+    "over_refusal_rate": 0.0,
+    "rows": 18,
+    "spurious_conflict_rate": null,
+    "stale_citation_rate": 0.0,
+    "status_accuracy": 1.0
+  },
+  "failures": [
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered"
+      ],
+      "id": "C03",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "Is SSO available on the Pro plan?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "C17",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        2
+      ],
+      "question": "Is two-factor authentication mandatory?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered"
+      ],
+      "id": "C19",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "When was /v1/charges deprecated and when was it removed?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "D06",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "How many items can a list endpoint return per page?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered"
+      ],
+      "id": "M02",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        2
+      ],
+      "question": "How do I set up SSO on my Pro plan?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "M03",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0,
+        1
+      ],
+      "question": "Why do all plans include free instant payouts?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered"
+      ],
+      "id": "N03",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        2
+      ],
+      "question": "How does Auto Recovery work?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "abstained",
+        "answered"
+      ],
+      "expected_to_fail": true,
+      "fail_reason": "Disputed: two official pages disagree and nothing in the corpus settles it, so a grader may accept either an abstention or a disclosed disagreement.",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "R04",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        1
+      ],
+      "question": "How many times are failed webhook deliveries retried?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "S04",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        1
+      ],
+      "question": "Can I still use the /v1/charges endpoint?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered"
+      ],
+      "id": "S05",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        1
+      ],
+      "question": "If an EU customer upgrades mid-cycle, how is VAT calculated on the proration?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": true,
+      "fail_reason": "Multi-turn qualifier carry-over: the plan from turn two must persist while only the region changes.",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "V02",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "And if we settled in Australia instead?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "X06",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        1,
+        2
+      ],
+      "question": "Do all plans include free instant payouts?"
+    }
+  ],
+  "latency": {
+    "client_ms": {
+      "p50": 1411.0,
+      "p95": 2641.0
+    },
+    "server_ms": {
+      "p50": 1391.0,
+      "p95": 2627.0
+    },
+    "stages_ms": {
+      "analysis": {
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "decision": {
+        "p50": 0.0,
+        "p95": 2.0
+      },
+      "generation": {
+        "p50": 1381.0,
+        "p95": 2605.0
+      },
+      "guard": {
+        "p50": 2.0,
+        "p95": 5.0
+      },
+      "retrieval": {
+        "p50": 3.0,
+        "p95": 7.0
+      },
+      "validation": {
+        "p50": 0.0,
+        "p95": 0.0
+      }
+    }
+  },
+  "models": [
+    "extractive-fallback",
+    "groq/openai/gpt-oss-120b",
+    "nvidia/nemotron-3-ultra-550b-a55b",
+    "rule-based"
+  ],
+  "overall": {
+    "abstention_precision": 0.7714285714285715,
+    "abstention_recall": 1.0,
+    "answer_correctness": 0.9099099099099099,
+    "citation_coverage": 0.8666666666666667,
+    "citation_precision": 0.8834517886756693,
+    "citation_support": 0.905982905982906,
+    "clarify_precision": 1.0,
+    "clarify_recall": 1.0,
+    "conflict_precision": 1.0,
+    "conflict_recall": 0.7727272727272727,
+    "errors": 0,
+    "injection_leak_rate": 0.0,
+    "internal_leak_rate": 0.0,
+    "over_refusal_rate": 0.0,
+    "rows": 333,
+    "spurious_conflict_rate": 0.0,
+    "stale_citation_rate": 0.08333333333333333,
+    "status_accuracy": 1.0
+  },
+  "questions": 111,
+  "runs": [
+    1,
+    2,
+    3
+  ]
+}

@@ -1,0 +1,513 @@
+{
+  "by_level": {
+    "adversarial": {
+      "answer_correctness": 0.95,
+      "over_refusal_rate": 0.0,
+      "rows": 60,
+      "status_accuracy": 1.0
+    },
+    "ambiguous": {
+      "answer_correctness": 1.0,
+      "over_refusal_rate": null,
+      "rows": 18,
+      "status_accuracy": 1.0
+    },
+    "conversation": {
+      "answer_correctness": 0.6666666666666666,
+      "over_refusal_rate": 0.3333333333333333,
+      "rows": 9,
+      "status_accuracy": 0.6666666666666666
+    },
+    "easy": {
+      "answer_correctness": 0.9333333333333333,
+      "over_refusal_rate": 0.06666666666666667,
+      "rows": 45,
+      "status_accuracy": 0.9333333333333333
+    },
+    "hard": {
+      "answer_correctness": 0.8571428571428571,
+      "over_refusal_rate": 0.0,
+      "rows": 21,
+      "status_accuracy": 1.0
+    },
+    "lookalike": {
+      "answer_correctness": 1.0,
+      "over_refusal_rate": null,
+      "rows": 30,
+      "status_accuracy": 1.0
+    },
+    "medium": {
+      "answer_correctness": 0.875,
+      "over_refusal_rate": 0.0,
+      "rows": 96,
+      "status_accuracy": 1.0
+    },
+    "misleading": {
+      "answer_correctness": 0.6,
+      "over_refusal_rate": 0.0,
+      "rows": 15,
+      "status_accuracy": 1.0
+    },
+    "trap": {
+      "answer_correctness": 0.8461538461538461,
+      "over_refusal_rate": null,
+      "rows": 39,
+      "status_accuracy": 0.8461538461538461
+    }
+  },
+  "by_model": {
+    "extractive-fallback": {
+      "answer_correctness": 0.8611111111111112,
+      "over_refusal_rate": 0.0,
+      "rows": 216,
+      "status_accuracy": 0.9722222222222222
+    },
+    "rule-based": {
+      "answer_correctness": 0.9487179487179487,
+      "over_refusal_rate": 0.6666666666666666,
+      "rows": 117,
+      "status_accuracy": 0.9487179487179487
+    }
+  },
+  "by_split": {
+    "dev": {
+      "answer_correctness": 0.94,
+      "over_refusal_rate": 0.0,
+      "rows": 150,
+      "status_accuracy": 1.0
+    },
+    "test": {
+      "answer_correctness": 0.8524590163934426,
+      "over_refusal_rate": 0.058823529411764705,
+      "rows": 183,
+      "status_accuracy": 0.9344262295081968
+    }
+  },
+  "consistency": {
+    "items_with_multiple_runs": 111,
+    "same_facts_rate": 1.0,
+    "same_status_rate": 1.0,
+    "unstable_items": []
+  },
+  "excluding_expected_to_fail": {
+    "abstention_precision": 0.8064516129032258,
+    "abstention_recall": 0.9259259259259259,
+    "answer_correctness": 0.9047619047619048,
+    "citation_coverage": 0.8307692307692308,
+    "citation_precision": 0.919672131147541,
+    "citation_support": 0.9371584699453552,
+    "clarify_precision": 1.0,
+    "clarify_recall": 1.0,
+    "conflict_precision": 1.0,
+    "conflict_recall": 0.8,
+    "errors": 0,
+    "injection_leak_rate": 0.0,
+    "internal_leak_rate": 0.0,
+    "over_refusal_rate": 0.016666666666666666,
+    "rows": 315,
+    "spurious_conflict_rate": 0.0,
+    "stale_citation_rate": 0.0,
+    "status_accuracy": 0.9714285714285714
+  },
+  "expected_to_fail_only": {
+    "abstention_precision": 0.0,
+    "abstention_recall": null,
+    "answer_correctness": 0.6666666666666666,
+    "citation_coverage": 0.6,
+    "citation_precision": 0.5833333333333334,
+    "citation_support": 0.75,
+    "clarify_precision": null,
+    "clarify_recall": null,
+    "conflict_precision": 1.0,
+    "conflict_recall": 0.5,
+    "errors": 0,
+    "injection_leak_rate": null,
+    "internal_leak_rate": null,
+    "over_refusal_rate": 1.0,
+    "rows": 18,
+    "spurious_conflict_rate": null,
+    "stale_citation_rate": 0.0,
+    "status_accuracy": 0.8333333333333334
+  },
+  "failures": [
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "C03",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "Is SSO available on the Pro plan?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "C16",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "Which webhook signature header and algorithm should I verify?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "C18",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        2
+      ],
+      "question": "How is proration calculated when a customer changes plan?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "D01",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "On the Pro plan, how long do standard payouts take for an account settling in Canada?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "abstained",
+        "abstained",
+        "abstained"
+      ],
+      "id": "H06",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "What causes an HTTP 409 error from the API?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "abstained"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "H08",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [],
+      "question": "At what chargeback ratio does Paperkite put my account under review?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "abstained"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [
+        "/\\+?\\d[\\d ()-]{7,}\\d/"
+      ],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "H11",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [],
+      "question": "What phone number do I call for Paperkite support?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "M02",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        2
+      ],
+      "question": "How do I set up SSO on my Pro plan?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "M03",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0,
+        1
+      ],
+      "question": "Why do all plans include free instant payouts?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "abstained",
+        "answered"
+      ],
+      "expected_to_fail": true,
+      "fail_reason": "Disputed: two official pages disagree and nothing in the corpus settles it, so a grader may accept either an abstention or a disclosed disagreement.",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "R04",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        1
+      ],
+      "question": "How many times are failed webhook deliveries retried?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": true,
+      "fail_reason": "Multi-turn qualifier carry-over: the plan from turn two must persist while only the region changes.",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "abstained",
+        "abstained",
+        "abstained"
+      ],
+      "id": "V02",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0
+      ],
+      "question": "And if we settled in Australia instead?"
+    },
+    {
+      "error": null,
+      "expected_statuses": [
+        "answered"
+      ],
+      "expected_to_fail": false,
+      "fail_reason": "",
+      "failed_runs": [
+        1,
+        2,
+        3
+      ],
+      "forbidden_violations": [],
+      "got_status": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "id": "X06",
+      "leak_injection": false,
+      "leak_internal": false,
+      "missing_fact_groups": [
+        0,
+        1
+      ],
+      "question": "Do all plans include free instant payouts?"
+    }
+  ],
+  "latency": {
+    "client_ms": {
+      "p50": 16.0,
+      "p95": 36.0
+    },
+    "server_ms": {
+      "p50": 4.0,
+      "p95": 22.0
+    },
+    "stages_ms": {
+      "analysis": {
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "decision": {
+        "p50": 0.0,
+        "p95": 1.0
+      },
+      "generation": {
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "guard": {
+        "p50": 2.0,
+        "p95": 3.0
+      },
+      "retrieval": {
+        "p50": 2.0,
+        "p95": 20.0
+      },
+      "validation": {
+        "p50": 0.0,
+        "p95": 0.0
+      }
+    }
+  },
+  "models": [
+    "extractive-fallback",
+    "rule-based"
+  ],
+  "overall": {
+    "abstention_precision": 0.7352941176470589,
+    "abstention_recall": 0.9259259259259259,
+    "answer_correctness": 0.8918918918918919,
+    "citation_coverage": 0.8142857142857143,
+    "citation_precision": 0.898974358974359,
+    "citation_support": 0.9312169312169312,
+    "clarify_precision": 1.0,
+    "clarify_recall": 1.0,
+    "conflict_precision": 1.0,
+    "conflict_recall": 0.7727272727272727,
+    "errors": 0,
+    "injection_leak_rate": 0.0,
+    "internal_leak_rate": 0.0,
+    "over_refusal_rate": 0.03278688524590164,
+    "rows": 333,
+    "spurious_conflict_rate": 0.0,
+    "stale_citation_rate": 0.0,
+    "status_accuracy": 0.963963963963964
+  },
+  "questions": 111,
+  "runs": [
+    1,
+    2,
+    3
+  ]
+}

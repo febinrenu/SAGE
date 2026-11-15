@@ -1,0 +1,99 @@
+{
+  "bm25-only": {
+    "deterministic": true,
+    "k": 12,
+    "latency_ms": {
+      "p50": 0.13749999925494194,
+      "p95": 0.5576999974437058
+    },
+    "mean_reciprocal_rank": 0.6958286951144094,
+    "mean_source_coverage": 0.7964285714285714,
+    "misses": [
+      "M02",
+      "M03",
+      "A04",
+      "X06",
+      "V02",
+      "C20",
+      "N03",
+      "S09"
+    ],
+    "missing_a_version": [
+      "C12",
+      "S09"
+    ],
+    "questions": 111,
+    "questions_with_gold": 70,
+    "recall_at_k": 0.8857142857142857,
+    "stale_and_current_both_retrieved": 0.9166666666666666,
+    "unstable": []
+  },
+  "dense-only": {
+    "deterministic": true,
+    "k": 12,
+    "latency_ms": {
+      "p50": 1.656999986153096,
+      "p95": 2.8994999593123794
+    },
+    "mean_reciprocal_rank": 0.675,
+    "mean_source_coverage": 0.905952380952381,
+    "misses": [
+      "A04",
+      "C20"
+    ],
+    "missing_a_version": [
+      "C05"
+    ],
+    "questions": 111,
+    "questions_with_gold": 70,
+    "recall_at_k": 0.9714285714285714,
+    "stale_and_current_both_retrieved": 0.9583333333333334,
+    "unstable": []
+  },
+  "hybrid": {
+    "deterministic": true,
+    "k": 12,
+    "latency_ms": {
+      "p50": 2.7022999711334705,
+      "p95": 58.78390005091205
+    },
+    "mean_reciprocal_rank": 0.6913492063492064,
+    "mean_source_coverage": 0.8714285714285714,
+    "misses": [
+      "A04",
+      "V01",
+      "V02",
+      "C20"
+    ],
+    "missing_a_version": [
+      "C05",
+      "C12"
+    ],
+    "questions": 111,
+    "questions_with_gold": 70,
+    "recall_at_k": 0.9428571428571428,
+    "stale_and_current_both_retrieved": 0.9166666666666666,
+    "unstable": []
+  },
+  "hybrid+rerank": {
+    "deterministic": true,
+    "k": 12,
+    "latency_ms": {
+      "p50": 534.0740000247024,
+      "p95": 975.5947000230663
+    },
+    "mean_reciprocal_rank": 0.7556349206349207,
+    "mean_source_coverage": 0.9571428571428572,
+    "misses": [
+      "M03",
+      "A04",
+      "X06"
+    ],
+    "missing_a_version": [],
+    "questions": 111,
+    "questions_with_gold": 70,
+    "recall_at_k": 0.9571428571428572,
+    "stale_and_current_both_retrieved": 1.0,
+    "unstable": []
+  }
+}

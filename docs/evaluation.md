@@ -153,6 +153,18 @@ Before a run the harness prints the planned calls and tokens and refuses to star
 exceed the free-tier budget for the profile, unless `--force` is given. The budget figures are
 planning numbers; check the provider's current limits.
 
+## Committed runs
+
+| Folder | What it is |
+|---|---|
+| `20261115T115953Z_groq` | final: hosted, all 111 questions, three runs |
+| `20261115T115835Z_extractive` | final: no model, all 111 questions, three runs |
+| `20261115T123132Z_local` | final: Llama 3.2 3B through Ollama, all 111 questions, three runs |
+| `20261114T192953Z_groq`, `20261114T192938Z_extractive` | the first frozen evaluation (95 questions, labels before the audit), kept unchanged |
+
+Each final folder also holds `calibration.md` and `retrieval_report.md`; `comparison.md` sets all five side by
+side. The README's evaluation section summarises them.
+
 ## Not done
 
 The no-evidence-graph ablation (answering with the fact layer switched off) has not been run.

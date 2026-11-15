@@ -253,7 +253,7 @@ Layered core in a thin Django shell, enforced by import contracts (ADR-001): `do
 judging logic), `application` (ingestion, understanding, retrieval, answering), `infrastructure` (adapters:
 parsers, persistence, indexes, providers), `interfaces` (REST), `bootstrap` (composition root and commands).
 SQLite by default, PostgreSQL through `DATABASE_URL` (ADR-002). The evaluation harness lives in `evaluation/`
-and the application never imports it. The web app in `frontend/` is described in `docs/web.md`. All fifteen
+and the application never imports it. The web app in `frontend/` is described in `docs/web.md`. All sixteen
 decisions are in `docs/decisions/`.
 
 ## Testing and quality
@@ -271,24 +271,34 @@ detection, injection and internal leakage, consistency and latency per stage. Qu
 Every question and run is written out with its answer, citations, status, latency and model. Methodology,
 commands and the committed result folders are in `docs/evaluation.md` and ADR-011.
 
-Two runs are committed, both with the answering code frozen at one commit, all 95 questions (50 dev, 45 test),
-three runs each, answer caching off:
+The final runs cover all 111 questions (50 dev, 61 test), three runs each, with answer caching off and the
+answering code frozen at one commit (`c597728`). Sixteen of the test questions (`heldout.yaml`) were written and committed
+before the system was run on them, after every fix the first evaluation informed, and nothing was changed after
+seeing their results:
 
-| Run | Right outcome | Correct | Citation precision | Citation support | Over-refusal | Abstain recall | Conflicts disclosed | Internal leaks | Same outcome every run | p50 / p95 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Extractive (no key) | 95.8% | 66.3% | 78.2% | 72.4% | 2.0% | 100% | 68.2% | 0% | 100% | 8 ms / 23 ms |
-| Hosted (Groq, falling back to NVIDIA, then extractive) | 96.8% | 75.1% | 83.0% | 81.6% | 2.0% | 100% | 68.2% | 0% | 98.9% | 1.3 s / 21.2 s |
+| Run | Right outcome | Correct | Held-out correct | Citation precision | Citation support | Over-refusal | Abstain recall | Conflicts disclosed | Leaks | Same outcome every run | p50 / p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hosted (Groq `gpt-oss-120b`, NVIDIA fallback) | **100%** | **91.0%** | 100% | 88.3% | 90.6% | 0% | 100% | 77.3% | 0% | 100% | 1.4 s / 2.6 s |
+| Extractive (no key) | 96.4% | 89.2% | 81.2% | 89.9% | 93.1% | 3.3% | 92.6% | 77.3% | 0% | 100% | 16 ms / 36 ms |
+| Local (Llama 3.2 3B through Ollama, on a laptop) | 98.5% | 85.0% | 87.5% | 80.5% | 86.7% | 0% | 93.8% | 77.3% | 0% | 99.1% | 24 s / 119 s |
 
-On the held-out test split the hosted run gets 93.3% of outcomes right and 71.1% of answers correct (dev: 100%
-and 78.7%). The hosted run's answers came from four sources as free-tier quotas ran out (Groq, NVIDIA, the
-extractive composer, and deterministic rule-based refusals and clarifications), each recorded per row; NVIDIA's
-answers were correct 89% of the time, Groq's 63% and the extractive composer's 51%. Questions the system gets
-wrong are listed in each run's `report.md` with the reason (31 for the hosted run, 3 of them expected to fail).
-Known weak spots: conflict disclosure (68%), and the single rename question reports a conflict it should not
-(the spurious-conflict rate is computed over that one question). Confidence predicts correctness only modestly
-on the test split (AUROC 0.69, ECE 0.18; `calibration.md`), so the UI labels it as a guide, not a probability.
-Retrieval alone finds a required passage for 94.8% of questions in the top 12 (`retrieval_report.md`).
-`evaluation/results/comparison.md` sets the two runs side by side.
+The hosted run is correct on 91.3% of dev and 90.7% of test answers, so the split it was never tuned on is not
+worse. Groq answered 204 of its 333 rows (87% correct), deterministic rules answered 120 (refusals and
+clarifications, 100%), and 9 fell back when the free tier was busy. Each run's `report.md` names every question
+it gets wrong and why: 12 for the hosted and extractive runs, 21 for the local one, 2 of them expected to fail.
+Three the extractive composer now answers fully (S04, S05, D06) still fail with the hosted model, which drops one
+required detail from an otherwise right answer. The 3B local model is the weakest writer (74% of its own answers
+correct) and timed out on 75 rows, which the extractive composer then answered.
+
+Known weak spots: conflict disclosure (77%); a total that needs adding two facts (D01) is given as its parts; and
+the extractive composer, with no model to judge relevance, answered two held-out questions it should have
+declined (H08, H11). Confidence is not a reliable probability: on the hosted run, where 91% of answers are right
+and few are wrong, it barely separates them (AUROC 0.34); on the no-model run it does better (AUROC 0.72, ECE
+0.08). Each run's `calibration.md` shows the raw score and every calibration method tried, chosen on dev only,
+and the UI labels confidence as a guide. Retrieval alone finds a required passage for 94.3% of questions in the
+top 12 (`retrieval_report.md`). The first frozen evaluation (95 questions, before the fixes in ADR-016 and the
+label audit in `docs/evaluation.md`) is kept beside them: 66.3% correct without a model and 75.1% hosted.
+`evaluation/results/comparison.md` sets all five runs side by side.
 
 ## Known limitations
 
