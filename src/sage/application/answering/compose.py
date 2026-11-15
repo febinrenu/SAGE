@@ -16,18 +16,25 @@ from decimal import Decimal
 from pydantic import BaseModel, Field
 
 from sage.application.answering.frame import QueryFrame
-from sage.application.answering.knowledge import Knowledge, KnowledgePassage, tokens_of
+from sage.application.answering.knowledge import (
+    Knowledge,
+    KnowledgePassage,
+    identifiers_of,
+    tokens_of,
+)
 from sage.application.answering.policy import (
     _AUTHORITY,
     MatchedFact,
     _consistent,
 )
 from sage.application.ports import LLMRequest, Message, ScoredId, StructuredGenerator
+from sage.domain.changes import ChangeKind
 from sage.domain.claims import ValueKind
 from sage.domain.decision import Decision
 from sage.domain.errors import ProviderError
 from sage.domain.evidence import FactState, ResolutionStatus
 from sage.domain.normalize import value_signature
+from sage.domain.reliability import ReliabilityScope
 
 STALE_DOCUMENT = 0.5  # staleness at or above this ranks a page's passages last
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -356,6 +363,7 @@ def _display_value(kb: Knowledge, state: FactState) -> str:
 
 
 _ENDED = {ResolutionStatus.REMOVED, ResolutionStatus.DEPRECATED}
+_ENDING_CHANGES = {ChangeKind.DEPRECATED, ChangeKind.REMOVED, ChangeKind.REMOVED_FEATURE}
 _NOT_A_FACT = {ResolutionStatus.UNRESOLVED, ResolutionStatus.PER_ENTITY}
 MAX_COMPANIONS = 2  # extra facts an extractive answer may add to its leading fact
 COMPANION_GAIN = 0.2  # share of the question a companion's subject must name that the lead does not
@@ -391,22 +399,35 @@ def _polar_prefix(kb: Knowledge, frame: QueryFrame | None, state: FactState, sho
     if frame is None or not frame.polar:
         return ""
     value = state.current_value
-    if value is not None and value.kind is ValueKind.BOOLEAN and value.boolean is not None:
-        return "Yes. " if value.boolean else "No. "
     lowered = shown.lower().strip(" .")
+    boolean = value.boolean if value is not None and value.kind is ValueKind.BOOLEAN else None
+    affirmed = boolean is True or bool(_AFFIRMED.search(lowered))
+    # The conditions come first: "available" on the plans a fact lists answers for those plans
+    # only. For another plan it means "no" (the list is where it is available); a negative
+    # value about other plans says nothing about the one asked.
+    for dimension, named in frame.bound.items():
+        names = kb.qualifier_values.get(dimension, set())
+        listed = {n for n in names if re.search(rf"\b{re.escape(n)}\b", shown, re.IGNORECASE)}
+        conditions = " ".join(v for d, v in state.qualifiers if d.lower() == dimension.lower())
+        under = {n for n in names if re.search(rf"\b{re.escape(n)}\b", conditions, re.IGNORECASE)}
+        if not listed and affirmed:
+            listed = under
+        if listed:
+            return "Yes. " if named in listed else "No. "
+        if under and named not in under:
+            return ""
+    if boolean is not None:
+        return "Yes. " if boolean else "No. "
     if lowered and re.search(rf"\b{re.escape(lowered)}\b", frame.question.lower()):
         return "Yes. "
     if value is not None and value.number is not None and _MAXIMUM.search(state.attribute):
         asked = _numbers_asked(frame.question)
         if asked:  # "Can I apply two coupons?" against a maximum of one
             return "No. " if max(asked) > value.number else "Yes. "
-    for dimension, named in frame.bound.items():
-        names = kb.qualifier_values.get(dimension, set())
-        listed = {n for n in names if re.search(rf"\b{re.escape(n)}\b", shown, re.IGNORECASE)}
-        if not listed:
-            continue
-        return "Yes. " if named in listed else "No. "
     return ""
+
+
+_AFFIRMED = re.compile(r"^(?:available|included|supported|enabled|yes|true)$")
 
 
 def _fact_sentence(
@@ -441,8 +462,10 @@ def _companions(
     if frame is not None:
         weights = {t: kb.token_weight.get(t, kb.unseen_word_weight) for t in frame.content}
     total = sum(weights.values()) or 1.0
-    uncovered = {t for t in weights if t not in lead_words}
     bound = dict(frame.bound) if frame is not None else {}
+    # "Starter plan" names a condition, not a part of the question a companion could answer.
+    naming = {t for d, v in bound.items() for t in tokens_of(f"{d} {v}")}
+    uncovered = {t for t in weights if t not in lead_words and t not in naming}
     scored: list[tuple[int, float, int, MatchedFact]] = []
     for match in matched:
         state = match.state
@@ -470,7 +493,9 @@ def _companions(
                 and (lead_subject <= subject_words or subject_words <= lead_subject)
             )
         )
-        related = same_thing and bool(lead_attribute & set(tokens_of(state.attribute)))
+        related = (
+            same_thing and bool(lead_attribute & set(tokens_of(state.attribute)))
+        ) or _other_bound(kb, lead, state)
         repeats = lead.current_value is not None and value_signature(
             state.current_value
         ) == value_signature(lead.current_value)
@@ -485,19 +510,64 @@ def _companions(
     return [item[3] for item in scored[:MAX_COMPANIONS]]
 
 
+# Words that say which bound of a quantity is stated, not what the quantity is.
+_BOUND_WORDS = frozenset(tokens_of("default maximum minimum max min limit"))
+
+
+def _other_bound(kb: Knowledge, lead: FactState, state: FactState) -> bool:
+    """The same quantity from the same page, at another bound: a default and its maximum.
+
+    "Default items per page: 10" alone misleads anyone asking how many a page can hold.
+    """
+    lead_measure = set(tokens_of(lead.attribute))
+    measure = set(tokens_of(state.attribute))
+    if not (lead_measure & _BOUND_WORDS) or not (measure & _BOUND_WORDS):
+        return False
+    if lead_measure & _BOUND_WORDS == measure & _BOUND_WORDS:
+        return False
+    if not (lead_measure - _BOUND_WORDS) or lead_measure - _BOUND_WORDS != measure - _BOUND_WORDS:
+        return False
+    return bool(_source_docs(kb, lead) & _source_docs(kb, state))
+
+
+def _source_docs(kb: Knowledge, state: FactState) -> set[str]:
+    return {
+        claim.doc_id
+        for cid in state.winning_claim_ids
+        if (claim := kb.claims_by_id.get(cid)) is not None
+    }
+
+
 def _ended_entries(
     kb: Knowledge, primary: MatchedFact, matched: Sequence[MatchedFact]
 ) -> list[str]:
     """Changelog entries that deprecated or removed the same thing, oldest first (at most two)."""
     subject = set(tokens_of(primary.state.subject))
+    # An API path names one thing wherever the fact carries it ("API / `/v1/charges`").
+    paths = set(identifiers_of(f"{primary.state.subject} {primary.state.attribute}"))
     entry_dates = _entry_dates(kb)
     found: list[str] = []
     for match in [primary, *matched]:
         if match.state.status not in _ENDED:
             continue
-        if match is not primary and not (subject & set(tokens_of(match.state.subject))):
+        other = match.state
+        same = subject & set(tokens_of(other.subject)) or paths & set(
+            identifiers_of(f"{other.subject} {other.attribute}")
+        )
+        if match is not primary and not same:
             continue
         found.extend(pid for pid in _removal_passage_ids(kb, match) if pid not in found)
+    # Every recorded step in the end of the same API path (deprecated, then removed), even one
+    # stored under a fact retrieval did not return.
+    for event in kb.events:
+        if (
+            paths
+            and event.kind in _ENDING_CHANGES
+            and event.passage_id in kb.passages
+            and event.passage_id not in found
+            and paths & set(identifiers_of(kb.passages[event.passage_id].text))
+        ):
+            found.append(event.passage_id)
     ordered = sorted(
         found, key=lambda pid: (pid not in entry_dates, str(entry_dates.get(pid, "")), pid)
     )
@@ -543,13 +613,51 @@ def compose_extractive(
             sentences.append(_fact_sentence(kb, frame, companion, pack, lead=False))
         return tuple(sentences)
     # Passage-only answers: keep retrieval order but put pages from documents the graph found
-    # stale after the rest (a stable sort, so order is otherwise unchanged).
-    ranked = sorted(pack.passages, key=lambda p: p.staleness >= STALE_DOCUMENT)[:2]
+    # stale, then pages of a kind the timeline has shown to be unreliable, after the rest (a
+    # stable sort over the best few, so order is otherwise unchanged and a page far down the
+    # ranking is never promoted). A passage that only repeats its page's title says nothing.
+    unreliable = _unreliable_types(kb)
+    pool = [p for p in pack.passages if not _only_a_title(p)] or list(pack.passages)
+    ranked = sorted(
+        pool[:PASSAGE_POOL],
+        key=lambda p: (p.staleness >= STALE_DOCUMENT, p.doc_type.value in unreliable),
+    )[:2]
     entry_dates = _entry_dates(kb)
     if all(p.passage_id in entry_dates for p in ranked):
         ranked = sorted(ranked, key=lambda p: entry_dates[p.passage_id])  # a history reads forwards
+    elif len({p.doc_id for p in ranked}) == 1:
+        ranked = sorted(ranked, key=_position)  # steps from one page keep the page's order
     # A changelog entry is quoted with its date: "when" is often exactly what was asked.
     return tuple((_dated(kb, p.passage_id), (p.passage_id,)) for p in ranked)
+
+
+PASSAGE_POOL = 4  # how far down the retrieval ranking a passage-only answer may look
+# A kind of page whose adjudicated claims were wrong at least as often as right, on enough claims
+# to say so, is quoted only after pages of other kinds.
+UNRELIABLE_MEAN = 0.5
+UNRELIABLE_MIN_ADJUDICATED = 3
+
+
+def _unreliable_types(kb: Knowledge) -> frozenset[str]:
+    return frozenset(
+        s.scope_id
+        for s in kb.graph.reliability
+        if s.scope is ReliabilityScope.DOC_TYPE
+        and s.adjudicated_n >= UNRELIABLE_MIN_ADJUDICATED
+        and s.mean <= UNRELIABLE_MEAN
+    )
+
+
+def _position(passage: KnowledgePassage) -> int:
+    """Where a passage sits in its page, from the ``#p<n>`` its id ends with."""
+    found = re.search(r"#p(\d+)$", passage.passage_id)
+    return int(found.group(1)) if found else 0
+
+
+def _only_a_title(passage: KnowledgePassage) -> bool:
+    text = passage.text.strip().strip("#").strip().lower()
+    names = {passage.title.strip().lower(), *(h.strip().lower() for h in passage.heading_path)}
+    return text in names
 
 
 def _fact_passage_ids(kb: Knowledge, match: MatchedFact, *, include_stale: bool) -> list[str]:

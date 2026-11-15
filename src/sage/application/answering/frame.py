@@ -217,6 +217,7 @@ _STOP = frozenset(
         "based",
         "explain",
         "describe",
+        "confirm",
         "whether",
         "something",
         "anything",
@@ -271,7 +272,10 @@ def redact_card_numbers(text: str) -> tuple[str, bool]:
 
 
 _POLAR = re.compile(
-    r"^(?:is|are|was|were|does|do|did|can|could|will|would|must|should|has|have)\s", re.I
+    r"^(?:is|are|was|were|does|do|did|can|could|will|would|must|should|has|have)\s"
+    # A statement with a tag asking for confirmation ("My plan includes X, right?").
+    r"|,\s*(?:right|correct|true|yes|no|isn't it|doesn't it|don't they|aren't they)\s*\?\s*$",
+    re.I,
 )
 
 
@@ -380,7 +384,7 @@ def analyse(question: str, kb: Knowledge) -> QueryFrame:
         expansion_terms=tuple(sorted(terms)),
         future=future,
         restricted=restricted,
-        polar=bool(_POLAR.match(clean.strip())),
+        polar=bool(_POLAR.search(clean.strip())),
         redacted=redacted,
         procedural=bool(_PROCEDURAL.search(clean)),
     )

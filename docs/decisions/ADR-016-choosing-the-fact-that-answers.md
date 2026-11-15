@@ -45,6 +45,19 @@ from model quality. Several were confident wrong answers, which the brief rates 
    described further (a fee and its minimum), or a fact whose subject names part of the question the
    first does not. A yes/no question leads with Yes or No only when the stored value settles it.
 
+7. **An API path is one word.** "/v1/charges" is kept whole as well as split, so a fact naming that path
+   covers the question better than one sharing only "endpoint". Every recorded step in a path's end
+   (deprecated, then removed) is quoted, even one stored under a fact retrieval did not return.
+8. **Yes or no follows the plans a fact lists.** "Available" on Scale and Enterprise answers "no" for Pro;
+   a negative value about other plans answers nothing. A statement with a confirming tag ("..., right?")
+   is a yes/no question. The words naming a condition ("Starter plan") are not topic, either for the
+   leading fact or for a companion.
+9. **Quoted passages favour sources that have earned it.** When no fact answers and passages are quoted,
+   a kind of page the timeline has shown wrong at least half the time (on three or more adjudicated
+   claims) is quoted after other pages among the best four; a passage that only repeats a title is
+   skipped; steps from one page keep the page's order. A default is given with its maximum from the
+   same page.
+
 ## Consequences
 
 - On the frozen question set with no model, answers judged correct rose from 66.3% to 78.9% and right
@@ -52,6 +65,9 @@ from model quality. Several were confident wrong answers, which the brief rates 
   frozen run's failures on both splits, the test split is no longer blind; the frozen runs stay
   committed as the held-out result, and a set of new questions is written and committed before the
   final runs, so those runs include questions no fix was tuned on.
+- Rules 7 to 9 came after the label audit (docs/evaluation.md). Against the audited labels, no-model
+  correctness rose from 85.3% to 90.5% (D03, D06, S04, S05, X19 fixed), with no question regressing.
+  They also stop a confident wrong "Yes" to "Does the Pro plan include live chat?".
 - Every rule above is tested on an invented product, and each test was checked to fail without its rule.
 - Known gaps: two official pages that disagree but were never grouped as one property (webhook retries)
   are not detected as a conflict; a total that needs adding two facts (a plan's payout time plus a

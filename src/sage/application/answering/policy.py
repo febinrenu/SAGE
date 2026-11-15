@@ -115,7 +115,10 @@ def _relevance(frame: QueryFrame, kb: Knowledge, state: FactState) -> float:
     total = sum(weights.values())
     if not total:
         return 0.0
-    topic = sum(w for t, w in weights.items() if t in words)
+    # "Starter plan" names a condition: neither word is the topic, so a fact about plans in general
+    # (a plan's new name) does not cover a question about something on that plan.
+    naming = {t for d, v in frame.bound.items() for t in tokens_of(f"{d} {v}")}
+    topic = sum(w for t, w in weights.items() if t in words and t not in naming)
     if not topic:
         # A fact that shares only the condition the question names ("on the Pro plan") is not
         # about the question: every Pro fact would otherwise score the same.

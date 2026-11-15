@@ -39,8 +39,19 @@ def stem(word: str) -> str:
     return word
 
 
+# An API path ("/v1/charges", "v2/refunds"): it names one thing exactly, so it is also kept whole.
+# It starts with a slash or a version segment, which plain prose ("and/or", "€49/month") never does.
+_IDENTIFIER = re.compile(r"(?:(?<![\w/])/|(?<![\w/])(?=v\d+/))([a-z0-9_]+(?:/[a-z0-9_{}]+)*)")
+
+
+def identifiers_of(text: str) -> list[str]:
+    return [m.group(1) for m in _IDENTIFIER.finditer(text.lower())]
+
+
 def tokens_of(text: str) -> list[str]:
-    return [stem(w) for w in _WORD.findall(text.lower())]
+    """Stemmed words, then any API paths whole (so "/v1/charges" is not just "v1" and "charges")."""
+    lowered = text.lower()
+    return [stem(w) for w in _WORD.findall(lowered)] + identifiers_of(lowered)
 
 
 @dataclass(frozen=True, slots=True)
