@@ -437,6 +437,10 @@ class ModelStatusSerializer(S[Any]):
 class EvaluationRunSerializer(S[Any]):
     run_id = serializers.CharField()
     summary = serializers.JSONField()
+    ablation = serializers.CharField(
+        allow_null=True,
+        help_text="The part of the system the run switched off, or null for the full system.",
+    )
 
 
 class EvaluationListSerializer(S[Any]):

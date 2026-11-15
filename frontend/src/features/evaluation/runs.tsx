@@ -8,12 +8,13 @@ import { Badge } from "@/components/ui/badges";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { useEvaluations } from "@/lib/api/queries";
-import { asSummary } from "@/lib/evaluation";
+import { asSummary, latestRun } from "@/lib/evaluation";
 import { ms, percent, runLabel } from "@/lib/format";
 
 export function RunsView() {
   const evaluations = useEvaluations();
   const runs = [...(evaluations.data?.results ?? [])].sort((a, b) => b.run_id.localeCompare(a.run_id));
+  const latest = latestRun(runs);
 
   return (
     <PageBody wide>
@@ -37,10 +38,11 @@ export function RunsView() {
       )}
       {runs.length > 0 && (
         <ul className="mt-8 grid gap-4 lg:grid-cols-2">
-          {runs.map((run, index) => {
+          {runs.map((run) => {
             const summary = asSummary(run.summary);
             const overall = summary.overall ?? {};
             const label = runLabel(run.run_id);
+            const profile = run.ablation ? label.profile.replace(`_${run.ablation}`, "") : label.profile;
             return (
               <li key={run.run_id}>
                 <Link
@@ -48,8 +50,15 @@ export function RunsView() {
                   className="plate group flex h-full flex-col gap-5 rounded-l p-6 transition-transform duration-200 hover:-translate-y-0.5"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={index === 0 ? "accent" : "neutral"}>{index === 0 ? "latest" : label.when}</Badge>
-                    <Badge tone="ink">{label.profile || "run"}</Badge>
+                    <Badge tone={run.run_id === latest?.run_id ? "accent" : "neutral"}>
+                      {run.run_id === latest?.run_id ? "latest" : label.when}
+                    </Badge>
+                    <Badge tone="ink">{profile || "run"}</Badge>
+                    {run.ablation && (
+                      <Badge tone="amber" title="A comparison run with part of the system switched off">
+                        comparison: {run.ablation.replace(/-/g, " ")}
+                      </Badge>
+                    )}
                     <span className="text-body-s text-muted">
                       {summary.questions} questions x {summary.runs?.length ?? 1} runs
                     </span>

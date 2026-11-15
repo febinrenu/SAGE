@@ -54,7 +54,9 @@ class FilePlatformCatalog:
             run_id = summary.parent.name
             if run_id.startswith("_"):
                 continue
-            runs.append({"run_id": run_id, "summary": _load(summary)})
+            runs.append(
+                {"run_id": run_id, "summary": _load(summary), "ablation": _ablation(summary.parent)}
+            )
         return runs
 
     def get_evaluation(self, run_id: str) -> JsonObject | None:
@@ -64,7 +66,11 @@ class FilePlatformCatalog:
         summary = directory / "summary.json"
         if not summary.is_file():
             return None
-        result: JsonObject = {"run_id": run_id, "summary": _load(summary)}
+        result: JsonObject = {
+            "run_id": run_id,
+            "summary": _load(summary),
+            "ablation": _ablation(directory),
+        }
         config = directory / "config.json"
         if config.is_file():
             result["config"] = _load(config)
@@ -181,6 +187,15 @@ class FilePlatformCatalog:
             },
             "per_request_selection": per_request_selection,
         }
+
+
+def _ablation(run_dir: Path) -> str | None:
+    """The part of the system a run switched off (from its config), or None for the full system."""
+    config = run_dir / "config.json"
+    if not config.is_file():
+        return None
+    value = _load(config).get("ablation")
+    return str(value) if value else None
 
 
 def _load(path: Path) -> Any:

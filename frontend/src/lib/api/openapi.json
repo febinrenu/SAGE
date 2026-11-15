@@ -2170,9 +2170,15 @@
                         "type": "string"
                     },
                     "summary": {},
+                    "ablation": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The part of the system the run switched off, or null for the full system."
+                    },
                     "config": {}
                 },
                 "required": [
+                    "ablation",
                     "run_id",
                     "summary"
                 ]
@@ -2260,9 +2266,15 @@
                     "run_id": {
                         "type": "string"
                     },
-                    "summary": {}
+                    "summary": {},
+                    "ablation": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The part of the system the run switched off, or null for the full system."
+                    }
                 },
                 "required": [
+                    "ablation",
                     "run_id",
                     "summary"
                 ]

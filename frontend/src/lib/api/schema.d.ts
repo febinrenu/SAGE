@@ -791,6 +791,8 @@ export interface components {
         EvaluationDetail: {
             run_id: string;
             summary: unknown;
+            /** @description The part of the system the run switched off, or null for the full system. */
+            ablation: string | null;
             config?: unknown;
         };
         EvaluationList: {
@@ -816,6 +818,8 @@ export interface components {
         EvaluationRun: {
             run_id: string;
             summary: unknown;
+            /** @description The part of the system the run switched off, or null for the full system. */
+            ablation: string | null;
         };
         EvidenceOverview: {
             claims: number;

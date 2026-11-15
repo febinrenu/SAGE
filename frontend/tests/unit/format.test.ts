@@ -72,6 +72,10 @@ describe("format", () => {
     expect(headlineRun(runs, "groq")?.run_id).toBe("20261115T110000Z_groq");
     expect(headlineRun(runs, "extractive")?.run_id).toBe("20261115T120000Z_local");
     expect(headlineRun(runs, null)?.run_id).toBe("20261115T120000Z_local");
+    // A comparison run with part of the system switched off is never the headline.
+    const withAblation = [...runs, { run_id: "20261115T160000Z_groq_no-evidence-graph", ablation: "no-evidence-graph" }];
+    expect(latestRun(withAblation)?.run_id).toBe("20261115T120000Z_local");
+    expect(headlineRun(withAblation, "groq")?.run_id).toBe("20261115T110000Z_groq");
   });
 
   it("defines every metric shown on the evaluation pages", () => {

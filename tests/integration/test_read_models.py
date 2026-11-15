@@ -162,12 +162,25 @@ def test_evaluation_catalog_lists_committed_runs_only(tmp_path: Path) -> None:
     (scratch / "summary.json").write_text("{}", encoding="utf-8")
     catalog = FilePlatformCatalog(None, tmp_path)
     assert [r["run_id"] for r in catalog.list_evaluations()] == ["2026-11-17_hosted"]
+    assert catalog.list_evaluations()[0]["ablation"] is None
     detail = catalog.get_evaluation("2026-11-17_hosted")
     assert detail is not None
     assert detail["config"] == {"model": "m"}
     assert catalog.get_evaluation("_scratch") is None
     assert catalog.get_evaluation("..") is None
     assert catalog.get_evaluation("missing") is None
+
+
+def test_an_ablation_run_is_marked_as_one(tmp_path: Path) -> None:
+    run = tmp_path / "2026-11-18_hosted_no-evidence-graph"
+    run.mkdir()
+    (run / "summary.json").write_text("{}", encoding="utf-8")
+    (run / "config.json").write_text('{"ablation": "no-evidence-graph"}', encoding="utf-8")
+    catalog = FilePlatformCatalog(None, tmp_path)
+    assert catalog.list_evaluations()[0]["ablation"] == "no-evidence-graph"
+    detail = catalog.get_evaluation("2026-11-18_hosted_no-evidence-graph")
+    assert detail is not None
+    assert detail["ablation"] == "no-evidence-graph"
 
 
 def test_evaluation_catalog_with_no_results_directory(tmp_path: Path) -> None:

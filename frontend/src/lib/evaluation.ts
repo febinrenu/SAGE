@@ -192,9 +192,16 @@ export const METRICS: MetricInfo[] = [
   },
 ];
 
-/** The most recent committed run (run ids start with a UTC timestamp). */
-export function latestRun<T extends { run_id: string }>(runs: T[]): T | undefined {
-  return [...runs].sort((a, b) => b.run_id.localeCompare(a.run_id))[0];
+type RunRef = { run_id: string; ablation?: string | null };
+
+/**
+ * The most recent committed run of the full system (run ids start with a UTC timestamp). A run
+ * with part of the system switched off is a comparison, never the headline; it is chosen only
+ * when nothing else exists.
+ */
+export function latestRun<T extends RunRef>(runs: T[]): T | undefined {
+  const full = runs.filter((r) => !r.ablation);
+  return [...(full.length ? full : runs)].sort((a, b) => b.run_id.localeCompare(a.run_id))[0];
 }
 
 /**
@@ -202,7 +209,7 @@ export function latestRun<T extends { run_id: string }>(runs: T[]): T | undefine
  * profile this server answers with (run ids end in the profile), else the latest run of any.
  * Without it, a slow local-model run finished last would stand in for a hosted deployment.
  */
-export function headlineRun<T extends { run_id: string }>(runs: T[], profile: string | null | undefined): T | undefined {
-  const own = profile ? runs.filter((r) => r.run_id.endsWith(`_${profile}`)) : [];
+export function headlineRun<T extends RunRef>(runs: T[], profile: string | null | undefined): T | undefined {
+  const own = profile ? runs.filter((r) => !r.ablation && r.run_id.endsWith(`_${profile}`)) : [];
   return latestRun(own.length ? own : runs);
 }
