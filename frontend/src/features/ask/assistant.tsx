@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ArrowsClockwise, BookOpenText, Stop } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUp, ArrowsClockwise, BookOpenText, Lightbulb, Stop } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
@@ -11,7 +11,7 @@ import { Drawer } from "@/components/ui/overlay";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { askResponseSchema, type ValidatedAskResponse } from "@/lib/api/ask-schema";
 import { ApiError } from "@/lib/api/errors";
-import { ask, useConversation, useModels, useModelStatus, useOverview } from "@/lib/api/queries";
+import { ask, useConversation, useExamples, useModels, useModelStatus, useOverview } from "@/lib/api/queries";
 import { cn } from "@/lib/cn";
 import { date, describeReason, docType, outcomeHelp } from "@/lib/format";
 import { forgetConversation, recordTurn } from "@/lib/storage/history";
@@ -52,7 +52,74 @@ function PendingCard({ question }: { question: string }) {
   );
 }
 
-function EmptyThread({ onPick }: { onPick: (text: string) => void }) {
+const OUTCOME_TONE: Record<string, string> = {
+  answered: "bg-answered text-answered-ink",
+  clarify: "bg-clarify text-clarify-ink",
+  abstained: "bg-abstained text-abstained-ink",
+  refused: "bg-refused text-refused-ink",
+};
+
+const TIPS = [
+  "Ask one thing at a time, in your own words.",
+  "If the answer depends on your plan or country, say which; otherwise you will be asked.",
+  "Follow-up questions keep the context, so “and on the other plan?” works.",
+];
+
+/**
+ * Questions to try. The backend builds them from the knowledge base and keeps only those that
+ * really behave as described, so a first click always shows what the caption promises.
+ */
+function ExampleQuestions({ onAsk }: { onAsk: (text: string) => void }) {
+  const examples = useExamples();
+  if (examples.isError) return null;
+  const rows = examples.data?.results ?? [];
+  if (!examples.isPending && rows.length === 0) return null;
+  return (
+    <section aria-labelledby="examples-heading">
+      <h2 id="examples-heading" className="mb-3 text-title-m">
+        Not sure where to start? Try one of these
+      </h2>
+      <ul className="grid gap-3 md:grid-cols-2">
+        {examples.isPending &&
+          [0, 1, 2, 3].map((i) => (
+            <li key={i}>
+              <Skeleton className="h-[92px] w-full rounded-m" />
+            </li>
+          ))}
+        {rows.map((example) => (
+          <li key={example.question}>
+            <button
+              type="button"
+              onClick={() => onAsk(example.question)}
+              className="group flex h-full w-full items-start gap-3 rounded-m border border-line p-4 text-left transition-[background-color,transform,border-color] hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <span
+                className={cn(
+                  "mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-s",
+                  OUTCOME_TONE[example.expect],
+                )}
+                aria-hidden
+              >
+                <OutcomeGlyph status={example.expect} size={11} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-medium text-pretty">{example.question}</span>
+                <span className="mt-1 block text-body-s text-muted text-pretty">Shows {example.shows}.</span>
+              </span>
+              <ArrowRight
+                size={16}
+                className="mt-1 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-text"
+                aria-hidden
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function EmptyThread({ onPick, onAsk }: { onPick: (text: string) => void; onAsk: (text: string) => void }) {
   const overview = useOverview();
   const topics = overview.data?.corpus.topics.slice(0, 8) ?? [];
   const outcomes = ["answered", "clarify", "abstained", "refused"] as const;
@@ -65,16 +132,26 @@ function EmptyThread({ onPick }: { onPick: (text: string) => void }) {
           documentation does not say, it says so instead of guessing.
         </p>
       </div>
+      <ExampleQuestions onAsk={onAsk} />
+      <div className="rounded-m bg-surface-raised p-4">
+        <p className="mb-2 flex items-center gap-2 text-body-s font-medium">
+          <Lightbulb size={16} weight="duotone" aria-hidden /> How to get a good answer
+        </p>
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-body-s text-muted">
+          {TIPS.map((tip) => (
+            <li key={tip}>{tip}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 className="mb-3 text-title-m">The four kinds of reply</h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {outcomes.map((status) => (
           <li key={status} className="flex items-start gap-3 rounded-m border border-line p-4">
             <span
               className={cn(
                 "mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-s",
-                status === "answered" && "bg-answered text-answered-ink",
-                status === "clarify" && "bg-clarify text-clarify-ink",
-                status === "abstained" && "bg-abstained text-abstained-ink",
-                status === "refused" && "bg-refused text-refused-ink",
+                OUTCOME_TONE[status],
               )}
             >
               <OutcomeGlyph status={status} size={11} />
@@ -86,6 +163,7 @@ function EmptyThread({ onPick }: { onPick: (text: string) => void }) {
           </li>
         ))}
       </ul>
+      </div>
       {topics.length > 0 && (
         <div>
           <p className="mb-3 text-body-s text-muted">Topics the documentation covers</p>
@@ -224,6 +302,9 @@ export function Assistant({ initialConversationId }: { initialConversationId?: s
 
   // Rebuild a conversation from the server when the page is opened or reloaded.
   const stored = useConversation(initialConversationId ?? null);
+  // A disabled query (no conversation to load) stays "pending" in React Query 5: only an actual
+  // load counts, or a fresh conversation would never show its welcome screen.
+  const loadingStored = Boolean(initialConversationId) && stored.isPending;
   const loadedRef = useRef(false);
   useEffect(() => {
     if (loadedRef.current || !stored.data) return;
@@ -333,7 +414,7 @@ export function Assistant({ initialConversationId }: { initialConversationId?: s
     <div className="grid min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex min-w-0 flex-col">
         <div className="mx-auto w-full max-w-[780px] flex-1 px-4 pb-6 pt-6 md:px-8">
-          {initialConversationId && stored.isPending && (
+          {loadingStored && (
             <div className="flex flex-col gap-4">
               <Skeleton className="h-6 w-1/2" />
               <Skeleton className="h-40 w-full" />
@@ -350,7 +431,7 @@ export function Assistant({ initialConversationId }: { initialConversationId?: s
           )}
           {stored.isError && !conversationGone && <ErrorState error={stored.error} onRetry={() => stored.refetch()} className="mb-6" />}
 
-          {turns.length === 0 && !stored.isPending && <EmptyThread onPick={(text) => { setDraft(text); inputRef.current?.focus(); }} />}
+          {turns.length === 0 && !loadingStored && <EmptyThread onPick={(text) => { setDraft(text); inputRef.current?.focus(); }} onAsk={(text) => void send(text)} />}
 
           <ol className="flex flex-col gap-6">
             {turns.map((turn, index) => (

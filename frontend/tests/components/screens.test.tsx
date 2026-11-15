@@ -197,6 +197,19 @@ describe("workspace screens", () => {
     expect(await screen.findByText(/Theme/i)).toBeInTheDocument();
   });
 
+  it("an empty conversation offers example questions, and one click asks it", async () => {
+    wrap(<Assistant />);
+    const heading = await screen.findByRole("heading", { name: /Try one of these/i });
+    const list = heading.parentElement!.querySelector("ul")!;
+    const example = await waitFor(() => {
+      const button = list.querySelector("button");
+      if (!button) throw new Error("no example yet");
+      return button;
+    });
+    await userEvent.click(example);
+    expect(await screen.findByRole("article", { name: /^Answer/ }, { timeout: 4000 })).toBeInTheDocument();
+  });
+
   it("the assistant asks a question and shows the answer", async () => {
     wrap(<Assistant />);
     const box = await screen.findByRole("textbox");

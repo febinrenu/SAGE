@@ -34,6 +34,7 @@ export const ROUTES: readonly Route[] = [
   get("facts/:id"),
   get("conflicts"),
   get("changes"),
+  get("examples"),
   get("reliability"),
   get("activity", true),
   get("conversations/:id", true),

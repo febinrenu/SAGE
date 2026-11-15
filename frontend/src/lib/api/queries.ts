@@ -19,6 +19,7 @@ export const keys = {
   fact: (key: string) => ["fact", key] as const,
   conflicts: ["conflicts"] as const,
   changes: ["changes"] as const,
+  examples: ["examples"] as const,
   reliability: ["reliability"] as const,
   activity: (days: number) => ["activity", days] as const,
   models: ["models"] as const,
@@ -103,6 +104,16 @@ export function useFact(key: string) {
 
 export function useConflicts() {
   return useQuery({ queryKey: keys.conflicts, queryFn: () => unwrap(api.GET("/api/v1/conflicts")), retry: retryUnlessClientError });
+}
+
+/** Questions to try on an empty conversation, each already checked by the backend. */
+export function useExamples() {
+  return useQuery({
+    queryKey: keys.examples,
+    queryFn: () => unwrap(api.GET("/api/v1/examples")),
+    retry: retryUnlessClientError,
+    staleTime: Infinity,
+  });
 }
 
 export function useChanges() {
