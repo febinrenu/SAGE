@@ -13,7 +13,7 @@ import {
   runLabel,
   sentenceCase,
 } from "@/lib/format";
-import { latestRun, METRICS } from "@/lib/evaluation";
+import { headlineRun, latestRun, METRICS } from "@/lib/evaluation";
 import { cn } from "@/lib/cn";
 
 describe("format", () => {
@@ -68,6 +68,10 @@ describe("format", () => {
   it("picks the latest run by its timestamp", () => {
     expect(latestRun([{ run_id: "20261101T000000Z_a" }, { run_id: "20261114T000000Z_b" }])?.run_id).toBe("20261114T000000Z_b");
     expect(latestRun([])).toBeUndefined();
+    const runs = [{ run_id: "20261115T110000Z_groq" }, { run_id: "20261115T120000Z_local" }, { run_id: "20261101T000000Z_groq" }];
+    expect(headlineRun(runs, "groq")?.run_id).toBe("20261115T110000Z_groq");
+    expect(headlineRun(runs, "extractive")?.run_id).toBe("20261115T120000Z_local");
+    expect(headlineRun(runs, null)?.run_id).toBe("20261115T120000Z_local");
   });
 
   it("defines every metric shown on the evaluation pages", () => {

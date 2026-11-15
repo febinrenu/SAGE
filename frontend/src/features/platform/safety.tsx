@@ -7,8 +7,8 @@ import { PageBody, PageHeader, Section } from "@/components/shell/page";
 import { Badge } from "@/components/ui/badges";
 import { ErrorState, Skeleton, UnavailableMetric } from "@/components/ui/states";
 import { MetricTile } from "@/components/viz/metrics";
-import { useActivity, useEvaluations, useSourceQuality } from "@/lib/api/queries";
-import { asSummary, latestRun } from "@/lib/evaluation";
+import { useActivity, useEvaluations, useModelStatus, useSourceQuality } from "@/lib/api/queries";
+import { asSummary, headlineRun } from "@/lib/evaluation";
 import { humanize, number, percent, runLabel } from "@/lib/format";
 
 const LAYERS = [
@@ -43,7 +43,8 @@ export function SafetyView() {
   const quality = useSourceQuality();
   const evaluations = useEvaluations();
   const activity = useActivity(30);
-  const run = latestRun(evaluations.data?.results ?? []);
+  const status = useModelStatus();
+  const run = headlineRun(evaluations.data?.results ?? [], status.data?.active_profiles.answer);
   const summary = run ? asSummary(run.summary) : null;
   const refused = (activity.data?.per_day ?? []).reduce((sum, d) => sum + (d.by_status.refused ?? 0), 0);
 
@@ -71,7 +72,7 @@ export function SafetyView() {
           label="Internal leaks in evaluation"
           definition="Share of evaluated answers in which an internal document appeared."
           value={summary ? (summary.overall?.internal_leak_rate === null || summary.overall?.internal_leak_rate === undefined ? <UnavailableMetric /> : percent(summary.overall.internal_leak_rate)) : <UnavailableMetric />}
-          hint={run ? `latest run, ${runLabel(run.run_id).when}` : undefined}
+          hint={run ? `${runLabel(run.run_id).profile} run, ${runLabel(run.run_id).when}` : undefined}
         />
         <MetricTile
           label="Requests refused (30 days)"

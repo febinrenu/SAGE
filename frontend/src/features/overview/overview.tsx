@@ -8,15 +8,16 @@ import { Badge } from "@/components/ui/badges";
 import { buttonClass } from "@/components/ui/button";
 import { ErrorState, Skeleton, UnavailableMetric } from "@/components/ui/states";
 import { BarList, DayColumns, MetricTile, StackedBar } from "@/components/viz/metrics";
-import { useActivity, useEvaluations, useOverview } from "@/lib/api/queries";
-import { asSummary, latestRun, METRICS } from "@/lib/evaluation";
+import { useActivity, useEvaluations, useModelStatus, useOverview } from "@/lib/api/queries";
+import { asSummary, headlineRun, METRICS } from "@/lib/evaluation";
 import { date, docType, factStatus, ms, number, percent, runLabel } from "@/lib/format";
 
 function EvaluationHeadline() {
   const evaluations = useEvaluations();
+  const status = useModelStatus();
   if (evaluations.isPending) return <Skeleton className="h-48 w-full" />;
   if (evaluations.isError) return <ErrorState error={evaluations.error} onRetry={() => evaluations.refetch()} />;
-  const run = latestRun(evaluations.data.results);
+  const run = headlineRun(evaluations.data.results, status.data?.active_profiles.answer);
   if (!run) {
     return <p className="text-body text-muted">No evaluation run has been published yet.</p>;
   }
@@ -131,7 +132,7 @@ export function OverviewView() {
     <PageBody wide>
       <PageHeader
         title="Overview"
-        description="What the knowledge base holds, how its evidence was judged, and how the latest evaluation went. Every number here comes from the API."
+        description="What the knowledge base holds, how its evidence was judged, and how the latest evaluation of the model answering here went. Every number here comes from the API."
         meta={
           <>
             {corpus.last_ingestion?.finished_at && <Badge>ingested {date(corpus.last_ingestion.finished_at)}</Badge>}

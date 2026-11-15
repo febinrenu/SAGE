@@ -196,3 +196,13 @@ export const METRICS: MetricInfo[] = [
 export function latestRun<T extends { run_id: string }>(runs: T[]): T | undefined {
   return [...runs].sort((a, b) => b.run_id.localeCompare(a.run_id))[0];
 }
+
+/**
+ * The run that describes the system a visitor is talking to: the latest run made with the
+ * profile this server answers with (run ids end in the profile), else the latest run of any.
+ * Without it, a slow local-model run finished last would stand in for a hosted deployment.
+ */
+export function headlineRun<T extends { run_id: string }>(runs: T[], profile: string | null | undefined): T | undefined {
+  const own = profile ? runs.filter((r) => r.run_id.endsWith(`_${profile}`)) : [];
+  return latestRun(own.length ? own : runs);
+}
