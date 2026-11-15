@@ -8,7 +8,7 @@ BOOT_PYTHON ?= python3.12
 VENV_PY := .venv/bin/python
 endif
 
-.PHONY: help setup migrate ingest ingest-from-snapshot understand claims graph serve test lint format typecheck contracts audit verify-kb eval check
+.PHONY: web-setup web-dev web-schema web-check web-build e2e stack-up stack-prod help setup migrate ingest ingest-from-snapshot understand claims graph serve test lint format typecheck contracts audit verify-kb eval check
 
 help:
 	@echo "setup      create .venv (Python 3.12) and install dependencies"
@@ -28,6 +28,13 @@ help:
 	@echo "verify-kb  check data/kb against data/kb.sha256"
 	@echo "eval       run the evaluation harness (PROFILE=extractive RUNS=3 SPLIT=dev)"
 	@echo "check      lint, typecheck, contracts, test"
+	@echo "web-setup  install the web app's dependencies (pnpm)"
+	@echo "web-dev    run the web app against the local API (http://localhost:3000)"
+	@echo "web-schema regenerate the API schema and types the web app is built on"
+	@echo "web-check  lint, typecheck, unit tests, build, bundle budgets, API type check"
+	@echo "e2e        browser journeys against a running stack (API on :8000)"
+	@echo "stack-up   the whole stack in Docker, no key needed (web :3000, API :8000)"
+	@echo "stack-prod production-like stack (needs SECRET_KEY, SAGE_API_KEYS, SAGE_WEB_API_KEY)"
 
 setup:
 	$(BOOT_PYTHON) -m venv .venv
@@ -86,3 +93,29 @@ eval:
 	PYTHONPATH=src $(VENV_PY) -m evaluation.harness run --profile $(PROFILE) --runs $(RUNS) --split $(SPLIT) $(EVAL_ARGS)
 
 check: lint typecheck contracts test
+
+web-setup:
+	cd frontend && pnpm install --frozen-lockfile
+
+web-dev:
+	cd frontend && pnpm dev
+
+web-schema:
+	$(VENV_PY) manage.py spectacular --format openapi-json --file frontend/src/lib/api/openapi.json
+	$(VENV_PY) -c "import pathlib; p = pathlib.Path('frontend/src/lib/api/openapi.json'); p.write_text(p.read_text(encoding='utf-8').rstrip() + chr(10), encoding='utf-8', newline=chr(10))"
+	cd frontend && pnpm gen:api
+
+web-check:
+	cd frontend && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm budget && pnpm gen:api:check
+
+web-build:
+	cd frontend && pnpm build
+
+e2e:
+	cd frontend && pnpm e2e
+
+stack-up:
+	docker compose up --build
+
+stack-prod:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build

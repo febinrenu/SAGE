@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+coverage
+test-results
+playwright-report
+blob-report
+.lighthouseci
+tests
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+AGENTS.md
+Dockerfile
+.dockerignore

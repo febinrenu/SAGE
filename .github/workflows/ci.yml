@@ -31,6 +31,44 @@ jobs:
       - name: Scan tracked files for secrets
         run: git ls-files -z -- . ':!data' ':!evaluation/results' ':!frontend/pnpm-lock.yaml' | xargs -0 .venv/bin/detect-secrets-hook --baseline .secrets.baseline
 
+  web:
+    # The web app: lint (including the landing/workspace import boundaries), types, unit and
+    # screen tests with a coverage floor, production build, bundle budgets, and a check that
+    # the committed API schema and types match what the Django API generates today.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:coverage
+      - run: pnpm build
+      - run: pnpm budget
+      - run: pnpm gen:api:check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: API schema is current
+        working-directory: .
+        run: |
+          make setup
+          make web-schema
+          git diff --exit-code -- frontend/src/lib/api
+
   postgres:
     # Proves the DATABASE_URL switch: the same migrations and database-backed tests, on PostgreSQL.
     runs-on: ubuntu-latest

@@ -8,6 +8,8 @@ repos:
         exclude: ^data/
       - id: check-merge-conflict
       - id: check-yaml
+        # Compose files use the !reset merge tag.
+        args: [--unsafe]
       - id: check-toml
       - id: check-added-large-files
         args: ["--maxkb=2000"]

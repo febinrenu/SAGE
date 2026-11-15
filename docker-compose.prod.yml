@@ -1,0 +1,18 @@
+# Production-like overrides: production Django settings, keys required, and only the web
+# port published (the API is reachable only from the web container).
+# Set SECRET_KEY, SAGE_API_KEYS and SAGE_WEB_API_KEY (one of the API keys) in .env, then:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build
+services:
+  app:
+    ports: !reset []
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+      ALLOWED_HOSTS: app
+      SAGE_API_KEYS: ${SAGE_API_KEYS:?set SAGE_API_KEYS}
+      SAGE_ALLOW_PROFILE_OVERRIDE: "false"
+
+  web:
+    environment:
+      SAGE_API_KEY: ${SAGE_WEB_API_KEY:?set SAGE_WEB_API_KEY to one of SAGE_API_KEYS}
+      SAGE_TRUST_PROXY_HEADER: ${SAGE_TRUST_PROXY_HEADER:-}

@@ -1,4 +1,8 @@
-# Local use. `docker compose up --build` needs no API key: the default profile is extractive.
+# Local use. `docker compose up --build` needs no API key: the default model profile is
+# extractive, so answers quote the evidence. Open http://localhost:3000 for the web app;
+# the API is also published on http://localhost:8000 for direct use.
+# Production-like run (keys required, only the web port published):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build
 # Add `--profile ollama` to also start a local model server.
 services:
   app:
@@ -6,18 +10,52 @@ services:
     ports:
       - "8000:8000"
     environment:
-      # Development settings: DEBUG on, localhost only. Production needs SECRET_KEY,
-      # ALLOWED_HOSTS and SAGE_API_KEYS with config.settings.prod (see docs/operations.md).
+      # Development settings: DEBUG on. Production needs SECRET_KEY, ALLOWED_HOSTS and
+      # SAGE_API_KEYS with config.settings.prod (see docker-compose.prod.yml, docs/operations.md).
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DATABASE_URL: sqlite:////data/db.sqlite3
+      # The web container reaches the API by its service name.
+      ALLOWED_HOSTS: app
       SAGE_INGEST_ON_START: "true"
       SAGE_LLM_PROFILE: ${SAGE_LLM_PROFILE:-extractive}
       SAGE_INGEST_LLM_PROFILE: ${SAGE_INGEST_LLM_PROFILE:-extractive}
       SAGE_ANSWER_LLM_PROFILE: ${SAGE_ANSWER_LLM_PROFILE:-extractive}
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      SAGE_API_KEYS: ${SAGE_API_KEYS:-}
+      SAGE_CORS_ORIGINS: ${SAGE_CORS_ORIGINS:-}
+      SAGE_ALLOW_PROFILE_OVERRIDE: ${SAGE_ALLOW_PROFILE_OVERRIDE:-}
+      SAGE_BUILD_SHA: ${SAGE_BUILD_SHA:-}
+      GROQ_API_KEY_1: ${GROQ_API_KEY_1:-}
+      GROQ_API_KEY_2: ${GROQ_API_KEY_2:-}
+      GROQ_API_KEY_3: ${GROQ_API_KEY_3:-}
+      GROQ_API_KEY_4: ${GROQ_API_KEY_4:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
     volumes:
       - sage-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      # The first start parses the knowledge base and rebuilds the evidence layer.
+      start_period: 300s
+      retries: 5
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+    environment:
+      SAGE_API_BASE_URL: http://app:8000
+      # The bearer key the web server adds to API calls; the browser never sees it.
+      SAGE_API_KEY: ${SAGE_WEB_API_KEY:-}
+      SAGE_BFF_ASK_LIMIT_PER_MIN: ${SAGE_BFF_ASK_LIMIT_PER_MIN:-30}
+      SAGE_TRUST_PROXY_HEADER: ${SAGE_TRUST_PROXY_HEADER:-}
+    depends_on:
+      app:
+        condition: service_healthy
 
   ollama:
     image: ollama/ollama:latest

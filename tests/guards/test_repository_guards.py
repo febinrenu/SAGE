@@ -86,6 +86,7 @@ ALLOWED_TOP_LEVEL = {
     "README.md",
     "config",
     "data",
+    "docker-compose.prod.yml",
     "docker-compose.yml",
     "docs",
     "evaluation",
