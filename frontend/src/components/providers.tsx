@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { Toaster } from "@/components/ui/toast";
 import { applyPreferences, usePreferences } from "@/lib/storage/preferences";
 
 function ThemeFollower() {
@@ -31,6 +32,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       <ThemeFollower />
       {children}
+      <Toaster />
     </QueryClientProvider>
   );
 }

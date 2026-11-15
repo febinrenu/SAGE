@@ -108,6 +108,14 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                 </Command.Group>
               )}
             </Command.List>
+            <div className="flex items-center justify-between border-t border-line px-4 py-2.5 text-mono-s text-muted">
+              <span className="flex items-center gap-1.5">
+                <Kbd>Enter</Kbd> open
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Kbd>?</Kbd> all shortcuts
+              </span>
+            </div>
           </Command>
         </Dialog.Content>
       </Dialog.Portal>

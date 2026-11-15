@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CatmullRomCurve3,
   Color,
   ConeGeometry,
@@ -12,7 +14,9 @@ import {
   InstancedBufferAttribute,
   type InstancedMesh,
   Matrix4,
+  NormalBlending,
   type Mesh,
+  type Points,
   Quaternion,
   ShaderMaterial,
   TubeGeometry,
@@ -196,6 +200,91 @@ function Beam({ theme }: { theme: Theme }) {
   return <mesh ref={ref} geometry={geometry} material={material} position={[-3.2, 0, -1]} rotation={[0, 0, Math.PI / 2]} />;
 }
 
+/** Dust per tier: fine particles that drift through the strata and gather toward the beam. */
+const DUST: Record<Exclude<Tier, "static">, number> = { high: 6000, medium: 3000, low: 1200 };
+
+const dustVertex = /* glsl */ `
+  attribute float aSeed;
+  uniform float uTime;
+  uniform float uPull;
+  uniform float uPixelRatio;
+  varying float vFade;
+  void main() {
+    vec3 p = position;
+    float t = uTime * (0.04 + aSeed * 0.05);
+    p.x += sin(t + aSeed * 31.0) * 0.6;
+    p.y += cos(t * 0.8 + aSeed * 17.0) * 0.4;
+    p.z += sin(t * 0.6 + aSeed * 7.0) * 0.3;
+    // Toward the beam's axis (it runs horizontally at y = 0, z = -1) while a question is answered.
+    p.yz = mix(p.yz, vec2(0.0, -1.0) + (p.yz - vec2(0.0, -1.0)) * 0.18, uPull * smoothstep(0.2, 1.0, aSeed));
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = (1.2 + aSeed * 2.2) * uPixelRatio * (8.0 / -mv.z);
+    vFade = smoothstep(18.0, 4.0, -mv.z) * (0.35 + 0.65 * aSeed);
+  }
+`;
+
+const dustFragment = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying float vFade;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    if (d > 0.5) discard;
+    gl_FragColor = vec4(uColor, (1.0 - d * 2.0) * vFade * uOpacity);
+  }
+`;
+
+function EvidenceDust({ count, theme }: { count: number; theme: Theme }) {
+  const ref = useRef<Points>(null);
+  const { gl } = useThree();
+  const { geometry, material } = useMemo(() => {
+    const positions = new Float32Array(count * 3);
+    const seeds = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const r = (n: number) => {
+        const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      positions[i * 3] = (r(1) - 0.35) * 22;
+      positions[i * 3 + 1] = (r(2) - 0.5) * 12;
+      positions[i * 3 + 2] = -1 - r(3) * 12;
+      seeds[i] = r(4);
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new BufferAttribute(positions, 3));
+    geo.setAttribute("aSeed", new BufferAttribute(seeds, 1));
+    const mat = new ShaderMaterial({
+      vertexShader: dustVertex,
+      fragmentShader: dustFragment,
+      transparent: true,
+      depthWrite: false,
+      blending: theme === "dark" ? AdditiveBlending : NormalBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uPull: { value: 0 },
+        uOpacity: { value: theme === "dark" ? 0.55 : 0.4 },
+        uPixelRatio: { value: Math.min(gl.getPixelRatio(), 1.75) },
+        uColor: { value: new Color(theme === "dark" ? palette.dark["aqua-deep"] : palette.light.graphite) },
+      },
+    });
+    return { geometry: geo, material: mat };
+  }, [count, theme, gl]);
+  useEffect(() => () => {
+    geometry.dispose();
+    material.dispose();
+  }, [geometry, material]);
+  useFrame((state, delta) => {
+    const progress = Math.min(Math.max(stage.progress, 0), CHAPTER_LOOK.length - 1);
+    const near = (chapter: number) => Math.max(0, 1 - Math.abs(progress - chapter));
+    const target = Math.max(near(4), stage.demo * near(7));
+    const uniforms = material.uniforms;
+    uniforms.uPull!.value += (target - uniforms.uPull!.value) * Math.min(1, delta * 2.5);
+    if (!stage.paused) uniforms.uTime!.value = state.clock.elapsedTime;
+  });
+  return <points ref={ref} geometry={geometry} material={material} frustumCulled={false} />;
+}
+
 function CameraRig() {
   const { camera } = useThree();
   const target = useMemo(() => new Vector3(), []);
@@ -272,6 +361,7 @@ export default function StrataScene({
       <Plates count={PLATE_COUNT[tier]} strata={strata} theme={theme} />
       <Filament strata={strata} />
       <Beam theme={theme} />
+      <EvidenceDust count={DUST[tier]} theme={theme} />
       <FrameBudget onSlow={onSlow} />
       <Invalidator />
     </Canvas>

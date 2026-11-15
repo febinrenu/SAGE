@@ -137,6 +137,8 @@ export function Landing({ data }: { data: LandingData }) {
           <StaticPoster />
         )}
       </div>
+      {/* Film grain and a soft vignette over the scene, under the text. */}
+      <div aria-hidden className="landing-grain pointer-events-none fixed inset-0 -z-[5]" />
       <a href="#try" className="sr-only z-50 rounded-pill bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to the live demo
       </a>

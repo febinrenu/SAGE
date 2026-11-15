@@ -3,7 +3,7 @@
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { OutcomeGlyph } from "@/components/ui/badges";
 import { brand } from "@/config/brand";
@@ -178,6 +178,57 @@ const OUTCOMES = [
   { status: "refused", title: "Refused", body: "The request is for internal or unsafe material.", className: "bg-refused text-refused-ink" },
 ];
 
+/**
+ * Each outcome as a small object: a solid stack of plates the light passes through (answered),
+ * a stack split in two (clarify), an empty frame (abstained: the honest blank), a sealed block
+ * (refused). Decorative; the words beside it carry the meaning.
+ */
+function OutcomeForm({ status }: { status: string }) {
+  const steps = [0, 1, 2, 3];
+  const plate = "absolute h-[18px] w-[64px] rounded-[5px] border [transform:skewX(-28deg)]";
+  return (
+    <span aria-hidden className="relative block h-[72px] w-[104px]">
+      {status === "answered" && (
+        <>
+          {steps.map((i) => (
+            <span
+              key={i}
+              className={cn(plate, "border-[#0d0e0e]/35 bg-[#0d0e0e]/[0.07]")}
+              style={{ left: 18 + i * 5, top: 40 - i * 10 }}
+            />
+          ))}
+          <span className="absolute left-[48px] top-0 h-[72px] w-[2px] rounded-full bg-gradient-to-b from-transparent via-[#0d0e0e] to-transparent" />
+        </>
+      )}
+      {status === "clarify" &&
+        steps.map((i) => (
+          <span key={i}>
+            <span
+              className={cn(plate, "w-[29px] border-[#0d0e0e]/35 bg-[#0d0e0e]/[0.07]")}
+              style={{ left: 10 + i * 5, top: 40 - i * 10 }}
+            />
+            <span
+              className={cn(plate, "w-[29px] border-[#0d0e0e]/35 bg-[#0d0e0e]/[0.07]")}
+              style={{ left: 50 + i * 5, top: 40 - i * 10 }}
+            />
+          </span>
+        ))}
+      {status === "abstained" && (
+        <span className={cn(plate, "h-[34px] border-2 border-dashed border-[#0d0e0e]/40 bg-transparent")} style={{ left: 22, top: 20 }} />
+      )}
+      {status === "refused" && (
+        <>
+          <span className={cn(plate, "h-[30px] border-paper/30 bg-paper/10")} style={{ left: 26, top: 26 }} />
+          <span className={cn(plate, "h-[30px] border-paper/40 bg-paper/20")} style={{ left: 22, top: 18 }}>
+            <span className="absolute inset-y-1 left-1/2 w-px bg-paper/50" />
+            <span className="absolute left-1/2 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-paper" />
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
 export function Decision() {
   return (
     <Chapter id="decision" label="Decision">
@@ -194,11 +245,12 @@ export function Decision() {
                 i % 2 === 1 && "lg:translate-y-10",
               )}
             >
-              <span className="inline-flex size-10 items-center justify-center rounded-m bg-[rgb(0_0_0/0.08)]">
-                <OutcomeGlyph status={o.status} size={16} />
-              </span>
+              <OutcomeForm status={o.status} />
               <span>
-                <span className="block text-title-l">{o.title}</span>
+                <span className="flex items-center gap-2 text-title-l">
+                  <OutcomeGlyph status={o.status} size={13} />
+                  {o.title}
+                </span>
                 <span className="mt-2 block text-body opacity-80">{o.body}</span>
               </span>
             </li>
@@ -209,8 +261,43 @@ export function Decision() {
   );
 }
 
+/** The path from a citation marker to its passage card, in the card container's coordinates. */
+function useConnector(active: number | null) {
+  const box = useRef<HTMLDivElement>(null);
+  const [path, setPath] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    const root = box.current;
+    if (active === null || !root) {
+      setPath(null);
+      return;
+    }
+    const marker = root.querySelector<HTMLElement>(`[data-marker="${active}"]`);
+    const card = root.querySelector<HTMLElement>(`[data-source="${active}"]`);
+    if (!marker || !card) return;
+    const origin = root.getBoundingClientRect();
+    const m = marker.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    // From under the marker, out to the card column's left gutter, down, and into the card's edge,
+    // so the line never crosses another passage.
+    const x1 = m.left + m.width / 2 - origin.left;
+    const y1 = m.bottom - origin.top + 3;
+    const gutter = c.left - origin.left - 12;
+    const yc = c.top - origin.top + c.height / 2;
+    const xc = c.left - origin.left;
+    // Turn in the gap between the answer and the first passage.
+    const first = root.querySelector<HTMLElement>('[data-source="0"]');
+    const turn = first ? Math.max(y1 + 8, first.getBoundingClientRect().top - origin.top - 10) : y1 + 14;
+    setPath(
+      `M ${x1} ${y1} L ${x1} ${turn - 6} Q ${x1} ${turn}, ${x1 - 6} ${turn} L ${gutter + 8} ${turn} ` +
+        `Q ${gutter} ${turn}, ${gutter} ${turn + 8} L ${gutter} ${yc - 8} Q ${gutter} ${yc}, ${gutter + 8} ${yc} L ${xc} ${yc}`,
+    );
+  }, [active]);
+  return { box, path };
+}
+
 export function Citations({ example }: { example: LandingData["example"] }) {
   const [active, setActive] = useState<number | null>(null);
+  const { box, path } = useConnector(active);
   return (
     <Chapter id="citations" label="Citations">
       <div className="grid w-full max-w-[1200px] gap-12 lg:grid-cols-[1fr_1fr]">
@@ -221,7 +308,12 @@ export function Citations({ example }: { example: LandingData["example"] }) {
             don&apos;t make it into the answer.
           </Statement>
         </div>
-        <div className="reveal rounded-xl border border-line bg-surface-raised/80 p-6 shadow-soft backdrop-blur">
+        <div ref={box} className="reveal relative rounded-xl border border-line bg-surface-raised/80 p-6 shadow-soft backdrop-blur">
+          {path && (
+            <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+              <path d={path} fill="none" stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="3 4" className="connector" />
+            </svg>
+          )}
           {example ? (
             <>
               <p className="text-body-s text-muted">A real answer, scored correct in the latest evaluation</p>
@@ -230,6 +322,7 @@ export function Citations({ example }: { example: LandingData["example"] }) {
                 {(example.segments ?? [{ text: example.answer, citation_indices: example.citations.map((_, i) => i) }]).map((segment, i) => (
                   <span key={i}>
                     {segment.text}
+                    <span className="whitespace-nowrap">
                     {segment.citation_indices
                       .filter((ci) => ci < example.citations.length)
                       .map((ci) => (
@@ -241,11 +334,13 @@ export function Citations({ example }: { example: LandingData["example"] }) {
                           onFocus={() => setActive(ci)}
                           onBlur={() => setActive(null)}
                           aria-label={`Source ${ci + 1}`}
+                          data-marker={ci}
                           className="mx-0.5 inline-flex h-5 min-w-5 -translate-y-0.5 items-center justify-center rounded-xs bg-ink px-1 align-middle font-mono text-[11px] text-paper"
                         >
                           {ci + 1}
                         </button>
-                      ))}{" "}
+                      ))}
+                    </span>{" "}
                   </span>
                 ))}
               </p>
@@ -253,6 +348,7 @@ export function Citations({ example }: { example: LandingData["example"] }) {
                 {example.citations.map((c, i) => (
                   <li
                     key={c.passage_id}
+                    data-source={i}
                     className={cn(
                       "rounded-m border p-3 text-body-s transition-[border-color,background-color]",
                       active === i ? "border-ink bg-lime/30" : "border-line",

@@ -47,11 +47,13 @@ function AnswerText({ response, onOpen }: { response: Response; onOpen: (t: Pass
         {response.answer_segments.map((segment, i) => (
           <span key={i}>
             {segment.text}
+            <span className="whitespace-nowrap">
             {segment.citation_indices.map((ci) =>
               response.citations[ci] ? (
                 <CitationMarker key={ci} index={ci} citation={response.citations[ci]} onOpen={onOpen} />
               ) : null,
-            )}{" "}
+            )}
+            </span>{" "}
           </span>
         ))}
       </p>
@@ -247,8 +249,8 @@ export function ResponseCard({
         )}
         <span className="ml-auto flex items-center gap-1">
           <Mono>{response.request_id.slice(0, 8)}</Mono>
-          <CopyButton value={response.request_id} label="Copy request id" />
-          <CopyButton value={answerAsMarkdown(question, response)} label="Copy answer as Markdown" showLabel />
+          <CopyButton value={response.request_id} label="Copy request id" confirmation="Request id copied" />
+          <CopyButton value={answerAsMarkdown(question, response)} label="Copy answer as Markdown" confirmation="Answer copied with its sources" showLabel />
         </span>
       </footer>
 

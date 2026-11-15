@@ -60,7 +60,7 @@ export function ErrorState({ error, onRetry, className }: { error: unknown; onRe
               <dt className="sr-only">Request id</dt>
               <dd className="flex items-center gap-1 font-mono">
                 {api.requestId}
-                <CopyButton value={api.requestId} label="Copy request id" />
+                <CopyButton value={api.requestId} label="Copy request id" confirmation="Request id copied" />
               </dd>
             </>
           )}

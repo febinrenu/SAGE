@@ -10,6 +10,7 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
 import { date } from "@/lib/format";
 import { clearHistory, forgetConversation, useHistory } from "@/lib/storage/history";
+import { toast } from "@/components/ui/toast";
 
 export function HistoryView() {
   const history = useHistory();
@@ -27,7 +28,7 @@ export function HistoryView() {
             confirming ? (
               <span className="flex items-center gap-2">
                 <span className="text-body-s text-muted">Remove all {history.length}?</span>
-                <Button size="s" variant="ink" onClick={() => { clearHistory(); setConfirming(false); }}>
+                <Button size="s" variant="ink" onClick={() => { clearHistory(); setConfirming(false); toast("History cleared"); }}>
                   Clear history
                 </Button>
                 <Button size="s" onClick={() => setConfirming(false)}>
@@ -73,7 +74,7 @@ export function HistoryView() {
                 <StatusBadge status={entry.lastStatus} />
                 <button
                   type="button"
-                  onClick={() => forgetConversation(entry.id)}
+                  onClick={() => { forgetConversation(entry.id); toast("Removed from this browser"); }}
                   aria-label={`Remove "${entry.firstQuestion}" from history`}
                   className="rounded-pill p-2 text-muted hover:bg-surface-sunken hover:text-text"
                 >

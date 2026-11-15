@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api/errors";
 import { useModels, useModelStatus, useOverview, useReady } from "@/lib/api/queries";
 import { cn } from "@/lib/cn";
 import { clearHistory, useHistory } from "@/lib/storage/history";
+import { toast } from "@/components/ui/toast";
 import { usePreferences, type Preferences } from "@/lib/storage/preferences";
 
 function Choice<T extends string>({
@@ -150,7 +151,7 @@ export function SettingsView() {
           <p className="text-body-s text-muted">
             {history.length} conversation{history.length === 1 ? "" : "s"} remembered in this browser.
           </p>
-          <Button size="s" onClick={clearHistory} disabled={history.length === 0}>
+          <Button size="s" onClick={() => { clearHistory(); toast("History cleared"); }} disabled={history.length === 0}>
             Clear history
           </Button>
         </div>

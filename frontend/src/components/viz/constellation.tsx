@@ -39,10 +39,12 @@ function place(claims: FactClaim[], role: Role): Node[] {
   });
 }
 
-const ROLE_STYLE: Record<Role, { fill: string; stroke: string; label: string; dash?: string }> = {
-  winning: { fill: "var(--lime)", stroke: "var(--ink)", label: "current" },
-  superseded: { fill: "var(--paper-sunken)", stroke: "var(--graphite)", label: "out of date", dash: "4 3" },
-  conflicting: { fill: "var(--amber)", stroke: "var(--ink)", label: "disputed" },
+// Lime and amber stay light in both themes, so the text on them is always dark ink.
+const ON_LIGHT = { text: "#0d0e0e", sub: "rgb(13 14 14 / 0.66)", stroke: "#0d0e0e" };
+const ROLE_STYLE: Record<Role, { fill: string; stroke: string; text: string; sub: string; label: string; dash?: string }> = {
+  winning: { fill: "var(--lime)", ...ON_LIGHT, label: "current" },
+  superseded: { fill: "var(--paper-sunken)", stroke: "var(--graphite)", text: "var(--ink)", sub: "var(--graphite)", label: "out of date", dash: "4 3" },
+  conflicting: { fill: "var(--amber)", ...ON_LIGHT, label: "disputed" },
 };
 
 /** Break a value into at most `lines` lines of about `width` characters, on word boundaries. */
@@ -195,10 +197,10 @@ export function FactConstellation({
               className={cn("cursor-pointer outline-none transition-opacity", dim && "opacity-30")}
             >
               <rect x={-58} y={-20} width={116} height={40} rx={10} fill={style.fill} stroke={style.stroke} strokeDasharray={style.dash} />
-              <text y={-3} textAnchor="middle" className="fill-[var(--ink)] text-[12px] font-medium">
+              <text y={-3} textAnchor="middle" fill={style.text} className="text-[12px] font-medium">
                 {short(node.claim.value_text)}
               </text>
-              <text y={12} textAnchor="middle" className="fill-[var(--graphite)] text-[10px]">
+              <text y={12} textAnchor="middle" fill={style.sub} className="text-[10px]">
                 {short(node.claim.doc_id, 20)}
               </text>
             </g>

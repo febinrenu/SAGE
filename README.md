@@ -178,6 +178,11 @@ no key reaches the browser (ADR-013). Nothing about the knowledge base is writte
 Every route is checked in a real browser at six widths for overflow, console errors and accessibility, and ten
 journeys run against the real API (`docs/web.md`, ADR-014, ADR-015).
 
+Deliberately not built: accounts and login (there are no users to protect, and a fake login would be
+decoration; access is the server-held key plus per-visitor throttling), user management, notifications,
+ingestion controls over HTTP (ingestion is a management command; exposing it would add an unauthenticated write
+path), and editable provider configuration.
+
 | Landing | Assistant |
 |---|---|
 | ![Landing page](docs/media/landing.jpg) | ![An answer with citations](docs/media/assistant.jpg) |

@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 
 import { Badge, OutcomeGlyph, StatusBadge } from "@/components/ui/badges";
 import { Button, buttonClass } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Drawer } from "@/components/ui/overlay";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { askResponseSchema, type ValidatedAskResponse } from "@/lib/api/ask-schema";
 import { ApiError } from "@/lib/api/errors";
@@ -139,13 +141,21 @@ function EvidencePanel({ turn, onOpen }: { turn: Turn | undefined; onOpen: (t: P
             </div>
           </header>
           <blockquote className="border-l-2 border-lime pl-3 text-body-s whitespace-pre-line">{citation.passage}</blockquote>
-          <button
-            type="button"
-            onClick={() => onOpen({ docId: citation.doc_id, passageId: citation.passage_id, title: citation.title })}
-            className="self-start text-body-s text-muted underline underline-offset-4 hover:text-text"
-          >
-            Show it in context
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onOpen({ docId: citation.doc_id, passageId: citation.passage_id, title: citation.title })}
+              className="text-body-s text-muted underline underline-offset-4 hover:text-text"
+            >
+              Show it in context
+            </button>
+            <CopyButton
+              value={`${citation.title} (${citation.passage_id}): "${citation.passage}"`}
+              label="Copy citation"
+              confirmation="Citation copied"
+              showLabel
+            />
+          </div>
         </article>
       ))}
       {response.conflicts.length > 0 && (
@@ -197,6 +207,7 @@ export function Assistant({ initialConversationId }: { initialConversationId?: s
   const [draft, setDraft] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
   const [passage, setPassage] = useState<PassageTarget | null>(null);
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [profile, setProfile] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -454,6 +465,21 @@ export function Assistant({ initialConversationId }: { initialConversationId?: s
           </div>
         </form>
       </div>
+
+      {shown?.response && (
+        <button
+          type="button"
+          onClick={() => setEvidenceOpen(true)}
+          className="fixed bottom-36 right-4 z-30 inline-flex h-11 items-center gap-2 rounded-pill bg-ink px-4 text-body-s text-paper shadow-float lg:hidden"
+        >
+          <BookOpenText size={16} /> Evidence ({shown.response.citations.length})
+        </button>
+      )}
+      <Drawer open={evidenceOpen} onOpenChange={setEvidenceOpen} title="Evidence" description="Every cited passage in full, and any disagreement.">
+        <div className="-mx-6 -my-5">
+          <EvidencePanel turn={shown} onOpen={(target) => { setEvidenceOpen(false); setPassage(target); }} />
+        </div>
+      </Drawer>
 
       <aside aria-label="Evidence" className="hidden border-l border-line bg-surface-raised/50 lg:block">
         <div className="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto">

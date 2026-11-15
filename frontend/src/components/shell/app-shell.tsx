@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { readLocal, writeLocal } from "@/lib/storage/local";
 
 import { CommandPalette } from "./command-palette";
+import { Shortcuts } from "./shortcuts";
 import { activeHref, NAV, type NavItem } from "./nav";
 import { Readiness } from "./readiness";
 import { Wordmark, StrataMark } from "./wordmark";
@@ -331,6 +332,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <Shortcuts />
     </TooltipProvider>
   );
 }

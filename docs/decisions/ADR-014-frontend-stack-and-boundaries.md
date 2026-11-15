@@ -23,6 +23,11 @@ that the workspace must never pay for.
 - **Primitives:** Radix (dialog, popover, tooltip, collapsible) for accessible behaviour, cmdk for the
   command palette, TanStack Table and Virtual for the document table, d3-scale and d3-shape for charts
   drawn as plain SVG, react-markdown with rehype-sanitize for reports (raw HTML never rendered).
+- **No chart library.** The original plan named Recharts for the standard charts. Every chart the app
+  needs turned out to be a bar list, a stacked bar, day columns, a Beta density curve, a reliability
+  diagram or the fact constellation; each is a few dozen lines of SVG with d3 scales, prints its values
+  as text (no reading off an axis), and follows the design tokens exactly. Recharts would have been a
+  large dependency in every workspace bundle for none of them, so it was removed.
 - **Motion:** Motion in the workspace (short, interruptible transitions, off when the reader asks for
   reduced motion); GSAP with ScrollTrigger and Lenis, and three.js with React Three Fiber, on the
   landing page only.

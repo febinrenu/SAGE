@@ -5,14 +5,19 @@ import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
+import { toast } from "./toast";
+
 export function CopyButton({
   value,
   label = "Copy",
+  confirmation = "Copied to the clipboard",
   showLabel = false,
   className,
 }: {
   value: string;
   label?: string;
+  /** What the toast says after copying. */
+  confirmation?: string;
   showLabel?: boolean;
   className?: string;
 }) {
@@ -28,8 +33,10 @@ export function CopyButton({
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      toast(confirmation);
     } catch {
       setCopied(false);
+      toast("The clipboard is not available here", "info");
     }
   }
 
@@ -46,9 +53,6 @@ export function CopyButton({
     >
       {copied ? <Check size={14} weight="bold" /> : <Copy size={14} />}
       {showLabel && <span>{copied ? "Copied" : label}</span>}
-      <span aria-live="polite" className="sr-only">
-        {copied ? "Copied to the clipboard" : ""}
-      </span>
     </button>
   );
 }

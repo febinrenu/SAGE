@@ -55,6 +55,9 @@ export function IndexRail({ active }: { active: number }) {
                   active === i ? "w-8 bg-text" : "w-3 bg-line-strong group-hover:w-5 group-hover:bg-muted",
                 )}
               />
+              <span className={cn("font-mono tabular transition-colors", active === i ? "text-text" : "text-muted/80")}>
+                {String(i + 1).padStart(2, "0")}
+              </span>
               <span className={cn("font-mono transition-opacity", active === i ? "text-text opacity-100" : "text-muted opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100")}>
                 {chapter.name}
               </span>

@@ -42,7 +42,7 @@ function Score({ name, value }: { name: string; value: unknown }) {
   const bad = name.startsWith("leak") || name === "stale_citation" ? value : !value;
   return (
     <li className="flex items-center gap-2 text-body-s">
-      <span className={cn("inline-flex size-4 items-center justify-center rounded-pill", bad ? "bg-danger text-white" : "bg-lime-deep text-white")}>
+      <span className={cn("inline-flex size-4 items-center justify-center rounded-pill", bad ? "bg-danger text-white" : "bg-lime text-[#0d0e0e]")}>
         {bad ? <X size={10} weight="bold" /> : <Check size={10} weight="bold" />}
       </span>
       {SCORE_LABELS[name] ?? humanize(name)}

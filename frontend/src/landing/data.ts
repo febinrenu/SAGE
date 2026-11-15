@@ -35,6 +35,9 @@ async function loadExample(runId: string | undefined): Promise<LandingData["exam
   const pick = rows.find(
     (row) =>
       row.scores?.correct === true &&
+      // A standalone question (not a follow-up that relies on an earlier turn).
+      typeof row.question === "string" &&
+      row.question.trim().endsWith("?") &&
       (row.citations?.length ?? 0) >= 2 &&
       typeof row.answer === "string" &&
       row.answer.length >= 50 &&

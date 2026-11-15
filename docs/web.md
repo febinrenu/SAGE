@@ -35,6 +35,11 @@ Both read only from the API; nothing about the knowledge base is written into th
 Every data page has a loading skeleton shaped like its content, an empty state, an error state with the
 error code and a copyable request id, and a "not ready" state that lists the reasons the API gave.
 
+Across the workspace: a command palette (Ctrl+K or Cmd+K) over pages, documents and facts; keyboard
+shortcuts (`?` lists them, `g` then a letter jumps to a page, `n` starts a new question; none fire while
+typing); short confirmations for copy and clear actions, announced to screen readers; and on phones the
+Assistant's evidence panel opens as a full-screen sheet.
+
 ## Design system
 
 Tokens (`src/styles/tokens.css`) define colour, type, radius, elevation and motion for a light and a dark
@@ -53,7 +58,10 @@ One fixed WebGL canvas sits behind ten scroll chapters. Each document is a trans
 chapter moves the plates into a formation (a tower of pages, strata by year with superseded pages
 frosted, two plates splitting apart for a conflict, a beam picking the evidence for a question, a grid for
 the measured results). Scroll progress drives the scene through a small store read inside the render
-loop, so scrolling never re-renders React.
+loop, so scrolling never re-renders React. Fine evidence dust drifts through the strata and is drawn
+toward the query beam in the retrieval chapter and while the live demo waits for an answer; a faint
+film grain and vignette sit over the scene. In the citations chapter, pointing at or focusing a marker
+draws a line to the passage it cites.
 
 - **Quality tiers.** High (120 plates) on capable desktops, Medium (84), Low (42, lower pixel ratio) on
   small or touch screens, and a static CSS poster without WebGL or with reduced motion. A frame budget
