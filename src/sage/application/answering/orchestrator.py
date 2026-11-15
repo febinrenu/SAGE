@@ -225,7 +225,9 @@ class AnswerQuestion:
                 sentences = tuple((s.text, tuple(s.passage_ids)) for s in out.sentences)
                 model = model_id
         if not sentences:
-            sentences = compose_extractive(kb, pack, plan.primary)
+            sentences = compose_extractive(
+                kb, pack, plan.primary, frame=frame, matched=plan.matched
+            )
             model, reason = EXTRACTIVE_MODEL, ReasonCode.ANSWERED_EXTRACTIVE_FALLBACK
             if plan.primary is None and _coverage(frame, pack) < MIN_COVERAGE_FOR_VERBATIM:
                 return self._insufficient(request, plan)

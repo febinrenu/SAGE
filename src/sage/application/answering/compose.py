@@ -10,16 +10,24 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from sage.application.answering.knowledge import Knowledge, KnowledgePassage
-from sage.application.answering.policy import MatchedFact
+from sage.application.answering.frame import QueryFrame
+from sage.application.answering.knowledge import Knowledge, KnowledgePassage, tokens_of
+from sage.application.answering.policy import (
+    _AUTHORITY,
+    MatchedFact,
+    _consistent,
+)
 from sage.application.ports import LLMRequest, Message, ScoredId, StructuredGenerator
+from sage.domain.claims import ValueKind
 from sage.domain.decision import Decision
 from sage.domain.errors import ProviderError
 from sage.domain.evidence import FactState, ResolutionStatus
+from sage.domain.normalize import value_signature
 
 STALE_DOCUMENT = 0.5  # staleness at or above this ranks a page's passages last
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -347,30 +355,201 @@ def _display_value(kb: Knowledge, state: FactState) -> str:
     return last or (state.current_value.text if state.current_value else "")
 
 
+_ENDED = {ResolutionStatus.REMOVED, ResolutionStatus.DEPRECATED}
+_NOT_A_FACT = {ResolutionStatus.UNRESOLVED, ResolutionStatus.PER_ENTITY}
+MAX_COMPANIONS = 2  # extra facts an extractive answer may add to its leading fact
+COMPANION_GAIN = 0.2  # share of the question a companion's subject must name that the lead does not
+
+
+def _label(state: FactState) -> str:
+    """'Subject attribute (conditions)', without the word the two share repeated."""
+    subject, attribute = state.subject.strip(), state.attribute.strip()
+    s_words, a_words = subject.split(), attribute.split()
+    if s_words and a_words and s_words[-1].lower().rstrip("s") == a_words[0].lower().rstrip("s"):
+        attribute = " ".join(a_words[1:])  # "dispute fee" + "fee amount" -> "dispute fee amount"
+    conditions = ", ".join(v.replace("_", " ") for _, v in state.qualifiers)
+    text = f"{subject} {attribute}".strip()
+    text = text[:1].upper() + text[1:]
+    return text + (f" ({conditions})" if conditions else "")
+
+
+_MAXIMUM = re.compile(r"\b(?:max|maximum|limit|up to|at most)\b", re.IGNORECASE)
+
+
+def _numbers_asked(question: str) -> list[Decimal]:
+    """Counts a question names, in digits or spelled out ("two coupons")."""
+    return [Decimal(n) for n in numbers_with_words(question) if n.replace(".", "", 1).isdigit()]
+
+
+def _polar_prefix(kb: Knowledge, frame: QueryFrame | None, state: FactState, shown: str) -> str:
+    """'Yes.' or 'No.' for a yes/no question, when the stored value settles it; else nothing.
+
+    It answers only what the value itself says: a true or false value, the very word the
+    question asks about ("Is it mandatory?" / "mandatory"), or a list of plans (or other named
+    conditions) that does or does not include the one the question names.
+    """
+    if frame is None or not frame.polar:
+        return ""
+    value = state.current_value
+    if value is not None and value.kind is ValueKind.BOOLEAN and value.boolean is not None:
+        return "Yes. " if value.boolean else "No. "
+    lowered = shown.lower().strip(" .")
+    if lowered and re.search(rf"\b{re.escape(lowered)}\b", frame.question.lower()):
+        return "Yes. "
+    if value is not None and value.number is not None and _MAXIMUM.search(state.attribute):
+        asked = _numbers_asked(frame.question)
+        if asked:  # "Can I apply two coupons?" against a maximum of one
+            return "No. " if max(asked) > value.number else "Yes. "
+    for dimension, named in frame.bound.items():
+        names = kb.qualifier_values.get(dimension, set())
+        listed = {n for n in names if re.search(rf"\b{re.escape(n)}\b", shown, re.IGNORECASE)}
+        if not listed:
+            continue
+        return "Yes. " if named in listed else "No. "
+    return ""
+
+
+def _fact_sentence(
+    kb: Knowledge, frame: QueryFrame | None, match: MatchedFact, pack: Pack, *, lead: bool
+) -> tuple[str, tuple[str, ...]]:
+    state = match.state
+    shown = _display_value(kb, state)
+    sentence = f"{_label(state)}: {shown}."
+    if lead:
+        sentence = _polar_prefix(kb, frame, state, shown) + sentence
+    if state.status is ResolutionStatus.RESOLVED_BY_CHANGELOG:
+        sentence += f" {state.basis_text}"
+    ids = _fact_passage_ids(kb, match, include_stale=False)
+    return sentence, tuple(ids or [p.passage_id for p in pack.passages[:1]])
+
+
+def _companions(
+    kb: Knowledge, frame: QueryFrame | None, primary: MatchedFact, matched: Sequence[MatchedFact]
+) -> list[MatchedFact]:
+    """Settled facts that complete the answer the leading fact starts.
+
+    A companion either covers words of the question the leading fact does not ("how long do I
+    have, and what is the fee?"), or describes the same thing with a related attribute (a fee and
+    its minimum, a retry count and the period it runs over). A fact about the same property
+    under another condition is not a companion: that is a different answer, not more of this one.
+    """
+    lead = primary.state
+    lead_words = set(tokens_of(f"{lead.subject} {lead.attribute}"))
+    lead_subject = set(tokens_of(lead.subject))
+    lead_attribute = set(tokens_of(lead.attribute))
+    weights: dict[str, float] = {}
+    if frame is not None:
+        weights = {t: kb.token_weight.get(t, kb.unseen_word_weight) for t in frame.content}
+    total = sum(weights.values()) or 1.0
+    uncovered = {t for t in weights if t not in lead_words}
+    bound = dict(frame.bound) if frame is not None else {}
+    scored: list[tuple[int, float, int, MatchedFact]] = []
+    for match in matched:
+        state = match.state
+        if (
+            match.key == primary.key
+            or state.status in _NOT_A_FACT | _ENDED
+            or state.current_value is None
+            or not state.attribute.strip()
+            or state.attribute.strip().lower() == lead.attribute.strip().lower()
+            or not _consistent(state, bound)
+        ):
+            continue
+        subject_words = set(tokens_of(state.subject))
+        # What the companion is about (its subject) must name part of the question the lead does
+        # not. Sharing only an attribute word ("cost" in "currency conversion cost") is not that.
+        gain = sum(weights[t] for t in uncovered & subject_words) / total
+        # One subject contained in the other names the same thing ("instant payouts" and
+        # "Instant payouts fee"), unless the smaller one is a single word: "fee" is part of
+        # every fee, so it only matches itself.
+        smaller = min(lead_subject, subject_words, key=len)
+        same_thing = bool(lead_subject) and (
+            subject_words == lead_subject
+            or (
+                len(smaller) >= 2
+                and (lead_subject <= subject_words or subject_words <= lead_subject)
+            )
+        )
+        related = same_thing and bool(lead_attribute & set(tokens_of(state.attribute)))
+        repeats = lead.current_value is not None and value_signature(
+            state.current_value
+        ) == value_signature(lead.current_value)
+        # A fact that holds only under a condition the question never mentions ("for Mailchimp")
+        # is not part of this answer, however many of its words it shares.
+        unasked = any(dimension not in bound for dimension, _ in state.qualifiers)
+        covers = gain >= COMPANION_GAIN and not unasked
+        if not repeats and (covers or related):
+            scored.append((int(related), gain, _AUTHORITY.get(state.status, 0), match))
+    # The same thing described further (its minimum, its period) comes before anything else.
+    scored.sort(key=lambda item: (-item[0], -item[1], -item[2], item[3].key))
+    return [item[3] for item in scored[:MAX_COMPANIONS]]
+
+
+def _ended_entries(
+    kb: Knowledge, primary: MatchedFact, matched: Sequence[MatchedFact]
+) -> list[str]:
+    """Changelog entries that deprecated or removed the same thing, oldest first (at most two)."""
+    subject = set(tokens_of(primary.state.subject))
+    entry_dates = _entry_dates(kb)
+    found: list[str] = []
+    for match in [primary, *matched]:
+        if match.state.status not in _ENDED:
+            continue
+        if match is not primary and not (subject & set(tokens_of(match.state.subject))):
+            continue
+        found.extend(pid for pid in _removal_passage_ids(kb, match) if pid not in found)
+    ordered = sorted(
+        found, key=lambda pid: (pid not in entry_dates, str(entry_dates.get(pid, "")), pid)
+    )
+    return ordered[:2]
+
+
+def _entry_dates(kb: Knowledge) -> dict[str, date]:
+    """The effective date of each changelog entry, by the passage that records it."""
+    dates: dict[str, date] = {}
+    for event in kb.events_by_id.values():
+        known = dates.get(event.passage_id)
+        if known is None or event.effective_date < known:
+            dates[event.passage_id] = event.effective_date
+    return dates
+
+
+def _dated(kb: Knowledge, passage_id: str) -> str:
+    """A changelog entry quoted with its date, which the entry's text alone does not carry."""
+    text = kb.passages[passage_id].text
+    when = _entry_dates(kb).get(passage_id)
+    return f"{when.day} {when:%B %Y}: {text}" if when else text
+
+
 def compose_extractive(
-    kb: Knowledge, pack: Pack, primary: MatchedFact | None
+    kb: Knowledge,
+    pack: Pack,
+    primary: MatchedFact | None,
+    *,
+    frame: QueryFrame | None = None,
+    matched: Sequence[MatchedFact] = (),
 ) -> tuple[tuple[str, tuple[str, ...]], ...]:
     """Answer from resolved facts and verbatim passages, with no model."""
-    if primary and primary.state.status in {ResolutionStatus.REMOVED, ResolutionStatus.DEPRECATED}:
-        ids = _removal_passage_ids(kb, primary)
-        if ids:  # quote the changelog entry itself: it is the evidence
-            return ((kb.passages[ids[0]].text, (ids[0],)),)
+    if primary and primary.state.status in _ENDED:
+        ids = _ended_entries(kb, primary, matched)
+        if ids:  # quote the changelog entries themselves: they are the evidence
+            return tuple((_dated(kb, pid), (pid,)) for pid in ids)
         stale = _fact_passage_ids(kb, primary, include_stale=True)
         return ((primary.state.basis_text, tuple(stale)),) if stale else ()
     value = primary.state.current_value if primary else None
     if primary and value:
-        state = primary.state
-        quals = ", ".join(v for _, v in state.qualifiers)
-        label = f"{state.subject} {state.attribute}" + (f" ({quals})" if quals else "")
-        ids = _fact_passage_ids(kb, primary, include_stale=False)
-        sentence = f"{label}: {_display_value(kb, state)}."
-        if state.status is ResolutionStatus.RESOLVED_BY_CHANGELOG:
-            sentence += f" {state.basis_text}"
-        return ((sentence, tuple(ids or [p.passage_id for p in pack.passages[:1]])),)
+        sentences = [_fact_sentence(kb, frame, primary, pack, lead=True)]
+        for companion in _companions(kb, frame, primary, matched):
+            sentences.append(_fact_sentence(kb, frame, companion, pack, lead=False))
+        return tuple(sentences)
     # Passage-only answers: keep retrieval order but put pages from documents the graph found
     # stale after the rest (a stable sort, so order is otherwise unchanged).
-    ranked = sorted(pack.passages, key=lambda p: p.staleness >= STALE_DOCUMENT)
-    return tuple((p.text, (p.passage_id,)) for p in ranked[:2])
+    ranked = sorted(pack.passages, key=lambda p: p.staleness >= STALE_DOCUMENT)[:2]
+    entry_dates = _entry_dates(kb)
+    if all(p.passage_id in entry_dates for p in ranked):
+        ranked = sorted(ranked, key=lambda p: entry_dates[p.passage_id])  # a history reads forwards
+    # A changelog entry is quoted with its date: "when" is often exactly what was asked.
+    return tuple((_dated(kb, p.passage_id), (p.passage_id,)) for p in ranked)
 
 
 def _fact_passage_ids(kb: Knowledge, match: MatchedFact, *, include_stale: bool) -> list[str]:
