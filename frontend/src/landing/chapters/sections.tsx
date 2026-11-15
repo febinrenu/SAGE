@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
@@ -11,7 +12,12 @@ import { number, percent } from "@/lib/format";
 
 import type { LandingData } from "../types";
 import { CountUp } from "./count-up";
-import { LiveDemo } from "./live-demo";
+
+// The demo talks to the API, so its client code (validation, fetch client) loads on its own.
+const LiveDemo = dynamic(() => import("./live-demo").then((m) => m.LiveDemo), {
+  ssr: false,
+  loading: () => <div aria-hidden className="h-[380px] w-full max-w-[640px] rounded-xl border border-white/50 bg-white/55 shadow-float backdrop-blur-xl dark:border-white/10 dark:bg-[rgb(23_27_28/0.7)]" />,
+});
 
 function Chapter({
   id,
@@ -44,13 +50,17 @@ export function Arrival() {
     <Chapter id="arrival" label="Introduction" className="pt-32">
       <div className="max-w-[1100px]">
         <h1 className="hero-title text-display-xxl text-balance">
-          <span className="block">Know what</span>
-          <span className="block">you don&apos;t know.</span>
+          <span className="block overflow-hidden pb-[0.06em]">
+            <span className="hero-line block">Know what</span>
+          </span>
+          <span className="block overflow-hidden pb-[0.06em]">
+            <span className="hero-line block [animation-delay:90ms]">you don&apos;t know.</span>
+          </span>
         </h1>
-        <p className="hero-sub mt-8 max-w-[38ch] text-statement text-muted text-pretty">
+        <p className="hero-fade mt-8 [animation-delay:260ms] max-w-[38ch] text-statement text-muted text-pretty">
           {brand.name} answers support questions from a messy knowledge base, and only when the evidence holds.
         </p>
-        <div className="hero-cta mt-10 flex flex-wrap items-center gap-3">
+        <div className="hero-fade mt-10 [animation-delay:340ms] flex flex-wrap items-center gap-3">
           <Link href="/app" className="inline-flex h-14 items-center gap-2 rounded-pill bg-lime px-7 text-body font-medium text-[#0d0e0e] shadow-soft transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
             Open the workspace <ArrowRight size={18} weight="bold" />
           </Link>

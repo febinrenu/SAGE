@@ -195,6 +195,24 @@
   }
 }
 
+/* Landing hero entrance: CSS only, so it runs before any script arrives. */
+.hero-line {
+  animation: hero-line 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-fade {
+  animation: rise-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hero-line {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 /* Passage targeted by a deep link (#passage-id) or a citation. */
 .passage-target {
   animation: target-glow 1.8s var(--ease-emphasised);

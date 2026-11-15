@@ -1,9 +1,5 @@
 "use client";
 
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import Lenis from "lenis";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -76,64 +72,17 @@ export function Landing({ data }: { data: LandingData }) {
     return () => (window.cancelIdleCallback ?? window.clearTimeout)(handle as number);
   }, [tier]);
 
-  // Scroll orchestration: chapter progress for the scene and the rail, reveals, smooth scroll.
+  // Scroll orchestration (smooth scroll, chapter progress, reveals) arrives after first paint.
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger, SplitText);
-    let lenis: Lenis | null = null;
-    let tick: ((time: number) => void) | null = null;
-    if (!paused) {
-      lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.11 });
-      lenis.on("scroll", ScrollTrigger.update);
-      tick = (time: number) => lenis?.raf(time * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
-    }
-
-    const context = gsap.context(() => {
-      const sections = gsap.utils.toArray<HTMLElement>("[data-chapter]");
-      sections.forEach((section, index) => {
-        ScrollTrigger.create({
-          trigger: section,
-          start: "top 60%",
-          end: "bottom 60%",
-          onUpdate: (self) => {
-            stage.progress = index + self.progress;
-            stage.invalidate?.();
-          },
-          onToggle: (self) => {
-            if (self.isActive) setActive(index);
-          },
-        });
-      });
-      ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          if (progressRef.current) progressRef.current.style.transform = `scaleX(${self.progress})`;
-        },
-      });
-      if (paused) return;
-      gsap.utils.toArray<HTMLElement>(".reveal").forEach((element) => {
-        gsap.from(element, {
-          y: 28,
-          opacity: 0,
-          duration: 0.9,
-          ease: "expo.out",
-          scrollTrigger: { trigger: element, start: "top 88%", once: true },
-        });
-      });
-      const title = document.querySelector<HTMLElement>(".hero-title");
-      if (title) {
-        const split = SplitText.create(title, { type: "lines,chars", mask: "lines" });
-        gsap.from(split.chars, { yPercent: 110, opacity: 0, duration: 0.6, ease: "expo.out", stagger: 0.012 });
-        gsap.from([".hero-sub", ".hero-cta"], { y: 16, opacity: 0, duration: 0.6, delay: 0.3, ease: "expo.out", stagger: 0.08 });
-      }
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    void import("./stage/orchestra").then(({ startOrchestra }) => {
+      if (cancelled) return;
+      stop = startOrchestra({ paused, onChapter: setActive, progressBar: progressRef.current });
     });
-
     return () => {
-      context.revert();
-      if (tick) gsap.ticker.remove(tick);
-      lenis?.destroy();
+      cancelled = true;
+      stop?.();
     };
   }, [paused]);
 
