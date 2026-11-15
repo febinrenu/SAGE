@@ -99,6 +99,25 @@ of the system's mechanisms.
   every few minutes; if the API is down the page renders without them, and the measured chapter's
   columns lie flat.
 
+## The recorded demo
+
+The hosted demo runs the same build with no API behind it. `NEXT_PUBLIC_SAGE_DEMO=1` shows a banner on every
+page; `SAGE_DEMO_SNAPSHOT_DIR` points the proxy and the server-side client at a directory of recorded responses
+instead of the API (`src/lib/demo/`). Lists the screens filter or page (documents, a run's responses) are
+recorded whole and filtered with the API's own rules; a question that was not recorded returns a
+`demo_not_recorded` error rather than an answer. Nothing is computed: every response is what the API returned.
+
+To refresh and deploy it (the recording is generated, not committed):
+
+```bash
+cd frontend
+node scripts/record-demo.mjs --api http://127.0.0.1:8000 --out demo-snapshot [--questions extra.json]
+npx vercel deploy --prod   # the project sets NEXT_PUBLIC_SAGE_DEMO=1 and SAGE_DEMO_SNAPSHOT_DIR=demo-snapshot
+```
+
+The recorder walks every read route, asks the API's own example questions plus any listed in `--questions`,
+records every option of a clarifying question in a fresh conversation, and waits out the API's throttle.
+
 ## Testing
 
 - `pnpm test`: unit and screen tests (Vitest, Testing Library). Every workspace screen is rendered from
