@@ -12,7 +12,7 @@ import vm from "node:vm";
 const KB = 1024;
 const BUDGETS = { landing: 180 * KB, scene: 350 * KB, route: 350 * KB };
 const root = fileURLToPath(new URL("..", import.meta.url));
-const next = join(root, ".next");
+const next = join(root, process.env.NEXT_DIST_DIR || ".next");
 
 if (!existsSync(join(next, "build-manifest.json"))) {
   console.error("No production build found. Run `pnpm build` first.");

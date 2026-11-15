@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import type { Theme } from "@/design/tokens";
 import { readLocal, writeLocal } from "@/lib/storage/local";
@@ -69,6 +69,20 @@ export function Landing({ data }: { data: LandingData }) {
   const progressRef = useRef<HTMLDivElement>(null);
 
   const paused = pausedChoice || !motionAllowed;
+  const evaluation = data.evaluation;
+  // The measured chapter's glass columns are the latest evaluation's own numbers.
+  const measures = useMemo(
+    () =>
+      evaluation
+        ? {
+            statusAccuracy: evaluation.statusAccuracy,
+            answerCorrectness: evaluation.answerCorrectness,
+            consistency: evaluation.consistency,
+            overRefusal: evaluation.overRefusal,
+          }
+        : null,
+    [evaluation],
+  );
   const tier = ORDER[Math.min(ORDER.indexOf(detected) + downgrades, ORDER.length - 1)]!;
 
   useEffect(() => {
@@ -132,9 +146,9 @@ export function Landing({ data }: { data: LandingData }) {
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-20 bg-[radial-gradient(120%_80%_at_80%_20%,var(--mist)_0%,var(--surface)_55%)]" />
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
         {tier !== "static" && sceneReady ? (
-          <StrataScene tier={tier as Exclude<Tier, "static">} strata={Math.max(data.years.length, 4)} theme={theme} running={!paused} onSlow={onSlow} />
+          <StrataScene tier={tier as Exclude<Tier, "static">} strata={Math.max(data.years.length, 4)} theme={theme} measures={measures} running={!paused} onSlow={onSlow} />
         ) : (
-          <StaticPoster />
+          <StaticPoster theme={theme} />
         )}
       </div>
       {/* Film grain and a soft vignette over the scene, under the text. */}

@@ -54,26 +54,48 @@ workspace and swaps the landing scene for a still poster.
 
 ## Landing page
 
-One fixed WebGL canvas sits behind ten scroll chapters. Each document is a translucent plate; each
-chapter moves the plates into a formation (a tower of pages, strata by year with superseded pages
-frosted, two plates splitting apart for a conflict, a beam picking the evidence for a question, a grid for
-the measured results). Scroll progress drives the scene through a small store read inside the render
-loop, so scrolling never re-renders React. Fine evidence dust drifts through the strata and is drawn
-toward the query beam in the retrieval chapter and while the live demo waits for an answer; a faint
-film grain and vignette sit over the scene. In the citations chapter, pointing at or focusing a marker
-draws a line to the passage it cites.
+One fixed WebGL canvas sits behind ten scroll chapters: a small photo studio in which every
+document is a slab of glass standing on a paper floor. Nothing in it is decoration; each effect is one
+of the system's mechanisms.
 
-- **Quality tiers.** High (120 plates) on capable desktops, Medium (84), Low (42, lower pixel ratio) on
-  small or touch screens, and a static CSS poster without WebGL or with reduced motion. A frame budget
-  lowers the pixel ratio and then the tier when frames stay above 25 ms.
+- **Glass.** Thick slabs with rounded, bevelled edges, lit by an analytic studio (sky, an overhead
+  softbox and two strip lights) computed in the shader. Reflections carry the softboxes as long
+  highlights; refraction is sampled per colour channel, so the bevels disperse into spectral fringes.
+  Superseded pages frost (the highlights blur and the glass turns milky); disagreeing pages gain an
+  iridescent thin-film sheen and disperse more; evidence glows lime from inside.
+- **Floor.** A small top-down render of the glass, blurred, becomes soft contact shadows and caustics:
+  lime light where evidence glass stands, spectral light under disagreeing glass, and the pool of the
+  retrieval spotlight.
+- **Chapters.** A twisting monolith of pages among the scattered knowledge base (arrival); the tower
+  straightens and one frosted, split page slides out (problem); shelves by year threaded by a glowing
+  changelog filament with a bead per year (time); two standing panes throwing spectral caustics while a
+  resolved pair glows (conflict); a spotlight over an arc of pages lifting the evidence, current and
+  contradicting (retrieval); four sculptures under the four outcome cards: a lit stack, a split stack,
+  an empty ring, a sealed frosted block (decision); a fan of cards (citations); an orbit around the live
+  demo that collapses into a lit column while a question is in flight (try it); glass columns whose
+  heights are the latest evaluation's right outcome, correctness, consistency and 1 - over-refusal
+  (measured); one clear plate (close).
+- **Motion.** Each formation holds while its chapter is read and morphs into the next as the chapter
+  leaves. Scroll progress is a small store read inside the render loop, so scrolling never re-renders
+  React. The set leans gently toward the pointer; on portrait screens the camera recentres and pulls
+  back. Evidence dust drifts through the light and gathers toward the spotlight.
+
+- **Quality tiers.** High (120 plates) on capable desktops, Medium (84), Low (42, lower pixel ratio, the
+  floor's light pass every third frame) on small or touch screens, and a still poster without WebGL or
+  with reduced motion. The posters (`public/landing/poster-light.jpg`, `poster-dark.jpg`) are rendered
+  from the scene itself. A frame budget lowers the pixel ratio and then the tier when frames stay above
+  25 ms.
+- **Theme.** Light is the default and the designed look (a bright studio on warm paper); in dark mode the
+  same glass becomes luminous on a night studio.
 - **Loading order.** The text is server-rendered and readable first; the hero entrance is CSS only;
   scroll smoothing and reveals (GSAP, Lenis) arrive after first paint; the scene loads when the browser
-  is idle. On the Low tier (small or touch screens) both wait for the first scroll or touch. Initial JavaScript is 163 KB gzip against a 180 KB budget; the scene chunk is 241 KB against
-  350 KB.
+  is idle. On the Low tier both wait for the first scroll or touch. Initial JavaScript is 166 KB gzip
+  against a 180 KB budget; the scene chunk is 247 KB against 350 KB.
 - **Controls.** "Pause motion" stops rendering and smoothing and is remembered; the chapter index (rail on
   desktop, sheet on small screens) links to every chapter.
 - **Numbers.** Counts and evaluation figures come from the API when the page is generated and refresh
-  every few minutes; if the API is down the page renders without them.
+  every few minutes; if the API is down the page renders without them, and the measured chapter's
+  columns lie flat.
 
 ## Testing
 

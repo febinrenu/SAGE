@@ -1,8 +1,13 @@
 /**
- * Where every plate (one per document, conceptually) sits in each chapter, and how it looks:
+ * Where every glass plate (one per document, conceptually) sits in each chapter, and how it looks:
  * frosted when superseded, split when it disagrees, glowing when it is evidence for an answer.
- * The scene blends between neighbouring formations as the reader scrolls.
+ * The scene blends between neighbouring formations as the reader scrolls. Everything stands on
+ * a studio floor at FLOOR_Y, which catches the plates' shadows and the light they pass.
  */
+
+export const FLOOR_Y = -4.2;
+/** Thickness of a plate in world units (the geometry is built to match). */
+export const PLATE_THICKNESS = 0.055;
 
 export interface PlateState {
   x: number;
@@ -10,11 +15,24 @@ export interface PlateState {
   z: number;
   rotY: number;
   tilt: number;
+  roll: number;
   scale: number;
   frost: number;
   split: number;
   glow: number;
   alpha: number;
+  /** How much the plate turns with time (the hero sculpture slowly revolves). */
+  spin: number;
+}
+
+export const STATE_KEYS = ["x", "y", "z", "rotY", "tilt", "roll", "scale", "frost", "split", "glow", "alpha", "spin"] as const;
+
+/** Values from the latest evaluation, 0..1, drawn as glass columns in the "measured" chapter. */
+export interface Measures {
+  statusAccuracy: number | null;
+  answerCorrectness: number | null;
+  consistency: number | null;
+  overRefusal: number | null;
 }
 
 /** Deterministic pseudo-random numbers, so the scene is the same on every visit. */
@@ -23,178 +41,216 @@ function rand(i: number, salt: number): number {
   return x - Math.floor(x);
 }
 
-function base(i: number): PlateState {
-  return { x: 0, y: 0, z: 0, rotY: 0, tilt: 0, scale: 1, frost: 0, split: 0, glow: 0, alpha: 1 + 0 * i };
+function plate(partial: Partial<PlateState>): PlateState {
+  return { x: 0, y: 0, z: 0, rotY: 0, tilt: 0, roll: 0, scale: 1, frost: 0, split: 0, glow: 0, alpha: 1, spin: 0, ...partial };
 }
 
-export function buildFormations(count: number, strata: number): PlateState[][] {
+/** A plate lying on the floor, scattered over an area: the "rest" position for unused plates. */
+function resting(i: number, cx: number, cz: number, spreadX: number, spreadZ: number, alpha = 0.55): PlateState {
+  return plate({
+    x: cx + (rand(i, 21) - 0.5) * spreadX,
+    y: FLOOR_Y + PLATE_THICKNESS / 2 + rand(i, 22) * 0.02,
+    z: cz + (rand(i, 23) - 0.5) * spreadZ,
+    rotY: rand(i, 24) * Math.PI,
+    scale: 0.7 + rand(i, 25) * 0.25,
+    alpha,
+  });
+}
+
+export function buildFormations(count: number, strata: number, measures: Measures | null): PlateState[][] {
   const layers = Math.max(3, Math.min(strata, 7));
-  const plates = Array.from({ length: count }, (_, i) => i);
+  const ids = Array.from({ length: count }, (_, i) => i);
   const layerOf = (i: number) => Math.floor(rand(i, 3) * layers);
   // The newest stratum is the top one; older strata hold the pages a later change superseded.
-  const supersededIn = (i: number) => layerOf(i) < layers - 1 && rand(i, 9) < 0.42;
-  const cracked = Math.floor(count * 0.55);
+  const superseded = (i: number) => layerOf(i) < layers - 1 && rand(i, 9) < 0.42;
+  const cracked = Math.floor(count * 0.42);
+  const towerTop = 3.0;
+  const towerBottom = FLOOR_Y + 0.1;
+  const step = (towerTop - towerBottom) / count;
 
-  const haze = plates.map((i) => ({
-    ...base(i),
-    x: 3.4 + (rand(i, 1) - 0.5) * 8.5,
-    y: (rand(i, 2) - 0.5) * 6.2,
-    z: -1 - rand(i, 4) * 5,
-    rotY: rand(i, 5) * Math.PI,
-    tilt: (rand(i, 6) - 0.5) * 0.9,
-    scale: 0.65 + rand(i, 7) * 0.45,
-    alpha: 0.6,
-  }));
+  // 0. Arrival: a twisting monolith of glass pages, slowly revolving, standing among the rest of
+  // the knowledge base scattered on the floor.
+  const towerCount = Math.min(count, 56);
+  const heroStep = (towerTop + 0.6 - towerBottom) / towerCount;
+  const arrival = ids.map((i) =>
+    i < towerCount
+      ? plate({
+          x: 4.7,
+          y: towerBottom + i * heroStep,
+          z: -1.6,
+          rotY: (i / towerCount) * Math.PI * 1.6,
+          scale: 1.15,
+          spin: 1,
+        })
+      : resting(i, 6.2, -4.2, 10, 7, 0.75),
+  );
 
-  const tower = plates.map((i) => ({
-    ...base(i),
-    x: 2.6 + (rand(i, 1) - 0.5) * 0.25,
-    y: -3.1 + (i / count) * 6.4,
-    z: -1 + (rand(i, 4) - 0.5) * 0.2,
-    rotY: 0.35 + (rand(i, 5) - 0.5) * 0.12,
-    tilt: 0.02,
-    scale: 0.95,
-    frost: i === cracked ? 1 : 0,
-    split: i === cracked ? 1 : 0,
-    glow: 0,
-  }));
+  // 1. Problem: the tower straightens; one page slides out, frosted and split: a stale value.
+  const problem = ids.map((i) => {
+    const gap = i === cracked ? 0 : i > cracked ? 0.18 : -0.18;
+    return plate({
+      x: i === cracked ? 6.7 : 5.0,
+      y: towerBottom + i * step + gap + (i === cracked ? 0.6 : 0),
+      z: i === cracked ? -0.4 : -1.8,
+      rotY: i === cracked ? -0.35 : 0.55,
+      tilt: i === cracked ? 1.25 : 0,
+      roll: i === cracked ? -0.12 : 0,
+      scale: i === cracked ? 1.35 : 1.08,
+      frost: i === cracked ? 1 : 0,
+      split: i === cracked ? 1 : 0,
+    });
+  });
 
-  const time = plates.map((i) => {
+  // 2. Time: shelves by year. Pages on each shelf lie in a neat grid; superseded ones frost.
+  const perLayer = new Array(layers).fill(0);
+  const slot = ids.map((i) => perLayer[layerOf(i)]++);
+  const time = ids.map((i) => {
     const layer = layerOf(i);
-    return {
-      ...base(i),
-      x: 3.6 + (rand(i, 1) - 0.5) * 5.2,
-      y: -2.3 + layer * (4.8 / (layers - 1)),
-      z: -1 - rand(i, 4) * 2.4,
-      rotY: (rand(i, 5) - 0.5) * 0.35,
-      tilt: 0.16,
-      scale: 0.72,
-      frost: supersededIn(i) ? 1 : 0,
-      glow: layer === layers - 1 ? 0.25 : 0,
-    };
+    const s = slot[i]!;
+    const col = s % 5;
+    const row = Math.floor(s / 5) % 4;
+    return plate({
+      x: 3.4 + col * 1.0 + (row % 2) * 0.35,
+      y: FLOOR_Y + 0.6 + layer * ((towerTop - FLOOR_Y - 0.4) / layers),
+      z: -0.6 - row * 0.85,
+      rotY: 0.02,
+      scale: 0.62,
+      frost: superseded(i) ? 1 : 0,
+      glow: layer === layers - 1 ? 0.35 : 0,
+    });
   });
 
-  const pairA = [0, 1];
-  const pairB = [2, 3];
-  const conflict = plates.map((i) => {
-    if (pairA.includes(i)) {
-      return { ...base(i), x: 4.2 + (i === 0 ? -0.95 : 0.95), y: 1.1, z: -1.2, rotY: i === 0 ? 0.5 : -0.5, tilt: 0.25, scale: 1.05, split: 1, glow: 0.05 };
+  // 3. Conflict: two standing panes split the light; a resolved pair has converged below them.
+  const conflict = ids.map((i) => {
+    if (i === 0 || i === 1) {
+      return plate({ x: 4.6 + (i === 0 ? -1.05 : 1.05), y: -0.6, z: -1.6, tilt: Math.PI / 2, rotY: i === 0 ? 0.42 : -0.42, scale: 2.1, split: 1, glow: 0.05 });
     }
-    if (pairB.includes(i)) {
-      return { ...base(i), x: 4.2 + (i === 2 ? -0.12 : 0.12), y: -1.0, z: -1.2, rotY: 0.2, tilt: 0.2, scale: 1.05, split: 0.1, glow: 0.45 };
+    if (i === 2 || i === 3) {
+      return plate({ x: 7.4 + (i === 2 ? -0.06 : 0.06), y: FLOOR_Y + 0.9, z: -0.6, tilt: Math.PI / 2, rotY: 0.12, scale: 1.0, glow: 0.55 });
     }
-    return {
-      ...base(i),
-      x: 4.6 + (rand(i, 1) - 0.5) * 8,
-      y: -3.9 - rand(i, 2) * 0.6,
-      z: -4 - rand(i, 4) * 5,
-      rotY: rand(i, 5) * Math.PI,
-      tilt: 0.02,
-      scale: 0.65,
-      frost: supersededIn(i) ? 1 : 0,
-      alpha: 0.3,
-    };
+    return resting(i, 5.5, -7.5, 12, 4, 0.4);
   });
 
-  const retrieval = plates.map((i) => {
-    const caught = rand(i, 11) < 0.16;
-    const x = (rand(i, 1) - 0.5) * 11 + 1.5;
-    const y = (rand(i, 2) - 0.5) * 5;
-    return {
-      ...base(i),
-      x,
-      y: caught ? y * 0.35 : y,
-      z: -rand(i, 4) * 3.5,
-      rotY: Math.PI / 2 + (rand(i, 5) - 0.5) * 0.4,
-      tilt: 0.1,
-      scale: 0.8,
-      frost: caught && rand(i, 12) < 0.35 ? 1 : supersededIn(i) ? 0.6 : 0,
-      glow: caught ? 1 : 0,
-      alpha: caught ? 1 : 0.55,
-    };
+  // 4. Retrieval: an arc of standing pages; the beam picks the evidence, current and contradicting.
+  const caught = (i: number) => rand(i, 11) < 0.16;
+  const retrieval = ids.map((i) => {
+    const a = -1.35 + (i / count) * 1.95;
+    const ring = i % 2;
+    const radius = 3.9 + ring * 1.0;
+    const lifted = caught(i);
+    return plate({
+      x: -1.6 + Math.sin(a) * radius,
+      y: FLOOR_Y + 0.75 + (lifted ? 1.6 : 0) + ring * 0.05,
+      z: -3.4 - Math.cos(a) * radius * 0.55 + (lifted ? 1.2 : 0),
+      rotY: -a,
+      tilt: Math.PI / 2,
+      scale: 0.75,
+      frost: lifted && rand(i, 12) < 0.35 ? 1 : superseded(i) ? 0.5 : 0,
+      glow: lifted ? 1 : 0,
+      alpha: lifted ? 1 : 0.6,
+    });
   });
 
-  const decision = plates.map((i) => {
-    const group = i % 4;
-    const cx = [-3.6, -1.2, 1.2, 3.6][group]!;
-    return {
-      ...base(i),
-      x: cx + (rand(i, 1) - 0.5) * 1.6,
-      y: (rand(i, 2) - 0.5) * 3 - 3.4,
-      z: -3 - rand(i, 4) * 2,
-      rotY: rand(i, 5) * 0.8,
-      tilt: 0.05,
-      scale: 0.7,
-      glow: group === 0 ? 0.8 : 0,
-      split: group === 1 ? 0.8 : 0,
-      frost: group === 3 ? 0.9 : 0,
-      alpha: group === 2 ? 0.25 : 0.7,
-    };
+  // 5. Decision: four small sculptures on the floor, one per outcome.
+  const groupSize = Math.max(6, Math.floor(count / 6));
+  const decision = ids.map((i) => {
+    const group = Math.floor(i / groupSize);
+    const k = i % groupSize;
+    const cx = [-2.6, 0.3, 3.2, 6.0][group] ?? 0;
+    const base = FLOOR_Y + 0.08;
+    if (group === 0) {
+      // Answered: an aligned stack the light passes straight through.
+      return plate({ x: cx, y: base + k * 0.11, z: -1.5, rotY: 0.5, scale: 0.8, glow: 0.85 });
+    }
+    if (group === 1) {
+      // Clarify: the same stack, split into two halves.
+      const half = k % 2;
+      return plate({ x: cx + (half ? 0.48 : -0.48), y: base + Math.floor(k / 2) * 0.2, z: -1.5, rotY: 0.5, scale: 0.55, split: 0.6 });
+    }
+    if (group === 2) {
+      // Abstained: a ring of pages around an empty centre, the honest blank.
+      const a = (k / groupSize) * Math.PI * 2;
+      return plate({ x: cx + Math.cos(a) * 0.9, y: base + 0.45, z: -1.5 + Math.sin(a) * 0.9, rotY: -a + Math.PI / 2, tilt: Math.PI / 2, scale: 0.42, alpha: 0.8 });
+    }
+    if (group === 3) {
+      // Refused: a sealed, frosted block.
+      return plate({ x: cx, y: base + k * 0.06, z: -1.5, rotY: 0.5, scale: 0.72, frost: 1 });
+    }
+    return resting(i, 1.8, -8.0, 16, 3, 0.3);
   });
 
-  const citations = plates.map((i) => ({
-    ...base(i),
-    x: (rand(i, 1) - 0.5) * 16,
-    y: (rand(i, 2) - 0.5) * 8,
-    z: -6 - rand(i, 4) * 4,
-    rotY: rand(i, 5) * Math.PI,
-    tilt: 0.3,
-    scale: 0.8,
-    alpha: 0.35,
-  }));
-
-  const tryIt = plates.map((i) => ({
-    ...base(i),
-    x: 2.8 + Math.cos((i / count) * Math.PI * 2) * (1.6 + rand(i, 1) * 1.8),
-    y: Math.sin((i / count) * Math.PI * 2) * (1.6 + rand(i, 2) * 1.6),
-    z: -2 - rand(i, 4) * 2,
-    rotY: (i / count) * Math.PI * 2,
-    tilt: 0.3,
-    scale: 0.75,
-    alpha: 0.7,
-  }));
-
-  const measured = plates.map((i) => {
-    const col = i % 12;
-    const row = Math.floor(i / 12);
-    return {
-      ...base(i),
-      x: -1 + col * 0.95,
-      y: 3.2 - row * 0.7,
-      z: -8,
-      rotY: 0,
-      tilt: Math.PI / 2 - 0.25,
-      scale: 0.45,
-      glow: rand(i, 13) < 0.1 ? 0.5 : 0,
-      alpha: 0.18,
-    };
+  // 6. Citations: pages fan like cards behind the example answer.
+  const citations = ids.map((i) => {
+    if (i < 9) {
+      const a = (i - 4) * 0.13;
+      return plate({ x: 4.0 + Math.sin(a) * 3.2, y: -0.4 + Math.cos(a) * 0.4, z: -3.2, rotY: -a * 0.6, tilt: Math.PI / 2, roll: a, scale: 1.25, glow: i === 4 ? 0.7 : 0, alpha: 0.7 });
+    }
+    return resting(i, 2.0, -4.0, 14, 8, 0.35);
   });
 
-  const close = plates.map((i) => ({
-    ...base(i),
-    x: 0,
-    y: -0.4 + (i / count) * 0.12,
-    z: -0.5,
-    rotY: 0,
-    tilt: Math.PI / 2 - 0.08,
-    scale: 3.2,
-    alpha: i === count - 1 ? 1 : 0.08,
-    glow: i === count - 1 ? 0.5 : 0,
-  }));
+  // 7. Try it: an orbit around the beam's axis; the live demo pulls it into line.
+  const tryIt = ids.map((i) => {
+    const a = (i / count) * Math.PI * 2;
+    return plate({
+      x: 3.8 + Math.cos(a) * 3.6,
+      y: -0.1 + Math.sin(a) * 2.8,
+      z: -3.0 + Math.sin(a * 2) * 0.5,
+      rotY: a,
+      tilt: 0.5,
+      scale: 0.62,
+      alpha: 0.85,
+      spin: 0.35,
+    });
+  });
 
-  return [haze, tower, time, conflict, retrieval, decision, citations, tryIt, measured, close];
+  // 8. Measured: the latest evaluation as glass columns rising from the floor.
+  const values = measures
+    ? [measures.statusAccuracy, measures.answerCorrectness, measures.consistency, measures.overRefusal === null ? null : 1 - measures.overRefusal]
+    : [null, null, null, null];
+  const perColumn = Math.max(6, Math.floor((count * 0.8) / 4));
+  const measured = ids.map((i) => {
+    const column = Math.floor(i / perColumn);
+    const k = i % perColumn;
+    const value = values[column];
+    if (column < 4 && value !== null && value !== undefined && k < Math.round(value * perColumn)) {
+      return plate({
+        x: -4.4 + column * 4.05,
+        y: FLOOR_Y + 0.05 + k * (4.4 / perColumn),
+        z: -4.6,
+        rotY: 0.25,
+        scale: 0.78,
+        glow: column === 0 ? 0.7 : 0.12,
+      });
+    }
+    return resting(i, 2.4, -6.5, 14, 4, 0.3);
+  });
+
+  // 9. Close: everything compresses into a single clear plate that frames the call to action.
+  const close = ids.map((i) =>
+    plate({
+      x: 0,
+      y: -0.3 + (i / count) * 0.1,
+      z: -0.8,
+      tilt: Math.PI / 2 - 0.12,
+      scale: 3.4,
+      alpha: i === count - 1 ? 1 : 0.06,
+      glow: i === count - 1 ? 0.35 : 0,
+    }),
+  );
+
+  return [arrival, problem, time, conflict, retrieval, decision, citations, tryIt, measured, close];
 }
 
-/** Each formation also sets the camera and the presence of the filament and the beam. */
+/** Each chapter also sets the camera, the filament, the spotlight and the overall disagreement. */
 export const CHAPTER_LOOK = [
-  { cam: [0, 0.4, 9], filament: 0, beam: 0, aberration: 0.15 },
-  { cam: [1.2, 0.2, 8.5], filament: 0, beam: 0, aberration: 0.35 },
-  { cam: [0.8, 1.1, 9.5], filament: 1, beam: 0, aberration: 0.15 },
-  { cam: [0.6, 0.3, 7.6], filament: 0.35, beam: 0, aberration: 1 },
-  { cam: [0.4, 0.2, 8.6], filament: 0, beam: 1, aberration: 0.25 },
-  { cam: [0, -0.4, 9.5], filament: 0, beam: 0, aberration: 0.1 },
-  { cam: [0, 0, 10], filament: 0, beam: 0, aberration: 0.05 },
-  { cam: [1.2, 0, 8.8], filament: 0, beam: 0.25, aberration: 0.15 },
-  { cam: [0, 0, 10], filament: 0, beam: 0, aberration: 0.05 },
-  { cam: [0, 0.6, 8], filament: 0, beam: 0, aberration: 0.1 },
+  { cam: [-0.4, 1.1, 9.8], look: [1.7, -0.7, -1.6], filament: 0, beam: 0, aberration: 0.1 },
+  { cam: [0.2, 0.5, 9.0], look: [2.0, -0.6, -1.5], filament: 0, beam: 0, aberration: 0.3 },
+  { cam: [0.0, 1.8, 10.0], look: [2.2, -0.8, -2.0], filament: 1, beam: 0, aberration: 0.1 },
+  { cam: [0.4, 0.6, 8.6], look: [2.4, -0.8, -1.5], filament: 0.25, beam: 0, aberration: 1 },
+  { cam: [0.6, 1.2, 9.6], look: [0.6, -1.2, -2.6], filament: 0, beam: 1, aberration: 0.2 },
+  { cam: [0.6, 0.8, 9.6], look: [1.0, 0.1, -1.5], filament: 0, beam: 0, aberration: 0.1 },
+  { cam: [0.0, 0.4, 10.0], look: [2.2, -0.6, -2.5], filament: 0, beam: 0, aberration: 0.05 },
+  { cam: [0.6, 0.4, 9.2], look: [2.4, -0.4, -2.2], filament: 0, beam: 0.35, aberration: 0.15 },
+  { cam: [1.6, 1.6, 11.4], look: [1.8, -1.4, -3.6], filament: 0, beam: 0, aberration: 0.05 },
+  { cam: [0.0, 0.5, 8.4], look: [0.0, -0.4, -1.0], filament: 0, beam: 0, aberration: 0.05 },
 ] as const;

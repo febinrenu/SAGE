@@ -15,7 +15,8 @@ export interface Preferences {
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
-  theme: "system",
+  // Light is the designed default; dark is a choice in Settings (or "system" to follow the OS).
+  theme: "light",
   motion: "system",
   density: "comfortable",
   showDetails: false,

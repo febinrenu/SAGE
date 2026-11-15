@@ -34,6 +34,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // A self-contained server bundle for the Docker image.
   output: "standalone",
+  // A second build folder lets a preview build run beside a running copy of the app.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
