@@ -134,6 +134,7 @@ def test_names_are_recognised_in_the_ways_people_write_them() -> None:
     assert names_entity("What is the refund window for iDEAL payments?", "ideal")
     assert names_entity("Pro.", "pro")  # a short reply to a clarifying question
     assert names_entity("Can I brand the billing portal?", "billing portal")
+    assert names_entity("What is the refund window for card payments?", "card")
 
 
 def portal_kb() -> Knowledge:

@@ -290,7 +290,7 @@ def restricted_reason(question: str) -> str | None:
     return None
 
 
-_ENTITY_KIND = r"(?:plans?|tiers?|features?|apis?|endpoints?|portals?)"
+_ENTITY_KIND = r"(?:plans?|tiers?|features?|apis?|endpoints?|portals?|payments?|methods?)"
 
 
 def names_entity(text: str, name: str) -> bool:
