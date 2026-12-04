@@ -17,6 +17,9 @@ says plainly when the documents do not answer.
 > from evidence that has already been chosen, under validation. It never decides on its own which source to
 > trust.
 
+> Case study: [febin-renu.vercel.app/work/sage](https://febin-renu.vercel.app/work/sage)  
+> Part of the portfolio of [Febin K Renu](https://febin-renu.vercel.app).
+
 ## At a glance
 
 Final evaluation: 111 questions (the 9 samples plus 102 of our own, 16 of them written and committed before the
